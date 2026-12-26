@@ -1,0 +1,127 @@
+import { SITE } from '../../config/site';
+import type { GameInfo } from '../../data/games';
+
+type Json = Record<string, unknown>;
+
+export const abs = (path: string) => new URL(path, SITE.url).toString();
+
+const ORG_ID = abs('/#organization');
+const SITE_ID = abs('/#website');
+
+export function baseGraph(): Json[] {
+  return [
+    {
+      '@type': 'Organization',
+      '@id': ORG_ID,
+      name: SITE.name,
+      url: abs('/'),
+      logo: { '@type': 'ImageObject', url: abs('/icon-512.png'), width: 512, height: 512 },
+      email: SITE.email,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': SITE_ID,
+      name: SITE.name,
+      url: abs('/'),
+      description: SITE.description,
+      inLanguage: SITE.lang,
+      publisher: { '@id': ORG_ID },
+    },
+  ];
+}
+
+export function breadcrumbs(items: Array<{ name: string; path: string }>): Json {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: abs(item.path) })),
+  };
+}
+
+export function faqPage(faq: Array<{ question: string; answer: string }>): Json {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+  };
+}
+
+export function webPage(opts: { path: string; title: string; description: string; type?: string }): Json {
+  return {
+    '@type': opts.type ?? 'WebPage',
+    '@id': abs(opts.path) + '#webpage',
+    url: abs(opts.path),
+    name: opts.title,
+    description: opts.description,
+    isPartOf: { '@id': SITE_ID },
+    inLanguage: SITE.lang,
+  };
+}
+
+export function blogPosting(post: {
+  path: string;
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  author: string;
+  tags: string[];
+  section: string;
+  wordCount: number;
+  image: string;
+}): Json {
+  return {
+    '@type': 'BlogPosting',
+    '@id': abs(post.path) + '#article',
+    mainEntityOfPage: abs(post.path),
+    headline: post.title,
+    description: post.description,
+    image: abs(post.image),
+    datePublished: post.pubDate.toISOString(),
+    dateModified: (post.updatedDate ?? post.pubDate).toISOString(),
+    author: { '@type': 'Organization', name: post.author, url: abs('/about/') },
+    publisher: { '@id': ORG_ID },
+    articleSection: post.section,
+    keywords: post.tags.join(', '),
+    wordCount: post.wordCount,
+    inLanguage: SITE.lang,
+    isPartOf: { '@id': SITE_ID },
+  };
+}
+
+export function gameSchema(game: GameInfo, path: string): Json[] {
+  return [
+    {
+      '@type': ['VideoGame', 'WebApplication'],
+      '@id': abs(path) + '#game',
+      name: `${game.title} for Couples`,
+      url: abs(path),
+      description: game.description,
+      genre: game.category,
+      gamePlatform: 'Web browser',
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any (browser based)',
+      playMode: ['MultiPlayer', 'CoOp'],
+      numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 2 },
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      publisher: { '@id': ORG_ID },
+    },
+    {
+      '@type': 'HowTo',
+      name: `How to play ${game.title} as a couple`,
+      step: game.howTo.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+    },
+  ];
+}
+
+export function itemList(name: string, items: Array<{ name: string; path: string }>): Json {
+  return {
+    '@type': 'ItemList',
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, url: abs(item.path) })),
+  };
+}
+
+export function graph(nodes: Json[]): string {
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [...baseGraph(), ...nodes] }).replace(/</g, '\\u003c');
+}

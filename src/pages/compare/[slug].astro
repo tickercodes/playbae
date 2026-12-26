@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import { COMPARISONS, type Comparison } from '../../data/features';
+import { faqPage } from '../../lib/seo/schema';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((comparison) => ({ params: { slug: comparison.slug }, props: { comparison } }));
+}
+
+interface Props {
+  comparison: Comparison;
+}
+const { comparison: c } = Astro.props;
+---
+
+<BaseLayout
+  title={c.seoTitle}
+  description={c.description}
+  breadcrumbs={[{ name: 'Features', path: '/features/' }, { name: c.title, path: `/compare/${c.slug}/` }]}
+  schema={[faqPage(c.faq)]}
+>
+  <div class="container narrow">
+    <header class="page-hero">
+      <h1>{c.title}</h1>
+      <aside class="answer-card" aria-labelledby="verdict-title">
+        <h2 class="answer-card__title" id="verdict-title">The short verdict</h2>
+        <p>{c.verdict}</p>
+      </aside>
+    </header>
+    <section class="prose">
+      <h2>Side by side comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>PlayBae</th><th>{c.otherLabel}</th></tr></thead>
+          <tbody>{c.rows.map((r) => <tr><th scope="row">{r.feature}</th><td>{r.playbae}</td><td>{r.other}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="muted"><small>Typical product descriptions are general; individual apps and games differ. Last reviewed December 2026.</small></p>
+      <p><a class="btn btn--primary" href="/games/">Try PlayBae free</a></p>
+    </section>
+    <Faq items={c.faq} />
+  </div>
+</BaseLayout>

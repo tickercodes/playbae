@@ -1,0 +1,25 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { GAMES } from '../data/games';
+---
+
+<PageLayout
+  title="About PlayBae: Free Games for Couples"
+  description="PlayBae makes free, private games for couples that work on one phone or two. Learn who we are, how we write our guides and how the games work."
+  path="/about/"
+  heading="About PlayBae"
+>
+  <p><strong>PlayBae is a free collection of {GAMES.length} games for couples</strong> that run in any browser. Play on one phone together, or connect two phones with a short private code when you are apart.</p>
+  <h2>Why we built it</h2>
+  <p>Couples spend a lot of time on screens side by side, or on video calls miles apart. We wanted something that turns that time into play: no accounts to create, no app to download, and nothing about your relationship stored on a server.</p>
+  <h2>How the games work</h2>
+  <ul>
+    <li><strong>One phone:</strong> everything runs on your device.</li>
+    <li><strong>Two phones:</strong> the person who starts the game hosts it in their browser. Your partner connects directly over WebRTC, an encrypted browser to browser channel.</li>
+    <li><strong>Secret answers stay secret:</strong> in games like Would You Rather, your pick is not sent until both of you have answered.</li>
+  </ul>
+  <h2>How we write our guides</h2>
+  <p>The PlayBae Editorial team writes original guides on couple games, conversation and dating. We cite established sources by name (for example Aron et al., 1997 for the 36 Questions and Gary Chapman’s <cite>The 5 Love Languages</cite>), avoid made up statistics, and update articles when things change. Our advice is general; for relationship difficulties, a licensed counselor is the right call.</p>
+  <h2>Contact</h2>
+  <p>Ideas, corrections or game requests: <a href="mailto:hello@playbae.app">hello@playbae.app</a>.</p>
+</PageLayout>

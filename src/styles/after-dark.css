@@ -1,0 +1,506 @@
+/* After dark games: ruby and gold on the site's dark card. All motion lives here. */
+.ad-board,
+.ad-gate {
+  --ruby: #d3123f;
+  --gold: #f0c069;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  width: min(100%, 560px);
+  padding: 1.5rem 1.25rem;
+  border: var(--card-border);
+  border-radius: 36px;
+  background:
+    radial-gradient(75% 55% at 50% 12%, rgb(211 18 63 / 38%), transparent 72%),
+    linear-gradient(180deg, #16050a, #350815);
+  color: #fff;
+}
+
+.g-play > .ad-board,
+.g-play > .ad-gate {
+  width: 100%;
+  max-width: none;
+  height: var(--play-size, 100%);
+  min-height: 0;
+}
+
+.ad-gate p {
+  margin: 0;
+  max-width: 44ch;
+}
+
+.ad-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ad-art--hero { width: min(68%, 270px); }
+.ad-art--medium { width: min(46%, 180px); }
+.ad-art--small { width: 116px; }
+
+.ad-tap {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.ad-tap:active:not(:disabled) { transform: scale(0.92) rotate(-6deg); }
+.ad-tap:disabled { cursor: default; }
+
+.ad-hint {
+  margin: 0;
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.92rem;
+}
+
+.ad-big {
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ad-prompt {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1.15rem 1.1rem 1.25rem;
+  border: 1px solid rgb(240 192 105 / 45%);
+  border-radius: 24px;
+  background: rgb(0 0 0 / 34%);
+  animation: ad-deal 0.5s var(--ease-out) both;
+}
+
+.ad-prompt p {
+  margin: 0;
+  max-width: 30ch;
+  font-size: clamp(1.12rem, 3.2vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.ad-prompt__tag {
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ad-prompt--slim { padding: 0.8rem 1rem 0.9rem; }
+.ad-prompt--slim p { font-size: 1.08rem; }
+
+/* Love Dice */
+.ad-dice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.ad-die {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  min-height: 118px;
+  padding: 0.6rem 0.4rem;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 24px;
+  background: linear-gradient(155deg, #f0325f, #8c0b2b);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  animation: ad-die-land 0.65s var(--ease-out) both;
+}
+
+.ad-die:nth-child(2) { animation-delay: 0.1s; }
+.ad-die:nth-child(3) { animation-delay: 0.2s; }
+.ad-die strong { font-size: clamp(0.95rem, 2.8vw, 1.15rem); line-height: 1.2; }
+.ad-die span { color: rgb(255 255 255 / 85%); font-size: 0.75rem; }
+.ad-die:disabled { cursor: default; }
+.ad-die:not(:disabled):active { scale: 0.94; }
+
+/* Spin the Bottle */
+.ad-wheel {
+  --wheel: min(100%, 330px);
+  position: relative;
+  width: var(--wheel);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border: 1px solid rgb(240 192 105 / 45%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(211 18 63 / 35%), rgb(0 0 0 / 30%) 70%);
+}
+
+.ad-wheel__label {
+  position: absolute;
+  inset: 0;
+  rotate: var(--at);
+  text-align: center;
+  pointer-events: none;
+}
+
+.ad-wheel__label b {
+  display: inline-block;
+  margin-top: 5cqi;
+  rotate: calc(var(--at) * -1);
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.86rem;
+}
+
+.ad-wheel__label.is-hit b { animation: ad-hit 0.5s var(--ease-out) 3s forwards; }
+
+.ad-wheel__bottle {
+  position: absolute;
+  inset: 17%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  rotate: var(--spin);
+  transition: rotate 3s cubic-bezier(0.12, 0.72, 0.12, 1);
+  cursor: pointer;
+}
+
+.ad-wheel__bottle:disabled { cursor: default; }
+
+/* Nothing about the result shows, or can be tapped, until the bottle has stopped. */
+.ad-after-spin { animation: ad-late 0.5s var(--ease-out) 3s both; }
+
+/* Roleplay Roulette */
+.ad-reels {
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.ad-reel {
+  display: grid;
+  grid-template-columns: 5.2rem 1fr 4.8rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 62px;
+  overflow: hidden;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 20px;
+  background: rgb(0 0 0 / 36%);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ad-reel span { color: var(--gold); font-size: 0.82rem; font-weight: 700; text-align: left; }
+.ad-reel strong { line-height: 1.25; animation: ad-reel 0.7s var(--ease-out) calc(var(--i) * 0.18s) both; }
+.ad-reel em { color: rgb(255 255 255 / 70%); font-size: 0.78rem; font-style: normal; text-align: right; }
+.ad-reel.is-held { border-color: var(--gold); background: rgb(240 192 105 / 16%); }
+.ad-reel:disabled { cursor: default; }
+
+/* Scratch and Tease */
+.ad-scratches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55rem;
+  width: min(100%, 400px);
+}
+
+.ad-scratch {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  padding: 10%;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 20px;
+  background: #56091f;
+  cursor: pointer;
+}
+
+.ad-scratch i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, #b9bcc6 0%, #f6f7fa 32%, #a4a7b3 52%, #eceef3 74%, #adb0bb 100%);
+  background-size: 220% 220%;
+  -webkit-mask: linear-gradient(115deg, transparent 0 46%, #000 54%) 100% 0 / 260% 100%;
+  mask: linear-gradient(115deg, transparent 0 46%, #000 54%) 100% 0 / 260% 100%;
+  transition: -webkit-mask-position 0.7s var(--ease-out), mask-position 0.7s var(--ease-out);
+  animation: ad-shine 6s ease-in-out infinite;
+}
+
+.ad-scratch.is-open i { -webkit-mask-position: 0 0; mask-position: 0 0; }
+.ad-scratch:not(:disabled):active { scale: 0.93; }
+.ad-scratch:disabled { cursor: default; }
+.ad-scratch.is-set { border-color: var(--gold); background: #8c0f33; }
+.ad-scratch.is-set .ad-art { animation: ad-pop 0.5s var(--ease-out); }
+
+.ad-legend,
+.ad-list,
+.ad-menu {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.ad-legend li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+}
+
+.ad-legend b,
+.ad-list b { color: var(--gold); font-size: 0.85rem; }
+.ad-legend .is-won span { opacity: 0.65; }
+
+/* Strip High Low */
+.ad-highlow { perspective: 900px; }
+
+.ad-playing-card {
+  display: grid;
+  justify-items: center;
+  width: 168px;
+  padding: 0.8rem 0.9rem;
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  background: linear-gradient(160deg, #fff8ee, #f6dcc9);
+  color: #a50d31;
+  animation: ad-flip 0.5s var(--ease-out) both;
+}
+
+.ad-playing-card span { justify-self: start; font-size: 2rem; font-weight: 800; line-height: 1; }
+.ad-playing-card span:last-child { justify-self: end; rotate: 180deg; }
+.ad-playing-card .ad-art { width: 112px; margin-block: -0.4rem; }
+.ad-playing-card.is-wrong { animation: ad-flip 0.5s var(--ease-out) both, ad-shake 0.45s ease 0.5s; }
+
+.ad-layer-rows { display: grid; gap: 0.45rem; }
+.ad-layers { display: flex; gap: 0.35rem; }
+
+.ad-layer {
+  width: 34px;
+  height: 12px;
+  border-radius: 8px;
+  background: var(--p0);
+  transition: transform 0.7s var(--ease-out), opacity 0.7s ease;
+}
+
+.ad-layer--p1 { background: var(--p1); }
+.ad-layer.is-off { opacity: 0.16; transform: translateY(8px) rotate(14deg); }
+
+/* Slow Burn */
+.ad-candle {
+  position: relative;
+  width: min(56%, 220px);
+  scale: calc(0.86 + var(--heat) * 0.2);
+  filter: brightness(calc(0.85 + var(--heat) * 0.4)) drop-shadow(0 0 calc(6px + var(--heat) * 46px) rgb(255 120 50 / 75%));
+  transition: scale 0.5s var(--ease-out), filter 0.5s ease;
+}
+
+.ad-candle .ad-art { animation: ad-flicker 1.7s ease-in-out infinite; }
+.ad-candle.is-out { filter: grayscale(0.85) brightness(0.55); animation: ad-shake 0.5s ease; }
+.ad-candle.is-out .ad-art { animation: none; }
+
+.ad-candle strong {
+  position: absolute;
+  right: -8%;
+  top: 6%;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2b0610;
+  font-size: 1.3rem;
+  animation: ad-pop 0.4s var(--ease-out);
+}
+
+.ad-risk,
+.ad-clock {
+  width: min(100%, 360px);
+  height: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 14%);
+}
+
+.ad-risk span,
+.ad-clock span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), #ff4b3e);
+}
+
+.ad-risk span { transition: width 0.5s var(--ease-out); }
+.ad-clock span { transform-origin: left; animation: ad-drain linear forwards; }
+
+/* Ribbon Pull */
+.ad-ribbons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.ad-ribbon {
+  padding: 4%;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 20px;
+  background: rgb(0 0 0 / 28%);
+  cursor: pointer;
+}
+
+.ad-ribbon .ad-art { transition: transform 0.7s var(--ease-out), opacity 0.6s ease; }
+.ad-ribbon:not(:disabled):hover .ad-art { transform: rotate(-6deg) scale(1.06); }
+.ad-ribbon:not(:disabled):active .ad-art { transform: translateY(12%) scale(1.04, 1.14); }
+.ad-ribbon:disabled { cursor: default; }
+.ad-ribbon.is-pulled .ad-art { opacity: 0; transform: translateY(90%) rotate(38deg) scale(0.7); }
+.ad-ribbon.is-knot { border-color: var(--gold); background: rgb(240 192 105 / 22%); }
+.ad-ribbon.is-knot .ad-art { animation: ad-shake 0.5s ease 2; }
+
+/* Options: Dirty Minds, Midnight Menu */
+.ad-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  width: 100%;
+  animation: ad-deal 0.45s var(--ease-out) both;
+}
+
+.ad-option,
+.ad-spot {
+  min-height: 62px;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 20px;
+  background: rgb(0 0 0 / 34%);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ad-option:not(:disabled):hover,
+.ad-spot:not(:disabled):hover { border-color: var(--gold); background: rgb(211 18 63 / 40%); }
+.ad-option:not(:disabled):active,
+.ad-spot:not(:disabled):active { transform: scale(0.96); }
+.ad-option:disabled,
+.ad-spot:disabled { cursor: default; }
+.ad-option.is-wrong { opacity: 0.5; text-decoration: line-through; animation: ad-shake 0.4s ease; }
+.ad-option.is-right { border-color: var(--gold); background: var(--gold); color: #2b0610; animation: ad-pop 0.4s var(--ease-out); }
+
+/* Secret Spots */
+.ad-spots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.ad-spot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 108px;
+}
+
+.ad-spot .ad-art { width: 58px; animation: ad-kiss 0.5s var(--ease-out); }
+.ad-spot.is-mine,
+.ad-spot.is-hit { border-color: var(--gold); background: linear-gradient(155deg, #d3123f, #7a0a26); }
+.ad-spot.is-miss { opacity: 0.38; }
+
+/* Fantasy Match and Midnight Menu results */
+.ad-list li,
+.ad-menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 18px;
+  background: rgb(0 0 0 / 34%);
+  font-weight: 600;
+  animation: ad-deal 0.45s var(--ease-out) calc(var(--i) * 0.12s) both;
+}
+
+.ad-list b { flex: none; }
+.ad-menu li { display: grid; grid-template-columns: 4.6rem 1fr; align-items: start; }
+.ad-menu li > span { color: var(--gold); font-size: 0.88rem; }
+.ad-menu li > div { display: grid; }
+.ad-menu em { margin-bottom: 0.3rem; color: rgb(255 255 255 / 72%); font-size: 0.85rem; font-style: normal; font-weight: 500; }
+.ad-menu .is-special { border-color: var(--gold); background: rgb(240 192 105 / 16%); }
+.ad-course { margin: 0; animation: ad-deal 0.4s var(--ease-out) both; }
+
+/* Art motion */
+.ad-float { animation: ad-float 3.6s ease-in-out infinite; }
+.ad-tumble { animation: ad-tumble 0.75s var(--ease-out); }
+.ad-win { animation: ad-pop 0.6s var(--ease-out); }
+.ad-jolt { animation: ad-jolt 0.5s ease; }
+.ad-sway { animation: ad-sway 2.8s ease-in-out infinite; }
+.ad-tickle { animation: ad-sway 0.55s ease-in-out infinite; }
+
+@keyframes ad-float { 50% { transform: translateY(-9px) rotate(3deg); } }
+@keyframes ad-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes ad-tumble { from { transform: translateY(-70px) rotate(-420deg) scale(0.6); } }
+@keyframes ad-jolt { 25% { transform: translateY(7px) rotate(-3deg); } 60% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes ad-die-land { from { opacity: 0; transform: translateY(-50px) rotate(-60deg) scale(0.6); } 70% { transform: rotate(4deg) scale(1.04); } }
+@keyframes ad-deal { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
+@keyframes ad-flip { from { opacity: 0; transform: rotateY(-88deg); } }
+@keyframes ad-pop { from { transform: scale(0.6); } 60% { transform: scale(1.1); } }
+@keyframes ad-kiss { from { opacity: 0; transform: scale(2.2) rotate(-18deg); } }
+@keyframes ad-reel { from { opacity: 0; transform: translateY(-220%); filter: blur(5px); } }
+@keyframes ad-late { from { opacity: 0; visibility: hidden; transform: translateY(18px); } }
+@keyframes ad-hit { to { color: var(--gold); scale: 1.4; } }
+@keyframes ad-shine { 50% { background-position: 100% 100%; } }
+@keyframes ad-flicker { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.012, 1.025); } 70% { transform: scale(0.995, 1.008); } }
+@keyframes ad-drain { to { transform: scaleX(0); } }
+@keyframes ad-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+@media (max-width: 760px) {
+  .ad-board,
+  .ad-gate {
+    gap: 0.75rem;
+    padding: 1rem 0.8rem;
+    border-radius: 22px;
+  }
+
+  .ad-art--medium { width: 112px; }
+  .ad-art--small { width: 84px; }
+  .ad-wheel { --wheel: min(100%, 280px); }
+  .ad-spot { min-height: 84px; font-size: 0.92rem; }
+  .ad-spot .ad-art { width: 42px; }
+  .ad-die { min-height: 98px; border-radius: 18px; }
+  .ad-reel { grid-template-columns: 4.2rem 1fr 3.6rem; padding-inline: 0.7rem; }
+  .ad-playing-card { width: 136px; }
+  .ad-playing-card .ad-art { width: 88px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-wheel__bottle { transition: none; }
+
+  .ad-after-spin,
+  .ad-wheel__label.is-hit b { animation-delay: 0s; }
+
+  /* The clock is information, not decoration, so it keeps running. */
+  .ad-clock span { animation-duration: 20s !important; }
+}

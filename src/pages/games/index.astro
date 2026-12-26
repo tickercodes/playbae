@@ -1,0 +1,187 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import Faq from '../../components/Faq.astro';
+import { CHARACTERS, GAME_CHARACTER } from '../../data/characters';
+import { CATEGORY_LABELS, GAMES, type GameCategory } from '../../data/games';
+import { MOODS } from '../../data/moods';
+import { faqPage, itemList } from '../../lib/seo/schema';
+import moodVersus from '../../assets/3d/moods/mood-versus.webp';
+import moodTogether from '../../assets/3d/moods/mood-together.webp';
+import moodKnow from '../../assets/3d/moods/mood-know.webp';
+import moodHeat from '../../assets/3d/moods/mood-heat.webp';
+
+const categories = Object.keys(CATEGORY_LABELS) as GameCategory[];
+const categoryArt = {
+  board: CHARACTERS.disc,
+  cards: CHARACTERS.card,
+  questions: CHARACTERS.question,
+  quiz: CHARACTERS.heart,
+  party: CHARACTERS.controller,
+  afterdark: GAME_CHARACTER['fantasy-match'],
+} as const;
+const moodArt = {
+  versus: { image: moodVersus, alt: 'A blue monster and a coral monster facing off with glowing discs' },
+  together: { image: moodTogether, alt: 'A purple monster and a cream monster drawing together' },
+  know: { image: moodKnow, alt: 'A mint heart monster listening while a yellow monster asks a question' },
+  heat: { image: moodHeat, alt: 'A pink heart monster and a lilac monster sitting close by candlelight' },
+} as const;
+const categoryBlurbs: Record<GameCategory, string> = {
+  board: 'Quick turns and a clear winner.',
+  cards: 'Prompts you can play from the sofa.',
+  questions: 'Decks that get you talking.',
+  quiz: 'See how well you know each other.',
+  party: 'Fast rounds for two players.',
+  afterdark: 'Tease, touch and dare. Adults only.',
+};
+const faq = [
+  { question: 'Are PlayBae games really free?', answer: 'Yes. Every game is free, with no signup, no download and no in game purchases.' },
+  { question: 'How do we play on two phones?', answer: 'Open any game, tap "Two phones" and send your partner the link or the 6 character code. Moves sync live, directly between your two browsers.' },
+  { question: 'Which game should we start with?', answer: 'For a quick laugh, try Four in a Row or Tic Tac Toe. To get talking, start with Would You Rather or the couple quiz. For a deep night in, try the 36 Questions.' },
+  { question: 'Do the games work for long distance couples?', answer: 'Yes. Every game works over two phones in different places, and you can keep a video call open at the same time.' },
+];
+const description = 'Free online games for couples: Four in a Row, Truth or Dare, Would You Rather, Never Have I Ever, the 36 Questions, love language quiz and more. One phone or two: no signup.';
+---
+
+<BaseLayout
+  title={`Free Couple Games Online: ${GAMES.length} Games to Play Together`}
+  {description}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Games', path: '/games/' }]}
+  schema={[itemList('Couple games', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))), faqPage(faq)]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>Free Couple Games Online</h1>
+      <p class="lead">
+        PlayBae has {GAMES.length} free games built for two: quick board games, card games, couple quizzes and conversation decks. Play on one phone, or
+        connect two phones with a private code, for date night or long distance. No signup, nothing stored.
+      </p>
+    </header>
+
+    <section class="section mood-board" aria-labelledby="moods-title">
+      <h2 id="moods-title">Pick a mood</h2>
+      <div class="mood-grid">
+        {
+          MOODS.map((mood) => {
+            const art = moodArt[mood.id];
+            return (
+              <button
+                class="mood-card"
+                type="button"
+                data-mood={mood.id}
+                data-mood-games={mood.games.join(' ')}
+                aria-label={`${mood.label}. ${mood.blurb} Play now.`}
+              >
+                <span class="mood-card__art">
+                  <Image src={art.image} alt="" width={360} height={360} loading="eager" />
+                </span>
+                <span class="mood-card__label">{mood.label}</span>
+                <span class="mood-card__blurb">{mood.blurb}</span>
+                <span class="mood-card__action">Play now</span>
+              </button>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section class="section mood-pause" aria-labelledby="mood-pause-title">
+      <h2 id="mood-pause-title">Tap a mood and play</h2>
+      <p class="mood-pause__lead">Each mood above starts one game from that group. Finish the round, then come back and tap again.</p>
+    </section>
+
+    <section class="section category-board" aria-labelledby="categories-title">
+      <h2 id="categories-title">Pick a category</h2>
+      <div class="category-grid">
+        {
+          categories.map((cat) => {
+            const games = GAMES.filter((g) => g.category === cat);
+            const art = categoryArt[cat];
+            return (
+              <details class="category-card">
+                <summary class="category-card__face">
+                  <span class="category-card__art">
+                    <Image src={art.image} alt="" width={280} height={280} loading="lazy" />
+                  </span>
+                  <h3>{CATEGORY_LABELS[cat]}</h3>
+                  <p>{categoryBlurbs[cat]}</p>
+                  <span class="category-card__count">{games.length} games</span>
+                  <span class="category-card__toggle">
+                    <span class="category-card__closed">Expand</span>
+                    <span class="category-card__open">Close</span>
+                  </span>
+                </summary>
+                <div class="grid grid--3 category-card__games">
+                  {games.map((g) => (
+                    <GameCard game={g} />
+                  ))}
+                </div>
+              </details>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section class="section prose">
+      <details class="game-index">
+        <summary>See every game</summary>
+        <h2>Which couple game fits your mood?</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Game</th><th>Time</th><th>Best for</th></tr></thead>
+            <tbody>{GAMES.map((g) => <tr><td><a href={`/games/${g.slug}/`}>{g.title}</a></td><td>{g.minutes}</td><td>{g.bestFor}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>Apart right now? See our <a href="/games/long-distance-games/">long distance games</a> picks.</p>
+      </details>
+    </section>
+
+    <Faq items={faq} />
+  </div>
+</BaseLayout>
+
+<script>
+  const bootMoods = () => {
+    document.querySelectorAll<HTMLButtonElement>('.mood-card').forEach((card) => {
+      if (card.dataset.bound === '1') return;
+      card.dataset.bound = '1';
+      card.addEventListener('click', () => {
+        const games = (card.dataset.moodGames ?? '').split(' ').filter(Boolean);
+        if (!games.length) return;
+        const key = `playbae-mood-${card.dataset.mood ?? ''}`;
+        const last = sessionStorage.getItem(key);
+        const pool = games.length > 1 ? games.filter((slug) => slug !== last) : games;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (!pick) return;
+        sessionStorage.setItem(key, pick);
+        window.location.assign(`/games/${pick}/`);
+      });
+    });
+  };
+
+  const bootCategories = () => {
+    const cards = [...document.querySelectorAll<HTMLDetailsElement>('.category-card')];
+    if (!cards.length || cards[0]?.dataset.bound === '1') return;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cards.forEach((card) => {
+      card.dataset.bound = '1';
+      card.addEventListener('toggle', () => {
+        if (!card.open) return;
+        cards.forEach((other) => {
+          if (other !== card) other.open = false;
+        });
+        card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+  };
+
+  bootMoods();
+  bootCategories();
+  document.addEventListener('astro:page-load', () => {
+    bootMoods();
+    bootCategories();
+  });
+</script>

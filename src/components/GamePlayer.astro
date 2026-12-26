@@ -1,0 +1,123 @@
+---
+import '../styles/after-dark.css';
+import { GAMES, type GameInfo } from '../data/games';
+import { isAdultGame } from '../data/game-slugs';
+
+interface Props {
+  game: GameInfo;
+}
+const { game } = Astro.props;
+---
+
+<section class="player" data-player data-game={game.slug} data-title={game.title} aria-label={`Play ${game.title}`}>
+  <div class="player__lobby" data-lobby>
+    <p class="player__kicker">How are you playing?</p>
+    <div class="play-choice" role="radiogroup" aria-label="How are you playing?" data-play-choice>
+      <button type="button" class="play-choice__option" role="radio" aria-checked="false" data-play-mode="local">
+        <strong>One phone</strong>
+        <span>Pass it back and forth</span>
+      </button>
+      <button type="button" class="play-choice__option is-selected" role="radio" aria-checked="true" data-play-mode="live">
+        <strong>Two phones</strong>
+        <span>Share one code, then stay connected</span>
+      </button>
+    </div>
+
+    <div class="player__names" data-names>
+      <label class="player__name">Your name <input data-name type="text" maxlength="24" autocomplete="nickname" placeholder="Optional" /></label>
+      <label class="player__name" data-partner-field hidden>Partner’s name <input data-partner-name type="text" maxlength="24" autocomplete="off" placeholder="Optional" /></label>
+    </div>
+
+    <div class="player__panel" data-panel="local" hidden>
+      <button type="button" class="btn btn--primary player__go" data-start-local>Start on this phone</button>
+    </div>
+
+    <div class="player__panel" data-panel="live">
+      <button type="button" class="btn btn--primary player__go" data-start-host>Create a code</button>
+      <p class="player__or">or join with their code</p>
+      <form class="join-form" data-join-form>
+        <label for={`join-${game.slug}`}>Room code</label>
+        <div class="join-form__row">
+          <input id={`join-${game.slug}`} type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="ABC123" required />
+          <button type="submit" class="btn">Join</button>
+        </div>
+      </form>
+    </div>
+
+    <p class="player__privacy">No signup. Names stay on this visit. Nothing is stored.</p>
+  </div>
+
+  <div class="player__invite" data-invite hidden>
+    <p class="player__kicker">Send this code to your partner</p>
+    <button type="button" class="invite-code-btn" data-copy-code disabled>
+      <span class="invite-code is-pending" data-invite-code aria-live="polite"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+      <span class="invite-code-btn__hint">Tap the code to copy it</span>
+    </button>
+    <label class="visually-hidden" for={`link-${game.slug}`}>Invite link</label>
+    <input id={`link-${game.slug}`} class="invite-link visually-hidden" data-invite-link readonly />
+    <div class="invite-actions">
+      <button type="button" class="btn btn--primary" data-copy-code data-idle="Copy code" disabled>Copy code</button>
+      <button type="button" class="btn" data-share-link hidden>Share link</button>
+      <button type="button" class="btn btn--ghost" data-copy-link data-idle="Copy link" disabled>Copy link</button>
+    </div>
+    <p class="g-status g-status--wait" data-invite-status role="status">Creating a private room…</p>
+    <p class="invite-copy-status" data-copy-status aria-live="polite"></p>
+    <p class="muted">They can type the code at <a href="/play/">Join with a code</a>, or open the link you share. You only need to connect once.</p>
+    <button type="button" class="btn btn--ghost invite-cancel" data-cancel-invite>Cancel</button>
+  </div>
+
+  <div class="player__game" data-game-area hidden>
+    <div class="player__bar">
+      <span class="player__mode" data-mode></span>
+      <span class="player__bar-actions">
+        <button type="button" class="btn btn--small" data-play-again>Play again</button>
+        <label class="player__switch">
+          <span class="visually-hidden">Change game</span>
+          <select data-change-game aria-label="Change game">
+            {GAMES.map((option) => (
+              <option value={option.slug} selected={option.slug === game.slug}>{option.title}{isAdultGame(option.slug) ? ' (18+)' : ''}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" class="btn btn--small btn--ghost" data-leave>Disconnect</button>
+      </span>
+    </div>
+    <p class="player__banner" data-banner role="alert" hidden></p>
+    <div class="player__layout">
+      <div class="g-stage" data-stage></div>
+      <aside class="chat" data-chat hidden aria-label="Chat with your partner">
+        <header class="chat__head">
+          <strong>Chat</strong>
+          <span>Never saved</span>
+        </header>
+        <div class="chat__voice" data-voice>
+          <button type="button" class="btn btn--small" data-voice-start>Voice</button>
+          <button type="button" class="btn btn--small btn--primary" data-voice-accept hidden>Accept</button>
+          <button type="button" class="btn btn--small btn--ghost" data-voice-decline hidden>Decline</button>
+          <button type="button" class="btn btn--small" data-voice-mute hidden>Mute</button>
+          <button type="button" class="btn btn--small btn--ghost" data-voice-end hidden>End</button>
+          <span class="chat__voice-status" data-voice-status role="status"></span>
+        </div>
+        <ol class="chat__log" data-chat-log aria-live="polite"></ol>
+        <div class="chat__reactions">
+          {['❤️', '😂', '😮', '🔥', '🥺', '😘', '😭', '😡', '👍', '🎉', '🤔', '😎'].map((r) => <button type="button" data-react={r} aria-label={`Send ${r}`}>{r}</button>)}
+        </div>
+        <form class="chat__form" data-chat-form>
+          <label class="visually-hidden" for={`chat-${game.slug}`}>Message</label>
+          <input id={`chat-${game.slug}`} type="text" maxlength="400" autocomplete="off" placeholder="Message…" />
+          <button type="submit" class="btn btn--small">Send</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <p class="player__error" data-error role="alert" hidden></p>
+  <noscript><p class="player__error">Turn on JavaScript to play. The full question list is below.</p></noscript>
+</section>
+
+<script>
+  import { mountPlayers } from '../lib/player/mount';
+  const boot = () => mountPlayers();
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>

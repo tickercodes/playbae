@@ -1,0 +1,38 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="Privacy Policy"
+  description="PlayBae stores no accounts, game answers or chat messages. Read exactly what data is processed when you play on one or two phones."
+  path="/privacy/"
+  heading="Privacy Policy"
+  updated="December 21, 2026"
+>
+  <p><strong>Short version:</strong> PlayBae has no accounts and stores no game moves, answers, names or chat messages. Two phone games connect your browsers directly.</p>
+
+  <h2>What we do not collect</h2>
+  <ul>
+    <li>No sign up, email address, phone number or password.</li>
+    <li>No storage of game state, answers, scores, names or chat, on our servers or in your browser’s storage.</li>
+    <li>No advertising or tracking cookies.</li>
+  </ul>
+
+  <h2>What happens when you play on two phones</h2>
+  <p>Two phone mode uses WebRTC, a standard browser technology for direct, encrypted connections:</p>
+  <ol>
+    <li><strong>Signaling:</strong> to introduce the two browsers, each one briefly connects to a signaling server (by default the public PeerJS server). It relays connection details, including your room code and your IP address, but not your moves or messages.</li>
+    <li><strong>Connection discovery (STUN):</strong> your browser may contact a STUN server to learn its public network address.</li>
+    <li><strong>Direct connection:</strong> once connected, moves and chat travel directly between the two browsers over an encrypted channel. As with any peer to peer connection, each browser can see the other’s IP address.</li>
+  </ol>
+  <p>When either of you closes the tab, the connection, the game and the chat are gone.</p>
+
+  <h2>Hosting logs</h2>
+  <p>Like any website, our hosting provider may keep standard, short lived server logs (such as IP address, page requested and browser type) for security and reliability.</p>
+
+  <h2>Children</h2>
+  <p>PlayBae is intended for people aged 16 and over.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy: <a href="mailto:hello@playbae.app">hello@playbae.app</a>.</p>
+</PageLayout>

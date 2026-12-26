@@ -1,0 +1,166 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { SITE } from '../config/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Marquee from '../components/Marquee.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumbs as breadcrumbSchema, graph, webPage } from '../lib/seo/schema';
+
+interface Crumb {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: 'website' | 'article';
+  /** Extra JSON-LD nodes merged into the page @graph. */
+  schema?: Record<string, unknown>[];
+  /** Schema.org type for the WebPage node (e.g. CollectionPage, FAQPage). */
+  pageType?: string;
+  breadcrumbs?: Crumb[];
+  noindex?: boolean;
+  /** Labels the page as adult content for search and parental filters. */
+  adult?: boolean;
+  article?: { published: Date; modified?: Date; section: string; tags: string[] };
+}
+
+const { title, description, image = SITE.ogImage, type = 'website', schema = [], pageType, breadcrumbs, noindex = false, adult = false, article } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
+const ogImage = new URL(image, Astro.site ?? SITE.url).toString();
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const crumbs = breadcrumbs ? [{ name: 'Home', path: '/' }, ...breadcrumbs] : null;
+const jsonLd = graph([
+  webPage({ path: Astro.url.pathname, title: fullTitle, description, type: pageType }),
+  ...(crumbs ? [breadcrumbSchema(crumbs)] : []),
+  ...schema,
+]);
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max image preview:large, max snippet:-1'} />
+    {adult && <meta name="rating" content="adult" />}
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} blog`} href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <ClientRouter />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    {
+      article && (
+        <>
+          <meta property="article:published_time" content={article.published.toISOString()} />
+          <meta property="article:modified_time" content={(article.modified ?? article.published).toISOString()} />
+          <meta property="article:section" content={article.section} />
+          {article.tags.map((tag) => (
+            <meta property="article:tag" content={tag} />
+          ))}
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+    <style is:inline>
+      .site-header::before {
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+      }
+      .hero__fade {
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
+      .badge {
+        -webkit-backdrop-filter: blur(14px) saturate(1.3);
+        backdrop-filter: url(#badge-liquid) blur(8px) saturate(1.3);
+      }
+    </style>
+  </head>
+  <body class:list={{ 'is-inner': Astro.url.pathname !== '/' }}>
+    <svg class="badge-liquid" aria-hidden="true" width="0" height="0">
+      <filter id="badge-liquid" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" result="noise"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </svg>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      {crumbs && <Breadcrumbs items={crumbs} />}
+      <slot />
+    </main>
+    <Footer />
+    <Marquee />
+    <div class="voice-call" data-voice-call hidden>
+      <span data-voice-call-text></span>
+      <button type="button" class="btn btn--small btn--primary" data-voice-accept>Accept</button>
+      <button type="button" class="btn btn--small" data-voice-decline>Decline</button>
+    </div>
+    <audio data-voice-audio autoplay playsinline></audio>
+    <script>
+      import { initMotion } from '../lib/motion';
+      import { initParticles } from '../lib/particles';
+      import { bindClickSounds } from '../lib/click-sound';
+      bindClickSounds();
+      import { acceptVoice, bindVoiceAudio, declineVoice, getVoice, subscribeVoice, watchVoice } from '../lib/multiplayer/voice';
+      watchVoice();
+      const boot = () => {
+        initParticles();
+        initMotion();
+        bindVoiceAudio(document.querySelector('[data-voice-audio]'));
+        const call = document.querySelector<HTMLElement>('[data-voice-call]');
+        if (call && call.dataset.bound !== '1') {
+          call.dataset.bound = '1';
+          call.querySelector('[data-voice-accept]')?.addEventListener('click', () => void acceptVoice());
+          call.querySelector('[data-voice-decline]')?.addEventListener('click', () => declineVoice());
+        }
+        paintCall();
+      };
+      const paintCall = () => {
+        const call = document.querySelector<HTMLElement>('[data-voice-call]');
+        const text = document.querySelector<HTMLElement>('[data-voice-call-text]');
+        if (!call || !text) return;
+        const voice = getVoice();
+        const chatOpen = Boolean(document.querySelector('[data-chat]:not([hidden])'));
+        const show = voice.phase === 'incoming' && !chatOpen;
+        call.hidden = !show;
+        text.textContent = voice.detail;
+      };
+      boot();
+      document.addEventListener('astro:page-load', boot);
+      subscribeVoice(paintCall);
+    </script>
+  </body>
+</html>

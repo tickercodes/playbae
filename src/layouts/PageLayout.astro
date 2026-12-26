@@ -1,0 +1,21 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  heading: string;
+  updated?: string;
+  schema?: Record<string, unknown>[];
+}
+const { title, description, path, heading, updated, schema } = Astro.props;
+---
+
+<BaseLayout {title} {description} {schema} breadcrumbs={[{ name: heading, path }]}>
+  <article class="container narrow page-prose prose">
+    <h1>{heading}</h1>
+    {updated && <p class="muted">Last updated {updated}</p>}
+    <slot />
+  </article>
+</BaseLayout>

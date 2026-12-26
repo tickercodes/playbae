@@ -1,0 +1,27 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Faq from '../components/Faq.astro';
+import { faqPage } from '../lib/seo/schema';
+
+const faq = [
+  { question: 'My partner’s code says “No room found”. What now?', answer: 'The person who created the room must keep the game tab open. Check the code (6 characters, no O or I) and try again, or have them create a new room.' },
+  { question: 'It says “Could not connect”.', answer: 'Some strict networks (offices, schools, some hotels) block direct connections. Switch one phone to mobile data, or both to the same Wi Fi, and try again.' },
+  { question: 'My partner disconnected mid game.', answer: 'If you started the room, keep your tab open; they can rejoin with the same code and the game continues.' },
+  { question: 'Which browsers are supported?', answer: 'Recent versions of Safari, Chrome, Firefox, Edge and Samsung Internet on phones, tablets and computers.' },
+  { question: 'Can we play with more than two people?', answer: 'Not yet. Every PlayBae game is designed for exactly two players.' },
+  { question: 'Is there an app?', answer: 'No download needed. You can add PlayBae to your home screen from your browser’s share menu for app like access.' },
+];
+---
+
+<PageLayout
+  title="Help & FAQ: Fix Connection Issues and More"
+  description="Help with PlayBae: joining with a code, connection problems, disconnections, supported browsers and more."
+  path="/support/"
+  heading="Help & FAQ"
+  schema={[faqPage(faq)]}
+>
+  <p>Most issues come down to the connection between two phones. Start here.</p>
+  <Faq items={faq} title="Common questions" />
+  <h2>Still stuck?</h2>
+  <p>Email <a href="mailto:hello@playbae.app">hello@playbae.app</a> with your browser and phone model and we will help.</p>
+</PageLayout>

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { FEATURES, COMPARISONS } from '../../data/features';
+---
+
+<BaseLayout
+  title="PlayBae Features: Private Rooms, Long Distance, No Signup"
+  description="How PlayBae works: private two phone rooms, long distance mode, one phone pass and play, and no accounts or stored data."
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Features', path: '/features/' }]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>Features</h1>
+      <p class="lead">Everything PlayBae does is designed around one idea: play together instantly, and keep your relationship private.</p>
+    </header>
+    <div class="grid grid--2 section">
+      {
+        FEATURES.map((f) => (
+          <a class="topic-card" href={`/features/${f.slug}/`}>
+            <h2>{f.title}</h2>
+            <p>{f.description}</p>
+          </a>
+        ))
+      }
+    </div>
+    <section class="section">
+      <h2>Comparisons</h2>
+      <ul>{COMPARISONS.map((c) => <li><a href={`/compare/${c.slug}/`}>{c.title}</a></li>)}</ul>
+    </section>
+  </div>
+</BaseLayout>

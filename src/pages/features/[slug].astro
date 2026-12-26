@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import Faq from '../../components/Faq.astro';
+import { FEATURES, type Feature } from '../../data/features';
+import { GAME_BY_SLUG } from '../../data/games';
+import { faqPage } from '../../lib/seo/schema';
+
+export function getStaticPaths() {
+  return FEATURES.map((feature) => ({ params: { slug: feature.slug }, props: { feature } }));
+}
+
+interface Props {
+  feature: Feature;
+}
+const { feature } = Astro.props;
+---
+
+<BaseLayout
+  title={feature.seoTitle}
+  description={feature.description}
+  breadcrumbs={[{ name: 'Features', path: '/features/' }, { name: feature.title, path: `/features/${feature.slug}/` }]}
+  schema={[faqPage(feature.faq)]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>{feature.title}</h1>
+      <p class="lead">{feature.intro}</p>
+    </header>
+    <section class="section">
+      <h2>What you get</h2>
+      <div class="grid grid--2">
+        {
+          feature.points.map((p) => (
+            <div class="topic-card">
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+    <section class="section">
+      <h2>Try it with these games</h2>
+      <div class="grid grid--4">{feature.games.map((g) => <GameCard game={GAME_BY_SLUG[g]} />)}</div>
+    </section>
+    <Faq items={feature.faq} />
+  </div>
+</BaseLayout>

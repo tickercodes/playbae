@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Join Your Partner’s Game: Enter a Room Code"
+  description="Got a PlayBae code from your partner? Enter it here to join their game instantly. No signup, no download: just play."
+  breadcrumbs={[{ name: 'Join a room', path: '/play/' }]}
+>
+  <div class="container narrow">
+    <header class="page-hero">
+      <h1>Join your partner’s game</h1>
+      <p class="lead">Enter the 6 character code your partner sent you once. You stay connected for this visit, and can change games without a new code.</p>
+    </header>
+    <form class="join-form join-form--large" data-play-form>
+      <label for="play-code">Room code</label>
+      <div class="join-form__row">
+        <input id="play-code" name="code" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="ABC123" required />
+        <button type="submit" class="btn btn--primary">Join game</button>
+      </div>
+      <p class="player__error" data-play-error role="alert" hidden>That code doesn’t look right. Codes are 6 letters and numbers, like K7QX2M.</p>
+    </form>
+    <section class="play-start section">
+      <h2>No code yet?</h2>
+      <p>Pick a game, choose Two phones, and create a code for your partner.</p>
+      <a class="btn" href="/games/">Pick a game</a>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { parseRoomCode } from '../lib/multiplayer/room-code';
+
+  const boot = () => {
+    const form = document.querySelector<HTMLFormElement>('[data-play-form]');
+    const error = document.querySelector<HTMLElement>('[data-play-error]');
+    if (!form || !error || form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const join = form.querySelector<HTMLButtonElement>('button')!;
+
+    const syncJoin = () => {
+      const next = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (input.value !== next) input.value = next;
+      join.disabled = parseRoomCode(next) === null;
+    };
+
+    const go = (raw: string) => {
+      const parsed = parseRoomCode(raw);
+      error.hidden = parsed !== null;
+      if (parsed) void navigate(`/games/${parsed.game}/?join=${parsed.code}`);
+    };
+
+    input.addEventListener('input', syncJoin);
+    syncJoin();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      syncJoin();
+      go(input.value);
+    });
+
+    const preset = new URL(location.href).searchParams.get('code');
+    if (preset) {
+      input.value = preset;
+      go(preset);
+    }
+  };
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>

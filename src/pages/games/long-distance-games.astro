@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import Faq from '../../components/Faq.astro';
+import { GAME_BY_SLUG } from '../../data/games';
+import type { GameSlug } from '../../data/game-slugs';
+import { faqPage, itemList } from '../../lib/seo/schema';
+
+const picks: Array<{ slug: GameSlug; when: string; why: string }> = [
+  { slug: 'would-you-rather', when: 'Short call, any time zone', why: 'Secret picks make it fair over distance, and the recap gives you something to talk about.' },
+  { slug: 'connect-four', when: 'Competitive evening', why: 'Fast rounds and endless rematches while you are on video.' },
+  { slug: 'couple-quiz', when: 'Missing each other', why: 'Proves how well you know each other, and fills in the gaps.' },
+  { slug: 'deep-questions-for-couples', when: 'Long, quiet call', why: 'Turns a routine call into a real conversation.' },
+  { slug: 'truth-or-dare', when: 'Date night on camera', why: 'Every dare is doable at home or on video.' },
+  { slug: 'date-night-ideas', when: 'Planning the next visit', why: 'Swipe on ideas and get a shortlist you both like.' },
+  { slug: '36-questions', when: 'Anniversary or milestone', why: 'An hour long ritual that builds closeness.' },
+  { slug: 'memory-match', when: 'Low energy night', why: 'Easy, playful and quick to learn.' },
+];
+
+const faq = [
+  { question: 'What are the best games for long distance couples?', answer: 'Games that sync live and keep picks secret work best: Would You Rather, the couple quiz, Four in a Row and conversation decks like Deep Questions.' },
+  { question: 'Can we play while on FaceTime or WhatsApp?', answer: 'Yes. PlayBae runs in the browser, so you can keep your video call going in another app and play in Safari or Chrome.' },
+  { question: 'Do both of us need an account?', answer: 'No. One of you starts a game and shares a code; the other opens the link. That is all.' },
+];
+const description = 'The best free long distance relationship games: play live on two phones with a private code while you video call. Board games, quizzes and question decks.';
+---
+
+<BaseLayout
+  title="Long Distance Games for Couples: Play Live on Two Phones"
+  {description}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Games', path: '/games/' }, { name: 'Long distance games', path: '/games/long-distance-games/' }]}
+  schema={[itemList('Long distance games for couples', picks.map((p) => ({ name: GAME_BY_SLUG[p.slug].title, path: `/games/${p.slug}/` }))), faqPage(faq)]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>Long Distance Games for Couples</h1>
+      <p class="lead">
+        The best long distance games sync live and keep things fair across screens. Every PlayBae game works on two phones: start a game, send the code,
+        and play while you are on a call, wherever you both are.
+      </p>
+    </header>
+
+    <section class="section prose">
+      <h2>Which long distance game should you play tonight?</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Game</th><th>Best moment</th><th>Why it works apart</th></tr></thead>
+          <tbody>{picks.map((p) => <tr><td><a href={`/games/${p.slug}/`}>{GAME_BY_SLUG[p.slug].title}</a></td><td>{p.when}</td><td>{p.why}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Top picks</h2>
+      <div class="grid grid--3">{picks.map((p) => <GameCard game={GAME_BY_SLUG[p.slug]} />)}</div>
+    </section>
+
+    <section class="section prose">
+      <h2>Tips for playing games long distance</h2>
+      <ol>
+        <li><strong>Use two apps side by side</strong>: keep the video call in one, the game in your browser.</li>
+        <li><strong>Pick by time zone</strong>: a 5 minute Would You Rather fits a lunch break; save the 36 Questions for a weekend.</li>
+        <li><strong>Make it a ritual</strong>: the same game on the same night each week gives you something to look forward to.</li>
+        <li><strong>Read more</strong> in our guides to <a href="/blog/long-distance-relationship-games/">long distance relationship games</a> and <a href="/blog/virtual-date-ideas/">virtual date ideas</a>.</li>
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+  </div>
+</BaseLayout>

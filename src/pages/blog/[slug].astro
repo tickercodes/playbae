@@ -1,0 +1,120 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import GameCard from '../../components/GameCard.astro';
+import PostCard from '../../components/PostCard.astro';
+import { GAME_BY_SLUG } from '../../data/games';
+import { TOPICS } from '../../data/topics';
+import { blogPosting, faqPage } from '../../lib/seo/schema';
+import { countWords, formatDate, readingMinutes } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  posts: CollectionEntry<'blog'>[];
+}
+const { post, posts } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const path = `/blog/${post.id}/`;
+const words = countWords(post.body ?? '');
+const toc = headings.filter((h) => h.depth === 2);
+const topic = TOPICS[data.topic];
+
+// Same-topic posts first, then shared tags, newest as the tiebreaker.
+const related = posts
+  .filter((p) => p.id !== post.id)
+  .map((p) => ({
+    p,
+    score: (p.data.topic === data.topic ? 3 : 0) + p.data.tags.filter((t) => data.tags.includes(t)).length,
+  }))
+  .sort((a, b) => b.score - a.score || b.p.data.pubDate.valueOf() - a.p.data.pubDate.valueOf())
+  .slice(0, 3)
+  .map(({ p }) => p);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  article={{ published: data.pubDate, modified: data.updatedDate, section: topic.label, tags: data.tags }}
+  breadcrumbs={[
+    { name: 'Blog', path: '/blog/' },
+    { name: topic.label, path: `/topics/${data.topic}/` },
+    { name: data.title, path },
+  ]}
+  schema={[
+    blogPosting({
+      path,
+      title: data.title,
+      description: data.description,
+      pubDate: data.pubDate,
+      updatedDate: data.updatedDate,
+      author: data.author,
+      tags: data.tags,
+      section: topic.label,
+      wordCount: words,
+      image: '/og-default.png',
+    }),
+    faqPage(data.faq),
+  ]}
+>
+  <article class="container article">
+    <header class="article__header">
+      <h1>{data.title}</h1>
+      <p class="article__meta">
+        {data.author}, {data.updatedDate ? 'updated ' : ''}<time datetime={(data.updatedDate ?? data.pubDate).toISOString()}>{formatDate(data.updatedDate ?? data.pubDate)}</time>. {readingMinutes(words)} minute read in <a href={`/topics/${data.topic}/`}>{topic.label}</a>.
+      </p>
+    </header>
+
+    <aside class="answer-card" aria-labelledby="answer-title">
+      <h2 class="answer-card__title" id="answer-title">The short answer</h2>
+      <p>{data.tldr}</p>
+      <ul>{data.keyTakeaways.map((t) => <li>{t}</li>)}</ul>
+    </aside>
+
+    {
+      toc.length > 2 && (
+        <details class="toc">
+          <summary>What this guide covers ({toc.length} sections)</summary>
+          <ol>
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      data.relatedGames.length > 0 && (
+        <section class="section cta-games">
+          <h2>Play it now: free, no signup</h2>
+          <div class="grid grid--3">
+            {data.relatedGames.map((slug) => (
+              <GameCard game={GAME_BY_SLUG[slug]} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <Faq items={data.faq} />
+
+    <section class="section">
+      <h2>Keep reading</h2>
+      <div class="grid grid--3">{related.map((p) => <PostCard post={p} />)}</div>
+    </section>
+  </article>
+</BaseLayout>

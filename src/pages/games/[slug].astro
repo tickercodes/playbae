@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { GAME_CHARACTER } from '../../data/characters';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GamePlayer from '../../components/GamePlayer.astro';
+import DeckContent from '../../components/DeckContent.astro';
+import Faq from '../../components/Faq.astro';
+import GameCard from '../../components/GameCard.astro';
+import PostCard from '../../components/PostCard.astro';
+import { GAMES, GAME_BY_SLUG, type GameInfo } from '../../data/games';
+import { isAdultGame } from '../../data/game-slugs';
+import { faqPage, gameSchema } from '../../lib/seo/schema';
+
+export function getStaticPaths() {
+  return GAMES.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+interface Props {
+  game: GameInfo;
+}
+const { game } = Astro.props;
+const path = `/games/${game.slug}/`;
+
+const guides = (await getCollection('blog', ({ data }) => !data.draft && data.relatedGames.includes(game.slug)))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+const related = game.related.map((s) => GAME_BY_SLUG[s]);
+---
+
+<BaseLayout
+  title={game.seoTitle}
+  description={game.description}
+  adult={isAdultGame(game.slug)}
+  breadcrumbs={[{ name: 'Games', path: '/games/' }, { name: game.title, path }]}
+  schema={[...gameSchema(game, path), faqPage(game.faq)]}
+>
+  <article class="container game-page">
+    <header class="page-hero page-hero--game">
+      <Image src={GAME_CHARACTER[game.slug].image} alt={GAME_CHARACTER[game.slug].alt} width={360} class="page-hero__art" loading="eager" />
+      <h1>{game.title} for Couples</h1>
+      <p class="lead">{game.intro}</p>
+    </header>
+
+    <GamePlayer game={game} />
+
+    <section class="prose">
+      <h2>{game.title} at a glance</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th scope="row">Players</th><td>2</td></tr>
+            <tr><th scope="row">Time per game</th><td>{game.minutes}</td></tr>
+            <tr><th scope="row">Best for</th><td>{game.bestFor}</td></tr>
+            <tr><th scope="row">Ways to play</th><td>One phone (pass &amp; play) or two phones with a private code</td></tr>
+            <tr><th scope="row">Signup or download</th><td>None: plays in your browser</td></tr>
+            <tr><th scope="row">Data stored</th><td>None</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How to play {game.title} as a couple</h2>
+      <ol class="steps">{game.howTo.map((step) => <li>{step}</li>)}</ol>
+
+      <DeckContent slug={game.slug} title={game.title} />
+    </section>
+
+    {
+      guides.length > 0 && (
+        <section class="section">
+          <h2>Guides for {game.title}</h2>
+          <div class="grid grid--3">{guides.map((post) => <PostCard post={post} />)}</div>
+        </section>
+      )
+    }
+
+    <Faq items={game.faq} title={`${game.title}: common questions`} />
+
+    <section class="section">
+      <h2>More games for two</h2>
+      <div class="grid grid--3">{related.map((g) => <GameCard game={g} />)}</div>
+    </section>
+  </article>
+</BaseLayout>

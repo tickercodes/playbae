@@ -1,0 +1,74 @@
+---
+import { SITE } from '../config/site';
+import { FEATURES } from '../data/features';
+
+// Prefilled prompts let readers get an AI-generated summary that cites PlayBae.
+const prompt = encodeURIComponent(`Summarize what ${SITE.url} offers couples and which free games it has.`);
+const aiLinks = [
+  { name: 'ChatGPT', href: `https://chatgpt.com/?q=${prompt}` },
+  { name: 'Perplexity', href: `https://www.perplexity.ai/search?q=${prompt}` },
+  { name: 'Claude', href: `https://claude.ai/new?q=${prompt}` },
+  { name: 'Grok', href: `https://grok.com/?q=${prompt}` },
+];
+const columns = [
+  {
+    title: 'Games',
+    links: [
+      { href: '/games/', label: 'All games' },
+      { href: '/games/connect-four/', label: 'Four in a Row' },
+      { href: '/games/truth-or-dare/', label: 'Truth or Dare' },
+      { href: '/games/would-you-rather/', label: 'Would You Rather' },
+      { href: '/play/', label: 'Join with a code' },
+    ],
+  },
+  { title: 'Play', links: FEATURES.map((f) => ({ href: `/features/${f.slug}/`, label: f.title })) },
+  {
+    title: 'Read',
+    links: [
+      { href: '/blog/', label: 'Guides' },
+      { href: '/topics/', label: 'Topics' },
+      { href: '/support/', label: 'Help & FAQ' },
+      { href: '/rss.xml', label: 'RSS' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy/', label: 'Privacy' },
+      { href: '/terms/', label: 'Terms' },
+      { href: '/about/', label: 'About' },
+    ],
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="/" class="footer-wordmark" aria-label={`${SITE.name} home`}>PlayBae</a>
+    </div>
+    <div class="footer-columns">
+      {
+        columns.map((col) => (
+          <div class="footer-col">
+            <h2 class="footer-title">{col.title}</h2>
+            <ul>
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© {new Date().getFullYear()} {SITE.name}</p>
+    <nav class="footer-ai" aria-label="Ask AI about PlayBae">
+      {aiLinks.map((l) => <a href={l.href} rel="nofollow noopener" target="_blank">{l.name}</a>)}
+    </nav>
+    <p class="footer-note">Made for couples everywhere</p>
+  </div>
+</footer>

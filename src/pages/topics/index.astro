@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOPICS, type TopicSlug } from '../../data/topics';
+import { itemList } from '../../lib/seo/schema';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const topics = (Object.keys(TOPICS) as TopicSlug[])
+  .map((slug) => ({ slug, ...TOPICS[slug], count: posts.filter((p) => p.data.topic === slug).length }))
+  .filter((t) => t.count > 0);
+---
+
+<BaseLayout
+  title="Relationship Topics: Browse Guides by Theme"
+  description="Browse PlayBae guides by topic: couple games, questions, long distance, date ideas, communication, anniversaries, food, movies, outdoors and more."
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Topics', path: '/topics/' }]}
+  schema={[itemList('Topics', topics.map((t) => ({ name: t.label, path: `/topics/${t.slug}/` })))]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>Browse by Topic</h1>
+      <p class="lead">Every guide is grouped by theme so you can go deep on what matters to you right now.</p>
+    </header>
+    <div class="grid grid--3 section">
+      {
+        topics.map((t) => (
+          <a class="topic-card" href={`/topics/${t.slug}/`}>
+            <h2>{t.label}</h2>
+            <p>{t.description}</p>
+            <span class="topic-card__count">
+              {t.count} {t.count === 1 ? 'article' : 'articles'}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

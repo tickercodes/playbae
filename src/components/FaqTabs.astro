@@ -1,0 +1,70 @@
+---
+/** Tabbed FAQ (WAI-ARIA tabs). Every answer is in the HTML, so crawlers see all of it. */
+interface Props {
+  groups: Array<{ label: string; items: Array<{ question: string; answer: string }> }>;
+}
+const { groups } = Astro.props;
+const id = (i: number) => `faq-tab-${i}`;
+---
+
+<section class="faq-tabs" aria-labelledby="faq-heading" id="faq">
+  <div class="faq-tabs__intro">
+    <p class="kicker">Good to know</p>
+    <h2 id="faq-heading" class="display">FAQs</h2>
+    <p class="muted">Everything about playing, connecting and privacy on PlayBae.</p>
+  </div>
+  <div class="faq-tabs__body" data-faq-tabs>
+    <div class="faq-tabs__list" role="tablist" aria-label="FAQ topics">
+      {
+        groups.map((g, i) => (
+          <button type="button" role="tab" id={`${id(i)}-tab`} aria-controls={id(i)} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            {g.label}
+          </button>
+        ))
+      }
+    </div>
+    {
+      groups.map((g, i) => (
+        <div role="tabpanel" id={id(i)} aria-labelledby={`${id(i)}-tab`} hidden={i !== 0}>
+          {g.items.map((item, j) => (
+            <details class="faq-item" open={j === 0}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const boot = () => {
+    document.querySelectorAll<HTMLElement>('[data-faq-tabs]').forEach((root) => {
+      if (root.dataset.bound === '1') return;
+      root.dataset.bound = '1';
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const select = (tab: HTMLButtonElement) => {
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!.hidden = !on;
+        });
+        tab.focus();
+      };
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', (e) => {
+          const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+          if (next === null) return;
+          e.preventDefault();
+          select(tabs[(next + tabs.length) % tabs.length]!);
+        });
+      });
+    });
+  };
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>

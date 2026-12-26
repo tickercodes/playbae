@@ -1,0 +1,83 @@
+import type { PlayerId, Viewer } from './types';
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+export function esc(value: unknown): string {
+  return String(value).replace(/[&<>"']/g, (ch) => ESCAPES[ch]!);
+}
+
+/**
+ * Attributes that make an element dispatch `action` when clicked.
+ * `as` selects the seat in pass-and-play; online it is ignored.
+ */
+export function act(action: unknown, as?: PlayerId): string {
+  const seat = as === undefined ? '' : ` data-as="${as}"`;
+  return `data-act="${esc(JSON.stringify(action))}"${seat}`;
+}
+
+export const RESTART_ATTR = 'data-restart';
+
+/** True when this viewer may act for `player`. */
+export function canAct(viewer: Viewer, player: PlayerId): boolean {
+  return viewer === 'both' || viewer === player;
+}
+
+export function seatLabel(names: readonly [string, string], player: PlayerId, viewer: Viewer): string {
+  if (viewer === player) return 'You';
+  return esc(names[player]);
+}
+
+export function statusBar(text: string, tone: 'turn' | 'wait' | 'win' | 'info' = 'info'): string {
+  return `<p class="g-status g-status--${tone}" role="status" aria-live="polite">${text}</p>`;
+}
+
+/** `data-key` on the number makes the morph swap it in fresh, so the bump animation plays on change. */
+export function scoreboard(names: readonly [string, string], scores: readonly [number, number], viewer: Viewer, active?: PlayerId, unit = 'points'): string {
+  const seat = (p: PlayerId) =>
+    `<div class="g-score${active === p ? ' is-active' : ''}${viewer === p ? ' is-you' : ''}"><span class="g-dot g-dot--p${p}" aria-hidden="true"></span><span>${seatLabel(names, p, viewer)}</span>${active === p ? '<em class="g-turn-flag">Turn</em>' : ''}<strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong></div>`;
+  return `<div class="g-scoreboard">${seat(0)}${seat(1)}</div>`;
+}
+
+/** Large whose-turn banner. Pass-and-play names the player; online says Your turn. */
+export function turnBanner(turn: PlayerId, viewer: Viewer, names: readonly [string, string], hint: string, waiting = 'Waiting for their move'): string {
+  const mine = canAct(viewer, turn);
+  const title = mine ? (viewer === 'both' ? `${esc(names[turn])}'s turn` : 'Your turn') : `${seatLabel(names, turn, viewer)}'s turn`;
+  const detail = mine ? esc(hint) : esc(waiting);
+  return `<div class="g-turn g-turn--p${turn}${mine ? ' is-yours' : ''}" role="status" aria-live="polite"><span class="g-dot g-dot--p${turn}" aria-hidden="true"></span><strong>${title}</strong><span>${detail}</span></div>`;
+}
+
+/** Which pieces belong to this device. Shared phones see both colors. */
+export function seatSides(viewer: Viewer, names: readonly [string, string], pieces: readonly [string, string]): string {
+  if (viewer === 'both') {
+    return `<p class="g-sides"><span><i class="g-dot g-dot--p0" aria-hidden="true"></i>${esc(names[0])} · ${esc(pieces[0])}</span><span><i class="g-dot g-dot--p1" aria-hidden="true"></i>${esc(names[1])} · ${esc(pieces[1])}</span></p>`;
+  }
+  const foe = other(viewer);
+  return `<p class="g-sides"><span><i class="g-dot g-dot--p${viewer}" aria-hidden="true"></i>You · ${esc(pieces[viewer])}</span><span><i class="g-dot g-dot--p${foe}" aria-hidden="true"></i>${seatLabel(names, foe, viewer)} · ${esc(pieces[foe])}</span></p>`;
+}
+
+/** Status line for alternating-turn games that end in a win or a draw. */
+export function turnStatus(
+  game: { winner: PlayerId | null; draw: boolean; turn: PlayerId },
+  viewer: Viewer,
+  names: readonly [string, string],
+  copy: { hint: string; draw: string },
+): string {
+  if (game.winner !== null) {
+    return statusBar(`${seatLabel(names, game.winner, viewer)} ${viewer === game.winner ? 'win' : 'wins'}! 🎉`, 'win');
+  }
+  if (game.draw) return statusBar(esc(copy.draw), 'info');
+  return turnBanner(game.turn, viewer, names, copy.hint);
+}
+
+export function rematchButton(as: PlayerId): string {
+  return `<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'rematch' }, as)}>Rematch</button></div>`;
+}
+
+export function other(player: PlayerId): PlayerId {
+  return player === 0 ? 1 : 0;
+}
+
+export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+export const isInt = (v: unknown, min: number, max: number): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;

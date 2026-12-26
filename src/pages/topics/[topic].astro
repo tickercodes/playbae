@@ -1,0 +1,56 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import GameCard from '../../components/GameCard.astro';
+import { TOPICS, type TopicSlug } from '../../data/topics';
+import { GAME_BY_SLUG } from '../../data/games';
+import type { GameSlug } from '../../data/game-slugs';
+import { itemList } from '../../lib/seo/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  // Only topics with content get a page, so there are no thin, empty hubs.
+  return (Object.keys(TOPICS) as TopicSlug[])
+    .map((topic) => ({ topic, posts: posts.filter((p) => p.data.topic === topic) }))
+    .filter(({ posts }) => posts.length > 0)
+    .map(({ topic, posts }) => ({ params: { topic }, props: { topic, posts } }));
+}
+
+interface Props {
+  topic: TopicSlug;
+  posts: CollectionEntry<'blog'>[];
+}
+const { topic, posts } = Astro.props;
+const info = TOPICS[topic];
+const sorted = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const games = [...new Set(sorted.flatMap((p) => p.data.relatedGames))].slice(0, 3) as GameSlug[];
+---
+
+<BaseLayout
+  title={`${info.label} for Couples: Guides & Ideas`}
+  description={info.description}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Topics', path: '/topics/' }, { name: info.label, path: `/topics/${topic}/` }]}
+  schema={[itemList(`${info.label} articles`, sorted.map((p) => ({ name: p.data.title, path: `/blog/${p.id}/` })))]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>{info.label}</h1>
+      <p class="lead">{info.description}</p>
+    </header>
+    <section class="section">
+      <h2>Articles on {info.label.toLowerCase()}</h2>
+      <div class="grid grid--3">{sorted.map((post) => <PostCard post={post} />)}</div>
+    </section>
+    {
+      games.length > 0 && (
+        <section class="section">
+          <h2>Games to try</h2>
+          <div class="grid grid--3">{games.map((g) => <GameCard game={GAME_BY_SLUG[g]} />)}</div>
+        </section>
+      )
+    }
+    <p class="section"><a href="/topics/">Explore every topic</a></p>
+  </div>
+</BaseLayout>

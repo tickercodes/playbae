@@ -1,0 +1,76 @@
+---
+import { GAMES } from '../data/games';
+
+const items = [`${GAMES.length} free games`, 'No signup', 'Play on two phones', 'Nothing stored', 'Long distance ready', '540+ question cards', 'Pass & play on one phone'];
+---
+
+<div class="marquee" data-marquee aria-hidden="true">
+  <div class="marquee__track" data-marquee-track>
+    {
+      [0, 1].map(() => (
+        <div class="marquee__group">
+          {items.map((item) => (
+            <>
+              <span>{item}</span>
+              <span class="marquee__star">✦</span>
+            </>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { connectionLabel, getVisit, restoreVisit, subscribeVisit } from '../lib/multiplayer/visit';
+
+  let marketing = '';
+  let painted = '';
+
+  const fill = (track: HTMLElement, items: string[]) => {
+    track.replaceChildren(
+      ...[0, 1].map(() => {
+        const group = document.createElement('div');
+        group.className = 'marquee__group';
+        items.forEach((item) => {
+          const label = document.createElement('span');
+          label.textContent = item;
+          const star = document.createElement('span');
+          star.className = 'marquee__star';
+          star.textContent = '✦';
+          group.append(label, star);
+        });
+        return group;
+      }),
+    );
+  };
+
+  const paint = () => {
+    const bar = document.querySelector<HTMLElement>('[data-marquee]');
+    const track = document.querySelector<HTMLElement>('[data-marquee-track]');
+    if (!bar || !track) return;
+    if (!marketing) marketing = track.innerHTML;
+    const visit = getVisit();
+    const home = location.pathname === '/' || location.pathname === '';
+    const linked = visit.connected && !home;
+    const dropped = visit.dropped && !visit.connected && !home;
+    const key = linked ? connectionLabel(visit.partner) : dropped ? 'Disconnected' : 'marketing';
+    bar.classList.toggle('is-dropped', dropped);
+    if (key === painted && track.dataset.painted === key) return;
+    painted = key;
+    track.dataset.painted = key;
+    if (linked || dropped) fill(track, [key, key, key, key]);
+    else track.innerHTML = marketing;
+  };
+
+  const boot = () => {
+    marketing = '';
+    painted = '';
+    paint();
+    void restoreVisit().then(paint);
+  };
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+  subscribeVisit(paint);
+</script>

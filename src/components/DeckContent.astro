@@ -1,0 +1,152 @@
+---
+/**
+ * Server-rendered, crawlable version of each game's content. The same deck
+ * data drives the playable game, so the page and the game never drift apart.
+ */
+import type { GameSlug } from '../data/game-slugs';
+import type { Level, PromptCard } from '../data/decks/types';
+import {
+  coupleQuiz,
+  dateIdeas,
+  deepQuestions,
+  flirtyQuestions,
+  loveLanguageItems,
+  neverHaveIEver,
+  thirtySixQuestions,
+  thirtySixSource,
+  truthOrDare,
+  wouldYouRather,
+} from '../data/decks';
+
+interface Props {
+  slug: GameSlug;
+  title: string;
+}
+const { slug, title } = Astro.props;
+
+const LEVEL_LABELS: Record<Level, string> = { sweet: 'Sweet', fun: 'Funny', deep: 'Deep', flirty: 'Flirty' };
+const byLevel = <T extends { level: Level }>(items: readonly T[]) =>
+  (Object.keys(LEVEL_LABELS) as Level[]).map((level) => ({ level, label: LEVEL_LABELS[level], items: items.filter((i) => i.level === level) })).filter((g) => g.items.length);
+
+const LANGUAGE_LABELS = { words: 'Words of affirmation', time: 'Quality time', gifts: 'Receiving gifts', acts: 'Acts of service', touch: 'Physical touch' } as const;
+const languageExamples = (Object.keys(LANGUAGE_LABELS) as Array<keyof typeof LANGUAGE_LABELS>).map((lang) => ({
+  lang,
+  label: LANGUAGE_LABELS[lang],
+  example: loveLanguageItems.flatMap((i) => [i.a, i.b]).find((o) => o.lang === lang)?.text ?? '',
+}));
+const deckFor = (s: GameSlug): PromptCard[] | null => (s === 'deep-questions-for-couples' ? deepQuestions : s === 'flirty-questions-for-couples' ? flirtyQuestions : null);
+const promptDeck = deckFor(slug);
+---
+
+{
+  slug === 'truth-or-dare' && (
+    <section class="deck-content">
+      <h2>All {truthOrDare.truths.length + truthOrDare.dares.length} truth or dare cards for couples</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Level</th><th>Truths</th><th>Dares</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><td>Sweet</td><td>{truthOrDare.truths.filter((c) => c.level === 'sweet').length}</td><td>{truthOrDare.dares.filter((c) => c.level === 'sweet').length}</td><td>New couples, family friendly nights</td></tr>
+            <tr><td>Funny</td><td>{truthOrDare.truths.filter((c) => c.level === 'fun').length}</td><td>{truthOrDare.dares.filter((c) => c.level === 'fun').length}</td><td>Breaking the ice, laughing together</td></tr>
+            <tr><td>Deep</td><td>{truthOrDare.truths.filter((c) => c.level === 'deep').length}</td><td>{truthOrDare.dares.filter((c) => c.level === 'deep').length}</td><td>Getting closer, honest talks</td></tr>
+            <tr><td>Flirty</td><td>{truthOrDare.truths.filter((c) => c.level === 'flirty').length}</td><td>{truthOrDare.dares.filter((c) => c.level === 'flirty').length}</td><td>Date nights (PG 13)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {byLevel(truthOrDare.truths).map((g) => (
+        <><h3>{g.label} truth questions</h3><ol>{g.items.map((c) => <li>{c.text}</li>)}</ol></>
+      ))}
+      {byLevel(truthOrDare.dares).map((g) => (
+        <><h3>{g.label} dares for couples</h3><ol>{g.items.map((c) => <li>{c.text}</li>)}</ol></>
+      ))}
+    </section>
+  )
+}
+
+{
+  slug === 'would-you-rather' && (
+    <section class="deck-content">
+      <h2>{wouldYouRather.length} would you rather questions for couples</h2>
+      {byLevel(wouldYouRather).map((g) => (
+        <><h3>{g.label} would you rather questions</h3><ol>{g.items.map((c) => <li>Would you rather {c.a.charAt(0).toLowerCase() + c.a.slice(1)} or {c.b.charAt(0).toLowerCase() + c.b.slice(1)}?</li>)}</ol></>
+      ))}
+    </section>
+  )
+}
+
+{
+  slug === 'never-have-i-ever' && (
+    <section class="deck-content">
+      <h2>{neverHaveIEver.length} never have I ever statements for couples</h2>
+      {byLevel(neverHaveIEver).map((g) => (
+        <><h3>{g.label} never have I ever</h3><ol>{g.items.map((c) => <li>Never have I ever {c.text}.</li>)}</ol></>
+      ))}
+    </section>
+  )
+}
+
+{
+  slug === 'couple-quiz' && (
+    <section class="deck-content">
+      <h2>{coupleQuiz.length} “how well do you know me” questions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Question</th><th>Answer options</th></tr></thead>
+          <tbody>{coupleQuiz.map((q, i) => <tr><td>{i + 1}</td><td>{q.prompt}</td><td>{q.options.join(', ')}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+{
+  slug === '36-questions' && (
+    <section class="deck-content">
+      <h2>The 36 questions, set by set</h2>
+      {([1, 2, 3] as const).map((set) => (
+        <><h3>Set {set}</h3><ol start={(set - 1) * 12 + 1}>{thirtySixQuestions.filter((q) => q.set === set).map((q) => <li>{q.text}</li>)}</ol></>
+      ))}
+      <p class="muted"><small>{thirtySixSource}</small></p>
+    </section>
+  )
+}
+
+{
+  slug === 'love-language-quiz' && (
+    <section class="deck-content">
+      <h2>The five love languages at a glance</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Love language</th><th>Example from the quiz</th></tr></thead>
+          <tbody>{languageExamples.map((l) => <tr><td>{l.label}</td><td>{l.example}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>The five love languages were popularized by Gary Chapman’s 1992 book <cite>The 5 Love Languages</cite>. Evidence that people have a single fixed love language is mixed, so use your results to start a conversation about what makes each of you feel appreciated.</p>
+    </section>
+  )
+}
+
+{
+  promptDeck && (
+    <section class="deck-content">
+      <h2>All {promptDeck.length} {title.toLowerCase()} for couples</h2>
+      {byLevel(promptDeck).map((g) => (
+        <><h3>{g.label} questions</h3><ol>{g.items.map((c) => <li>{c.text}</li>)}</ol></>
+      ))}
+    </section>
+  )
+}
+
+{
+  slug === 'date-night-ideas' && (
+    <section class="deck-content">
+      <h2>{dateIdeas.length} date night ideas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Idea</th><th>Type</th><th>Cost</th><th>Details</th></tr></thead>
+          <tbody>{dateIdeas.map((d) => <tr><td>{d.title}</td><td>{d.category.replace('-', ' ')}</td><td>{d.cost}</td><td>{d.detail}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+  )
+}

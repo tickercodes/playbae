@@ -1,0 +1,198 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SplitText from '../components/SplitText.astro';
+import FaqTabs from '../components/FaqTabs.astro';
+import { SITE } from '../config/site';
+import { GAMES } from '../data/games';
+import { CHARACTERS } from '../data/characters';
+import { faqPage, itemList } from '../lib/seo/schema';
+import gamebox from '../assets/3d/scene-gamebox.png';
+import phones from '../assets/3d/scene-phones.png';
+import featurePrivate from '../assets/3d/feature-private-pair.png';
+import featureDistance from '../assets/3d/feature-distance.png';
+import featureStored from '../assets/3d/feature-stored.png';
+import featureSync from '../assets/3d/feature-sync.png';
+import featureFree from '../assets/3d/feature-free.png';
+// Twelve tiles, 30 degrees apart. Each monster sits on a bright gradient.
+const gradients = [
+  'linear-gradient(160deg, #4de1ff 0%, #3d6bff 100%)',
+  'linear-gradient(160deg, #ff9ad8 0%, #ff3d9c 100%)',
+  'linear-gradient(160deg, #d6ff3d 0%, #3dffc2 100%)',
+  'linear-gradient(160deg, #fff06a 0%, #ffb020 100%)',
+  'linear-gradient(160deg, #c9a6ff 0%, #7b4dff 100%)',
+  'linear-gradient(160deg, #ff9b8f 0%, #ff4f6d 100%)',
+  'linear-gradient(160deg, #7af0ff 0%, #2bb8ff 100%)',
+];
+const ring = [
+  CHARACTERS.card,
+  CHARACTERS.disc,
+  CHARACTERS.controller,
+  CHARACTERS.question,
+  CHARACTERS.heart,
+  CHARACTERS.xo,
+];
+const tiles = Array.from({ length: 12 }, (_, i) => ({
+  ...ring[i % ring.length]!,
+  gradient: gradients[i % gradients.length]!,
+}));
+
+const faqGroups = [
+  {
+    label: 'Getting started',
+    items: [
+      { question: 'What is PlayBae?', answer: `${SITE.name} is a free collection of ${GAMES.length} games for couples: board games, quizzes and conversation decks you play on one phone, or on two phones linked by a private code.` },
+      { question: 'Is it free?', answer: 'Yes. Every game is free, with no signup, no download and no in game purchases.' },
+      { question: 'Which game should we start with?', answer: 'For a quick laugh, Four in a Row or Tic Tac Toe. To get talking, Would You Rather or the couple quiz. For a slow night in, the 36 Questions.' },
+    ],
+  },
+  {
+    label: 'Playing apart',
+    items: [
+      { question: 'How do we play on two phones?', answer: 'Open a game, tap Two phones and send your partner the link or the six character code. Every move syncs live.' },
+      { question: 'Does it work long distance?', answer: 'Yes. Distance does not matter, and you can keep a video call open in another app while you play.' },
+      { question: 'What if the connection drops?', answer: 'Keep your tab open. Your partner can rejoin with the same code and the game continues.' },
+    ],
+  },
+  {
+    label: 'Privacy',
+    items: [
+      { question: 'Is anything we play or type saved?', answer: 'No. Moves and chat travel directly between your two browsers over an encrypted connection and disappear when you close the tab.' },
+      { question: 'Do I need an account?', answer: 'Never. There is no email, phone number or password anywhere on PlayBae.' },
+    ],
+  },
+];
+const allFaq = faqGroups.flatMap((g) => g.items);
+---
+
+<BaseLayout
+  title={`${SITE.name}: Free Games for Couples, Online or on One Phone`}
+  description={SITE.description}
+  schema={[itemList('Couple games', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))), faqPage(allFaq)]}
+>
+  <section class="hero" data-particles>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="hero__tiles" aria-hidden="true">
+      {
+        tiles.map((t, i) => (
+          <div class="hero-tile" style={`--a:${i * 30 - 90}deg;--n:${i};--tile-bg:${t.gradient}`}>
+            <Image src={t.image} alt="" width={324} loading="eager" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="hero__fade" aria-hidden="true"></div>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="hero__content">
+      <p class="badge" data-reveal>Built for two</p>
+      <SplitText as="h1" class="display display--hero" text={'Play together.\nAnywhere.'} cycle={['Play together.\nAnywhere.', 'One phone.\nOr two.']} />
+      <p class="hero__sub" data-reveal>
+        {GAMES.length} free games for couples. Pass one phone across the sofa, or send a code and play live across the country.
+      </p>
+      <div class="hero__cta" data-reveal>
+        <a class="pill pill--lime pill--large" href="/games/">Start a game <span class="pill__tag">Get code</span></a>
+      </div>
+      <p class="hero__note" data-reveal>No signup. Nothing stored. Works in any browser.</p>
+    </div>
+  </section>
+
+  <section class="section container" id="how-to-play">
+    <div class="section-intro">
+      <p class="kicker" data-reveal>How to play</p>
+      <SplitText text="From sofa to screen." class="display" />
+      <p class="muted" data-reveal>Three steps between you and game night.</p>
+    </div>
+
+    <div class="bento">
+      <article class="panel panel--copy" data-reveal>
+        <p class="kicker">01 · Pick</p>
+        <p class="panel__lead">Choose from <em>{GAMES.length} games</em>: board games, quizzes and question decks. Most take under ten minutes.</p>
+        <Image src={gamebox} alt="An open game box with discs, dice and cards bursting out" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" class="panel__art panel__art--knockout" />
+      </article>
+      <article class="panel panel--media" data-reveal>
+        <Image src={phones} alt="A red phone and a blue phone connected by a glowing heart" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" class="panel__art panel__art--knockout" />
+        <div class="panel__caption">
+          <p class="kicker">02 · Connect</p>
+          <p class="panel__lead">Play on <em>one phone</em>, or send your partner a six character code and play live on two.</p>
+        </div>
+      </article>
+      <article class="panel panel--space panel--wide" data-reveal>
+        <div class="stars" aria-hidden="true"></div>
+        <p class="kicker">03 · Play together</p>
+        <SplitText text="Game on." class="display display--xl" />
+        <p class="panel__sub">Moves and chat sync instantly, directly between your browsers. Close the tab and it’s gone.</p>
+        <a class="pill pill--lime pill--large" href="/games/">Pick a game <span class="pill__tag">{GAMES.length}</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="section-intro">
+      <p class="kicker" data-reveal>Yours to keep</p>
+      <SplitText text="Play what you love." class="display" />
+      <p class="muted" data-reveal>The games stay free, and the night stays yours.</p>
+    </div>
+    <div class="trio">
+      <article class="panel panel--feature" data-reveal>
+        <Image src={featurePrivate} alt="A red monster and a blue monster holding hands" width={420} class="panel__thumb" />
+        <SplitText as="h3" text="Your rooms stay private." accent={['private']} class="panel__title" />
+        <p>Codes connect exactly two phones. Nobody else gets in.</p>
+      </article>
+      <article class="panel panel--feature" data-reveal>
+        <Image src={featureDistance} alt="A pink heart monster and a cream monster waving to each other" width={420} class="panel__thumb" />
+        <SplitText as="h3" text="Made for long distance." accent={['distance']} class="panel__title" />
+        <p>Play live during a video call, from any city or time zone.</p>
+      </article>
+      <article class="panel panel--feature" data-reveal>
+        <Image src={featureStored} alt="Two fluffy cream monsters sharing a red heart" width={420} class="panel__thumb" />
+        <SplitText as="h3" text="Nothing is stored." accent={['stored']} class="panel__title" />
+        <p>No accounts, no history, no tracking. Close the tab and it’s gone.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section container stats" aria-label="PlayBae in numbers">
+    <SplitText text="The game night is already on." class="display display--md center" />
+    <div class="stats__row">
+      <div class="stat"><p class="stat__num" data-count={GAMES.length}>{GAMES.length}</p><p class="stat__label">Free games</p></div>
+      <div class="stat"><p class="stat__num" data-count="540" data-suffix="+">540+</p><p class="stat__label">Question cards</p></div>
+      <div class="stat"><p class="stat__num" data-count="0">0</p><p class="stat__label">Bytes of your data stored</p></div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="trio">
+      <article class="panel panel--feature" data-reveal>
+        <Image src={phones} alt="A red phone and a blue phone connected by a glowing heart" width={420} class="panel__thumb" />
+        <SplitText as="h3" text="One phone, or two." accent={['two']} class="panel__title" />
+        <p>Pass one phone across the sofa, or send a code and play live.</p>
+      </article>
+      <article class="panel panel--feature" data-reveal>
+        <Image src={featureSync} alt="A purple monster and a cream monster jumping into a high five" width={420} class="panel__thumb" />
+        <SplitText as="h3" text="Moves sync instantly." accent={['instantly']} class="panel__title" />
+        <p>Boards, picks, and chat travel directly between your browsers.</p>
+      </article>
+      <article class="panel panel--feature" data-reveal>
+        <Image src={featureFree} alt="A yellow monster blowing a kiss and waving" width={420} class="panel__thumb" />
+        <SplitText as="h3" text="Free, with no signup." accent={['Free']} class="panel__title" />
+        <p>Open a game and start. There is no account and nothing to install.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section container">
+    <article class="panel panel--space panel--banner" data-reveal data-particles>
+      <p class="kicker">For long distance couples</p>
+      <SplitText text="Distance is just a number." accent={['number']} class="display display--xl" />
+      <p class="panel__sub">Secret picks, live boards and ephemeral chat, built to feel like you’re on the same sofa.</p>
+      <ul class="perks">
+        <li><span class="perk__icon" aria-hidden="true">♥</span><strong>Secret picks stay secret</strong><span>Answers are revealed only when you have both chosen.</span></li>
+        <li><span class="perk__icon" aria-hidden="true">★</span><strong>Works with any call</strong><span>FaceTime, WhatsApp, Meet: keep it open alongside.</span></li>
+        <li><span class="perk__icon" aria-hidden="true">●</span><strong>Rejoin anytime</strong><span>Dropped connection? Use the same code to jump back in.</span></li>
+      </ul>
+      <a class="pill pill--lime pill--large" href="/games/">Play free <span class="pill__tag">No signup</span></a>
+    </article>
+  </section>
+
+  <div class="container section"><FaqTabs groups={faqGroups} /></div>
+</BaseLayout>
