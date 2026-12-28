@@ -7,12 +7,9 @@ import xo from '../assets/3d/char-xo.png';
 import controller from '../assets/3d/char-controller.png';
 import question from '../assets/3d/char-monster-yellow.png';
 import loveDice from '../assets/3d/after-dark/love-dice.webp';
-import spinTheBottle from '../assets/3d/after-dark/spin-the-bottle.webp';
-import secretSpots from '../assets/3d/after-dark/secret-spots.webp';
 import stripHighLow from '../assets/3d/after-dark/strip-high-low.webp';
 import fantasyMatch from '../assets/3d/after-dark/fantasy-match.webp';
 import scratchAndTease from '../assets/3d/after-dark/scratch-and-tease.webp';
-import slowBurn from '../assets/3d/after-dark/slow-burn.webp';
 import ribbonPull from '../assets/3d/after-dark/ribbon-pull.webp';
 import dirtyMinds from '../assets/3d/after-dark/dirty-minds.webp';
 import roleplayRoulette from '../assets/3d/after-dark/roleplay-roulette.webp';
@@ -35,7 +32,6 @@ export const CHARACTERS = {
 
 /** Which 3D character fronts each game. */
 export const GAME_CHARACTER: Record<GameSlug, Character> = {
-  'connect-four': CHARACTERS.disc,
   'tic-tac-toe': CHARACTERS.xo,
   'dots-and-boxes': CHARACTERS.controller,
   'memory-match': CHARACTERS.card,
@@ -50,7 +46,6 @@ export const GAME_CHARACTER: Record<GameSlug, Character> = {
   'date-night-ideas': CHARACTERS.heart,
   battleship: CHARACTERS.controller,
   checkers: CHARACTERS.disc,
-  darts: CHARACTERS.xo,
   'guess-the-number': CHARACTERS.question,
   'guess-the-movie': CHARACTERS.card,
   'tap-battle': CHARACTERS.heart,
@@ -58,15 +53,11 @@ export const GAME_CHARACTER: Record<GameSlug, Character> = {
   'dot-count': CHARACTERS.controller,
   'ball-landing': CHARACTERS.xo,
   'set-the-angle': CHARACTERS.disc,
-  'keep-the-beat': CHARACTERS.heart,
   'split-the-line': CHARACTERS.question,
   'love-dice': { image: loveDice, alt: 'Two ruby glass dice with gold heart, lips and flame' },
-  'spin-the-bottle': { image: spinTheBottle, alt: 'A ruby bottle with a gold heart' },
-  'secret-spots': { image: secretSpots, alt: 'Glossy red lips biting a gold heart pin' },
   'strip-high-low': { image: stripHighLow, alt: 'Red playing cards wrapped in a black satin bow tie' },
   'fantasy-match': { image: fantasyMatch, alt: 'A red satin and black lace mask with a gold heart lock' },
   'scratch-and-tease': { image: scratchAndTease, alt: 'A ruby scratch card with a gold coin' },
-  'slow-burn': { image: slowBurn, alt: 'A lit ruby glass candle with dripping wax' },
   'ribbon-pull': { image: ribbonPull, alt: 'A red satin bow coming undone' },
   'dirty-minds': { image: dirtyMinds, alt: 'Two glossy cherries, one with a crooked halo' },
   'roleplay-roulette': { image: roleplayRoulette, alt: 'A ruby slot machine showing a heart, lips and a key' },

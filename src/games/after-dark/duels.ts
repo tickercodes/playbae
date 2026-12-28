@@ -1,6 +1,5 @@
 import type { GameDefinition, PlayerId, ViewContext } from '../types';
 import cardsArt from '../../assets/3d/after-dark/strip-high-low.webp?url';
-import candleArt from '../../assets/3d/after-dark/slow-burn.webp?url';
 import ribbonArt from '../../assets/3d/after-dark/ribbon-pull.webp?url';
 import cherryArt from '../../assets/3d/after-dark/dirty-minds.webp?url';
 import featherArt from '../../assets/3d/after-dark/keep-a-straight-face.webp?url';
@@ -84,69 +83,6 @@ export const stripHighLow: GameDefinition<StripState, StripAction> = {
   },
 };
 
-/* ---------- Slow Burn ---------- */
-
-export const HEAT_GOAL = 20;
-/** Chance of a burn on the next stoke, after `stokes` safe ones. */
-export const burnChance = (stokes: number): number => Math.min(0.9, 0.06 + 0.08 * stokes);
-
-export interface SlowBurnState {
-  turn: PlayerId;
-  pot: number;
-  stokes: number;
-  tease: number | null;
-  dare: number | null;
-  /** Who got burned. Set while the dare is open. */
-  burned: PlayerId | null;
-  scores: Pair<number>;
-  winner: PlayerId | null;
-  seenTeases: number[];
-  seenDares: number[];
-}
-export type SlowBurnAction = { type: 'stoke' } | { type: 'bank' } | { type: 'done' } | { type: 'skip' } | { type: 'again' };
-
-export const slowBurn: GameDefinition<SlowBurnState, SlowBurnAction> = {
-  setup: () => ({ turn: 0, pot: 0, stokes: 0, tease: null, dare: null, burned: null, scores: [0, 0], winner: null, seenTeases: [], seenDares: [] }),
-
-  reduce(state, action, player, rng) {
-    if (action.type === 'again') return state.winner === null ? state : { ...slowBurn.setup(rng), turn: other(state.winner) };
-    if (state.winner !== null) return state;
-    if (action.type === 'done' || action.type === 'skip') return state.burned === null ? state : { ...state, burned: null, dare: null };
-    if (state.burned !== null || player !== state.turn) return state;
-    const cooled = { pot: 0, stokes: 0, tease: null, turn: other(player) };
-    if (action.type === 'bank') {
-      if (state.pot === 0) return state;
-      const scores = setAt(state.scores, player, state.scores[player] + state.pot);
-      return { ...state, ...cooled, scores, winner: scores[player] >= HEAT_GOAL ? player : null };
-    }
-    if (rng() < burnChance(state.stokes)) {
-      const picked = draw(BIG_DARES.length, state.seenDares, rng);
-      return { ...state, ...cooled, burned: player, dare: picked.card, seenDares: picked.seen };
-    }
-    const picked = draw(SMALL_TEASES.length, state.seenTeases, rng);
-    return { ...state, pot: state.pot + 1 + roll(3, rng), stokes: state.stokes + 1, tease: picked.card, seenTeases: picked.seen };
-  },
-
-  redact: (state) => state,
-  isAction: (v): v is SlowBurnAction => isRecord(v) && ['stoke', 'bank', 'done', 'skip', 'again'].includes(v.type as string),
-
-  view(state, ctx) {
-    const { viewer, names } = ctx;
-    const scores = scoreboard(names, state.scores, viewer, state.winner === null ? state.turn : undefined, 'heat');
-    const candle = (cls: string) => `<div class="ad-candle ${cls}" style="--heat:${Math.min(1, state.stokes / 7)}">${art(candleArt, '')}${state.pot ? `<strong data-key="${state.pot}">+${state.pot}</strong>` : ''}</div>`;
-    if (state.winner !== null) return `${scores}${wins(state.winner, ctx, 'a wish')}<div class="ad-board">${candle('ad-win')}<p class="ad-big">You kept your cool. Now lose it.</p></div>${again()}`;
-    if (state.burned !== null) {
-      return `${scores}${turnBanner(state.burned, viewer, names, 'Burned! The pot is gone.', 'Got burned')}<div class="ad-board">${candle('is-out')}${promptCard('Dare', BIG_DARES[state.dare!]!, state.dare!)}</div>${doneOrSkip()}`;
-    }
-    const mine = canAct(viewer, state.turn);
-    const risk = Math.round(burnChance(state.stokes) * 100);
-    const line = state.tease === null ? '<p class="ad-hint">First to 20 wins a wish</p>' : promptCard('Tease', SMALL_TEASES[state.tease]!, state.stokes, 'ad-prompt--slim');
-    return `${scores}${turnBanner(state.turn, viewer, names, state.pot ? 'Push on or bank it?' : 'Light it up', 'Playing with fire')}
-      <div class="ad-board">${candle('')}<div class="ad-risk"><span style="width:${risk}%"></span></div><p class="ad-hint">${risk}% chance of a burn</p>${line}</div>
-      <div class="g-actions">${button('Stoke', { type: 'stoke' }, { as: state.turn, primary: true, enabled: mine })}${button(`Bank ${state.pot}`, { type: 'bank' }, { as: state.turn, enabled: mine && state.pot > 0 })}</div>`;
-  },
-};
-
 /* ---------- Ribbon Pull ---------- */
 
 export const RIBBONS = 10;
@@ -207,11 +143,11 @@ export const ribbonPull: GameDefinition<RibbonState, RibbonAction> = {
     if (over) {
       const who = seatLabel(names, state.loser!, viewer);
       const prompt = state.dare === null ? '<p class="ad-hint">Skipped. No hard feelings.</p>' : promptCard('The knot', BIG_DARES[state.dare]!, `d${state.dare}`);
-      return `${scores}${statusBar(`${who} pulled the knot`, 'win')}<div class="ad-board"><div class="ad-ribbons">${ribbons}</div>${prompt}</div><div class="g-actions">${button('Tie them up again', { type: 'again' }, { primary: true })}${state.dare === null ? '' : button('Skip dare', { type: 'skip' })}</div>`;
+      return `${scores}${statusBar(`${who} pulled the knot`, 'win')}<div class="ad-board ad-board--ribbons"><div class="ad-ribbons">${ribbons}</div>${prompt}</div><div class="g-actions">${button('Tie them up again', { type: 'again' }, { primary: true })}${state.dare === null ? '' : button('Skip dare', { type: 'skip' })}</div>`;
     }
     // The tease belongs to whoever just pulled, which is the player not on turn.
     const tease = state.tease === null ? `<p class="ad-hint">One of these ${left} is knotted</p>` : promptCard(`${viewer === other(state.turn) ? 'You' : names[other(state.turn)]}, before the next pull`, SMALL_TEASES[state.tease]!, `t${left}`, 'ad-prompt--slim');
-    return `${scores}${turnBanner(state.turn, viewer, names, `Pull a ribbon. ${left} left.`, 'Choosing a ribbon')}<div class="ad-board"><div class="ad-ribbons">${ribbons}</div>${tease}</div>${state.tease === null ? '' : `<div class="g-actions">${button('Skip tease', { type: 'skip' })}</div>`}`;
+    return `${scores}${turnBanner(state.turn, viewer, names, `Pull a ribbon. ${left} left.`, 'Choosing a ribbon')}<div class="ad-board ad-board--ribbons"><div class="ad-ribbons">${ribbons}</div>${tease}</div>${state.tease === null ? '' : `<div class="g-actions">${button('Skip tease', { type: 'skip' })}</div>`}`;
   },
 };
 

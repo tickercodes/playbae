@@ -1,4 +1,6 @@
 ---
+import PluckString from './PluckString.astro';
+
 interface Props {
   items: Array<{ question: string; answer: string }>;
   title?: string;
@@ -6,12 +8,12 @@ interface Props {
 const { items, title = 'Frequently asked questions' } = Astro.props;
 ---
 
-<section class="faq" aria-labelledby="faq-title">
+<section class="faq" aria-labelledby="faq-title" data-faq-reveal>
   <h2 id="faq-title">{title}</h2>
   {
     items.map((item, i) => (
       <details open={i === 0}>
-        <summary>{item.question}</summary>
+        <summary><plucked-underline><span class="pluck-link pluck-link--text" data-pluck><PluckString>{item.question}</PluckString></span></plucked-underline></summary>
         <p>{item.answer}</p>
       </details>
     ))

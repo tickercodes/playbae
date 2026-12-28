@@ -108,6 +108,21 @@ function grid(
   return `<div class="bs-board" role="grid" aria-label="${label}">${cells}</div>`;
 }
 
+function redactBattleship(state: BattleshipState, viewer: PlayerId): BattleshipState {
+  const foe = other(viewer);
+  // The opponent's unhit ships never leave the host. Sunk ships are revealed.
+  if (!state.ready[foe]) {
+    return { ...state, fleets: [viewer === 0 ? state.fleets[0] : [], viewer === 1 ? state.fleets[1] : []] as [number[][], number[][]] };
+  }
+  const revealed = sunkCells(state.fleets[foe], state.shots[viewer]);
+  const visible = state.fleets[foe]
+    .map((ship) => ship.filter((c) => revealed.has(c) || state.phase === 'over'))
+    .filter((ship) => ship.length > 0);
+  const fleets: [number[][], number[][]] = [state.fleets[0], state.fleets[1]];
+  fleets[foe] = state.phase === 'over' ? state.fleets[foe] : visible;
+  return { ...state, fleets };
+}
+
 export const battleship: GameDefinition<BattleshipState, BattleshipAction> = {
   setup: () => fresh(0, [0, 0]),
 
@@ -175,20 +190,7 @@ export const battleship: GameDefinition<BattleshipState, BattleshipAction> = {
     };
   },
 
-  redact(state, viewer) {
-    const foe = other(viewer);
-    // The opponent's unhit ships never leave the host. Sunk ships are revealed.
-    if (!state.ready[foe]) {
-      return { ...state, fleets: [viewer === 0 ? state.fleets[0] : [], viewer === 1 ? state.fleets[1] : []] as [number[][], number[][]] };
-    }
-    const revealed = sunkCells(state.fleets[foe], state.shots[viewer]);
-    const visible = state.fleets[foe]
-      .map((ship) => ship.filter((c) => revealed.has(c) || state.phase === 'over'))
-      .filter((ship) => ship.length > 0);
-    const fleets: [number[][], number[][]] = [state.fleets[0], state.fleets[1]];
-    fleets[foe] = state.phase === 'over' ? state.fleets[foe] : visible;
-    return { ...state, fleets };
-  },
+  redact: redactBattleship,
 
   isAction(value): value is BattleshipAction {
     if (!isRecord(value) || typeof value.type !== 'string') return false;
@@ -198,10 +200,12 @@ export const battleship: GameDefinition<BattleshipState, BattleshipAction> = {
 
   view(state, { viewer, names }) {
     const seat: PlayerId = viewer === 'both' ? (state.phase === 'place' ? (state.ready[0] ? 1 : 0) : state.turn) : viewer;
+    const passAndPlay = viewer === 'both';
+    const visible = passAndPlay ? redactBattleship(state, seat) : state;
     const scores = scoreboard(names, state.scores, viewer, state.phase === 'battle' ? state.turn : undefined, 'wins');
 
     if (state.phase === 'place') {
-      const fleet = state.fleets[seat];
+      const fleet = visible.fleets[seat];
       const next = FLEET[fleet.length];
       const mine = occupied(fleet);
       const cells = Array.from({ length: CELLS }, (_, i) => {
@@ -233,20 +237,21 @@ export const battleship: GameDefinition<BattleshipState, BattleshipAction> = {
     const foe = other(seat);
     const incoming = state.shots[foe];
     const outgoing = state.shots[seat];
-    const myShips = occupied(state.fleets[seat]);
-    const enemyShips = occupied(state.fleets[foe]);
+    const myShips = occupied(visible.fleets[seat]);
+    const enemyShips = occupied(visible.fleets[foe]);
     const myTurn = state.phase === 'battle' && canAct(viewer, state.turn) && state.turn === seat;
 
     const own = Array.from({ length: CELLS }, (_, i) => {
       const shot = incoming[i];
-      const cls = `bs-cell${myShips.has(i) ? ' is-ship' : ''}${shot === 'hit' ? ' is-hit' : ''}${shot === 'miss' ? ' is-miss' : ''}`;
+      const sunk = shot === 'hit' && myShips.has(i);
+      const cls = `bs-cell${myShips.has(i) ? ' is-ship' : ''}${shot === 'miss' ? ' is-miss' : ''}${sunk ? ' is-sunk' : shot === 'hit' ? ' is-hit' : ''}`;
       return `<span class="${cls}" aria-label="${shot ?? (myShips.has(i) ? 'ship' : 'water')}"></span>`;
     }).join('');
 
     const enemy = Array.from({ length: CELLS }, (_, i) => {
       const shot = outgoing[i];
       const sunk = shot === 'hit' && enemyShips.has(i);
-      const cls = `bs-cell${shot === 'hit' ? ' is-hit' : ''}${shot === 'miss' ? ' is-miss' : ''}${sunk ? ' is-sunk' : ''}`;
+      const cls = `bs-cell${shot === 'miss' ? ' is-miss' : ''}${sunk ? ' is-sunk' : shot === 'hit' ? ' is-hit' : ''}`;
       const playable = myTurn && shot === null;
       return `<button type="button" class="${cls}" ${playable ? act({ type: 'fire', cell: i }, seat) : 'disabled'} aria-label="Fire at square ${i + 1}"></button>`;
     }).join('');
@@ -261,8 +266,15 @@ export const battleship: GameDefinition<BattleshipState, BattleshipAction> = {
       status = turnBanner(state.turn, viewer, names, 'Tap their ocean.', 'They are aiming…');
     }
 
-    // Your fleet sits on your side of the screen; their waters are the far board.
-    return `${scores}${status}
+    if (passAndPlay) {
+      return `${scores}${status}
+      <div class="bs-pair bs-pair--pass">
+        <div><p class="g-eyebrow">Their waters</p>${grid('Their waters', enemy)}</div>
+      </div>
+      ${state.phase === 'over' ? rematchButton(state.starter) : ''}`;
+    }
+
+  return `${scores}${status}
       <div class="bs-pair">
         <div><p class="g-eyebrow">Their waters</p>${grid('Their waters', enemy)}</div>
         <div><p class="g-eyebrow">Your fleet</p>${grid('Your fleet', own)}</div>

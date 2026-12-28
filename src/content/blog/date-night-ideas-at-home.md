@@ -22,7 +22,7 @@ faq:
     answer: "Whatever fits your life. Many couples like a regular weekly or fortnightly slot, because a predictable date is easier to protect than an occasional one."
   - question: "What are cheap date night ideas at home?"
     answer: "Game nights, question dates, stargazing from a window or balcony, a living room picnic, a home spa night and a themed movie marathon all cost little or nothing."
-relatedGames: ["connect-four", "date-night-ideas", "deep-questions-for-couples", "truth-or-dare"]
+relatedGames: ["dots-and-boxes", "date-night-ideas", "deep-questions-for-couples", "truth-or-dare"]
 ---
 
 The best date night ideas at home are chosen by energy, not ambition. On a tired weeknight, a phone game and snacks is a real date. On a free Saturday, you can cook a three course dinner or recreate your first date. Below are 30 at home ideas grouped by low, medium and high effort, with time and cost so you can choose fast.
@@ -45,7 +45,7 @@ This little check also stops one partner from planning an elaborate night the ot
 
 Ideas you can start in under 10 minutes, usually from the sofa.
 
-1. **Phone game night**: Play [Four in a Row](/games/connect-four/), Dots and Boxes and Memory Match on one phone, passing it back and forth. PlayBae is free, works in the browser and needs no signup. Our guide to [two player games on one phone](/blog/two-player-games-on-one-phone/) has more picks.
+1. **Phone game night**: Play [Four in a Row](/games/dots-and-boxes/), Dots and Boxes and Memory Match on one phone, passing it back and forth. PlayBae is free, works in the browser and needs no signup. Our guide to [two player games on one phone](/blog/two-player-games-on-one-phone/) has more picks.
 2. **Question date**: Take turns with [deep questions for couples](/games/deep-questions-for-couples/). Pick ten and actually listen to the answers.
 3. **Truth or Dare, sofa edition**: Play [Truth or Dare](/games/truth-or-dare/) with dares that don't require leaving the room.
 4. **Blanket fort movie**: Drape sheets over chairs, add pillows and watch something from your childhood.

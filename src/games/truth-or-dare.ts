@@ -109,7 +109,7 @@ export const truthOrDareGame: GameDefinition<TruthOrDareState, TruthOrDareAction
           <p>${esc(state.card.text)}</p>
         </article>
         <div class="g-actions">
-          <button type="button" class="btn btn--primary" ${act({ type: 'done' })}>Done ✓</button>
+          <button type="button" class="btn btn--primary" ${act({ type: 'done' })}>Done</button>
           <button type="button" class="btn btn--ghost" ${act({ type: 'pass' })}>Pass</button>
         </div>`;
     }

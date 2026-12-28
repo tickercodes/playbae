@@ -18,14 +18,14 @@ const topics = (Object.keys(TOPICS) as TopicSlug[])
   schema={[itemList('Topics', topics.map((t) => ({ name: t.label, path: `/topics/${t.slug}/` })))]}
 >
   <div class="container">
-    <header class="page-hero">
+    <header class="page-hero" data-motion="settle">
       <h1>Browse by Topic</h1>
       <p class="lead">Every guide is grouped by theme so you can go deep on what matters to you right now.</p>
     </header>
     <div class="grid grid--3 section">
       {
         topics.map((t) => (
-          <a class="topic-card" href={`/topics/${t.slug}/`}>
+          <a class="topic-card" href={`/topics/${t.slug}/`} data-motion="rise">
             <h2>{t.label}</h2>
             <p>{t.description}</p>
             <span class="topic-card__count">

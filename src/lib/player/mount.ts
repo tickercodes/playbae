@@ -1,13 +1,14 @@
 import { GAME_SLUGS, isAdultGame, type GameSlug } from '../../data/game-slugs';
 import { GAME_LOADERS } from '../../games/registry';
 import type { AnyGame, PlayerId } from '../../games/types';
-import { RESTART_ATTR } from '../../games/ui';
+import { RESTART_ATTR, scoreboard } from '../../games/ui';
 import { cryptoRng } from '../random';
 import { morph } from './morph';
 import { layoutStage, releaseStage, splitStageLayout } from './stage-layout';
 import { bindWidgets, hydrateWidgets, stopWidgets } from './widgets';
 import { cleanText, MAX_CHAT, MAX_NAME } from '../multiplayer/protocol';
 import { parseRoomCode } from '../multiplayer/room-code';
+import { DEFAULT_PLAYER_NAMES } from '../../data/players';
 import { createLocalSession, type GameSession } from '../multiplayer/session';
 import { RoomError } from '../multiplayer/transport';
 import {
@@ -215,7 +216,8 @@ function mount(root: HTMLElement): void {
     // Checked on render, so it also covers a partner switching the room to an adult game.
     if (isAdultGame(current.slug()) && !adultConfirmed) {
       releaseStage(ui.stage);
-      ui.stage.innerHTML = ADULT_GATE;
+      const gateNames = current.names();
+      morph(ui.stage, `${scoreboard(gateNames, [0, 0], current.viewer)}${ADULT_GATE}`);
       renderedSlug = null;
       layoutStage(ui.stage);
       return;
@@ -254,6 +256,7 @@ function mount(root: HTMLElement): void {
 
   const showLive = (modeLabel: string, withChat: boolean) => {
     ui.mode.textContent = modeLabel;
+    ui.mode.classList.toggle('player__mode--local', !withChat);
     ui.chat.hidden = !withChat;
     ui.leave.textContent = withChat ? 'Disconnect' : 'Leave';
     ui.changeGame.value = session()?.slug() ?? slug;
@@ -296,6 +299,7 @@ function mount(root: HTMLElement): void {
     paintVoice();
     setBanner(visit.banner);
     ui.mode.textContent = `Playing live with ${visit.partner}`;
+    ui.mode.classList.remove('player__mode--local');
     ui.chat.hidden = false;
     ui.leave.textContent = 'Disconnect';
     show('area');
@@ -340,7 +344,12 @@ function mount(root: HTMLElement): void {
   const startLocal = guard(async () => {
     disconnectVisit();
     game = await GAME_LOADERS[slug]();
-    local = createLocalSession(game, [nameOr(ui.name, FALLBACK_NAME), nameOr(ui.partnerName, FALLBACK_NAME)], cryptoRng, slug);
+    local = createLocalSession(
+      game,
+      [nameOr(ui.name, DEFAULT_PLAYER_NAMES[0]), nameOr(ui.partnerName, DEFAULT_PLAYER_NAMES[1])],
+      cryptoRng,
+      slug,
+    );
     local.subscribe(render);
     showLive('Pass & play on this device', false);
   });

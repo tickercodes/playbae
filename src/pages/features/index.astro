@@ -10,21 +10,21 @@ import { FEATURES, COMPARISONS } from '../../data/features';
   breadcrumbs={[{ name: 'Features', path: '/features/' }]}
 >
   <div class="container">
-    <header class="page-hero">
+    <header class="page-hero" data-motion="settle">
       <h1>Features</h1>
       <p class="lead">Everything PlayBae does is designed around one idea: play together instantly, and keep your relationship private.</p>
     </header>
     <div class="grid grid--2 section">
       {
         FEATURES.map((f) => (
-          <a class="topic-card" href={`/features/${f.slug}/`}>
+          <a class="topic-card" href={`/features/${f.slug}/`} data-motion="lift">
             <h2>{f.title}</h2>
             <p>{f.description}</p>
           </a>
         ))
       }
     </div>
-    <section class="section">
+    <section class="section" data-motion="rise">
       <h2>Comparisons</h2>
       <ul>{COMPARISONS.map((c) => <li><a href={`/compare/${c.slug}/`}>{c.title}</a></li>)}</ul>
     </section>

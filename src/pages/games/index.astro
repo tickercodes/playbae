@@ -52,7 +52,7 @@ const description = 'Free online games for couples: Four in a Row, Truth or Dare
   schema={[itemList('Couple games', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))), faqPage(faq)]}
 >
   <div class="container">
-    <header class="page-hero">
+    <header class="page-hero" data-motion="settle">
       <h1>Free Couple Games Online</h1>
       <p class="lead">
         PlayBae has {GAMES.length} free games built for two: quick board games, card games, couple quizzes and conversation decks. Play on one phone, or
@@ -60,8 +60,8 @@ const description = 'Free online games for couples: Four in a Row, Truth or Dare
       </p>
     </header>
 
-    <section class="section mood-board" aria-labelledby="moods-title">
-      <h2 id="moods-title">Pick a mood</h2>
+    <section class="section mood-board" aria-labelledby="moods-title" data-scene="moods">
+      <h2 id="moods-title" data-motion="rise">Pick a mood</h2>
       <div class="mood-grid">
         {
           MOODS.map((mood) => {
@@ -70,6 +70,7 @@ const description = 'Free online games for couples: Four in a Row, Truth or Dare
               <button
                 class="mood-card"
                 type="button"
+                data-motion="lift"
                 data-mood={mood.id}
                 data-mood-games={mood.games.join(' ')}
                 aria-label={`${mood.label}. ${mood.blurb} Play now.`}
@@ -87,20 +88,20 @@ const description = 'Free online games for couples: Four in a Row, Truth or Dare
       </div>
     </section>
 
-    <section class="section mood-pause" aria-labelledby="mood-pause-title">
+    <section class="section mood-pause" aria-labelledby="mood-pause-title" data-motion="fade">
       <h2 id="mood-pause-title">Tap a mood and play</h2>
       <p class="mood-pause__lead">Each mood above starts one game from that group. Finish the round, then come back and tap again.</p>
     </section>
 
-    <section class="section category-board" aria-labelledby="categories-title">
-      <h2 id="categories-title">Pick a category</h2>
+    <section class="section category-board" aria-labelledby="categories-title" data-scene="categories">
+      <h2 id="categories-title" data-motion="rise">Pick a category</h2>
       <div class="category-grid">
         {
           categories.map((cat) => {
             const games = GAMES.filter((g) => g.category === cat);
             const art = categoryArt[cat];
             return (
-              <details class="category-card">
+              <details class="category-card" data-motion="from-start">
                 <summary class="category-card__face">
                   <span class="category-card__art">
                     <Image src={art.image} alt="" width={280} height={280} loading="lazy" />
@@ -125,7 +126,7 @@ const description = 'Free online games for couples: Four in a Row, Truth or Dare
       </div>
     </section>
 
-    <section class="section prose">
+    <section class="section prose" data-motion="fade">
       <details class="game-index">
         <summary>See every game</summary>
         <h2>Which couple game fits your mood?</h2>

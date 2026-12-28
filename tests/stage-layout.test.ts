@@ -21,8 +21,9 @@ describe('layoutStage', () => {
     expect(rail?.querySelector('.g-scoreboard')).not.toBeNull();
     expect(rail?.querySelector('.g-turn')).not.toBeNull();
     expect(rail?.querySelector('.g-sides')).not.toBeNull();
-    expect(rail?.querySelector('.g-actions')).not.toBeNull();
+    expect(rail?.querySelector('.g-actions')).toBeNull();
     expect(stage.querySelector(':scope > .g-play > .ck-board')).not.toBeNull();
+    expect(stage.querySelector(':scope > .g-play > .g-actions')).not.toBeNull();
   });
 
   it('restores the flat view order before the next morph', () => {

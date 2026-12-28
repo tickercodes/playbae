@@ -22,7 +22,7 @@ faq:
     answer: "An odd threat is an empty square on an odd numbered row (1, 3 or 5, counting from the bottom) that would complete four in a row for you. Because of how turns fall as the board fills, odd threats tend to favor the first player."
   - question: "How do you block a double threat in Connect Four?"
     answer: "Usually you cannot; that is why it wins. The real defense is spotting the setup a move earlier and taking one of the key squares before your opponent completes it."
-relatedGames: ["connect-four", "tic-tac-toe", "dots-and-boxes"]
+relatedGames: ["dots-and-boxes", "tic-tac-toe", "dots-and-boxes"]
 ---
 
 The core Connect Four strategy is simple to state: open in the center column, place discs where they can join many possible lines, and work toward two threats at once so your opponent can block only one. Add an understanding of odd and even rows, and you will beat most casual players. With perfect play, the first player can always win.
@@ -143,7 +143,7 @@ Most losses come from a handful of repeat errors.
 
 Play short rounds, alternate who starts, and replay the key move after each game.
 
-You can play [Four in a Row on PlayBae](/games/connect-four/) for free on one phone or across two phones with a short private code; no signup is needed. A good practice routine:
+You can play [Four in a Row on PlayBae](/games/dots-and-boxes/) for free on one phone or across two phones with a short private code; no signup is needed. A good practice routine:
 
 1. **Play a best of five,** switching first player each game.
 2. **After each loss, find the move** where you missed a threat.

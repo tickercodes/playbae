@@ -22,7 +22,7 @@ faq:
     answer: "It depends on budget, distance and work. Many couples aim to always have the next visit booked, whether that's two weeks or three months away, rather than following a fixed frequency."
   - question: "When should a long distance relationship get professional help?"
     answer: "If you notice controlling behaviour, constant monitoring, threats or a mental health crisis, reach out to a qualified counsellor or local support service. General tips can't replace professional help."
-relatedGames: ["deep-questions-for-couples", "date-night-ideas", "connect-four", "love-language-quiz"]
+relatedGames: ["deep-questions-for-couples", "date-night-ideas", "dots-and-boxes", "love-language-quiz"]
 ---
 
 The most useful long distance relationship tips are practical rather than poetic: agree on how and when you'll talk, always have the next visit on the calendar, make your time zones visible to each other and move hard conversations off text. Distance adds friction to normal relationship habits. These tips reduce that friction so your energy goes into each other, not the logistics.
@@ -126,7 +126,7 @@ Build shared experiences, not just updates.
 
 Updates ("I went to work, then I made pasta") keep you informed. Shared experiences make you feel like a couple. Try to add at least one shared experience each week:
 
-1. **Play a game together**: A quick round of [Four in a Row](/games/connect-four/) gives you something to laugh about. On PlayBae, two phones connect with a short private code; it's free with no signup.
+1. **Play a game together**: A quick round of [Four in a Row](/games/dots-and-boxes/) gives you something to laugh about. On PlayBae, two phones connect with a short private code; it's free with no signup.
 2. **Ask a real question**: Use [deep questions for couples](/games/deep-questions-for-couples/) during a video call.
 3. **Learn how your partner feels loved**: The [Love Language Quiz](/games/love-language-quiz/) draws on Gary Chapman's *The 5 Love Languages* (1992). In an LDR, words of affirmation and quality time are easiest to give, but small gifts by post can matter too.
 4. **Do something side by side**: Watch the same film, cook the same recipe or read the same book.

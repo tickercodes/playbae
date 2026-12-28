@@ -1,3 +1,4 @@
+import { playerSeatMark } from '../data/players';
 import type { PlayerId, Viewer } from './types';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -31,10 +32,29 @@ export function statusBar(text: string, tone: 'turn' | 'wait' | 'win' | 'info' =
   return `<p class="g-status g-status--${tone}" role="status" aria-live="polite">${text}</p>`;
 }
 
+export function winnerBanner(text: string, winner: PlayerId | 'draw'): string {
+  const tone = winner === 'draw' ? 'draw' : `p${winner}`;
+  const mark = winner === 'draw' ? '' : playerSeatMark(winner);
+  return `<p class="g-status g-status--winner g-status--winner--${tone}" role="status" aria-live="polite">${mark}${text}</p>`;
+}
+
+export function roundWinBanner(winner: PlayerId | 'draw', viewer: Viewer, names: readonly [string, string]): string {
+  if (winner === 'draw') return winnerBanner('This round is a draw.', 'draw');
+  const verb = viewer === winner ? 'take' : 'takes';
+  return winnerBanner(`${seatLabel(names, winner, viewer)} ${verb} the round.`, winner);
+}
+
 /** `data-key` on the number makes the morph swap it in fresh, so the bump animation plays on change. */
-export function scoreboard(names: readonly [string, string], scores: readonly [number, number], viewer: Viewer, active?: PlayerId, unit = 'points'): string {
+export function scoreboard(
+  names: readonly [string, string],
+  scores: readonly [number, number],
+  viewer: Viewer,
+  active?: PlayerId,
+  unit = 'points',
+  winner?: PlayerId | 'draw',
+): string {
   const seat = (p: PlayerId) =>
-    `<div class="g-score${active === p ? ' is-active' : ''}${viewer === p ? ' is-you' : ''}"><span class="g-dot g-dot--p${p}" aria-hidden="true"></span><span>${seatLabel(names, p, viewer)}</span>${active === p ? '<em class="g-turn-flag">Turn</em>' : ''}<strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong></div>`;
+    `<div class="g-score${active === p ? ' is-active' : ''}${winner === p ? ` is-winner--p${p}` : ''}${viewer === p ? ' is-you' : ''}">${active === p ? '<em class="g-turn-flag">Turn</em>' : ''}${playerSeatMark(p)}<span>${seatLabel(names, p, viewer)}</span><strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong></div>`;
   return `<div class="g-scoreboard">${seat(0)}${seat(1)}</div>`;
 }
 
@@ -43,16 +63,16 @@ export function turnBanner(turn: PlayerId, viewer: Viewer, names: readonly [stri
   const mine = canAct(viewer, turn);
   const title = mine ? (viewer === 'both' ? `${esc(names[turn])}'s turn` : 'Your turn') : `${seatLabel(names, turn, viewer)}'s turn`;
   const detail = mine ? esc(hint) : esc(waiting);
-  return `<div class="g-turn g-turn--p${turn}${mine ? ' is-yours' : ''}" role="status" aria-live="polite"><span class="g-dot g-dot--p${turn}" aria-hidden="true"></span><strong>${title}</strong><span>${detail}</span></div>`;
+  return `<div class="g-turn g-turn--p${turn}${mine ? ' is-yours' : ''}" role="status" aria-live="polite">${playerSeatMark(turn)}<strong>${title}</strong><span>${detail}</span></div>`;
 }
 
 /** Which pieces belong to this device. Shared phones see both colors. */
 export function seatSides(viewer: Viewer, names: readonly [string, string], pieces: readonly [string, string]): string {
   if (viewer === 'both') {
-    return `<p class="g-sides"><span><i class="g-dot g-dot--p0" aria-hidden="true"></i>${esc(names[0])} · ${esc(pieces[0])}</span><span><i class="g-dot g-dot--p1" aria-hidden="true"></i>${esc(names[1])} · ${esc(pieces[1])}</span></p>`;
+    return `<p class="g-sides"><span>${playerSeatMark(0)}${esc(names[0])} · ${esc(pieces[0])}</span><span>${playerSeatMark(1)}${esc(names[1])} · ${esc(pieces[1])}</span></p>`;
   }
   const foe = other(viewer);
-  return `<p class="g-sides"><span><i class="g-dot g-dot--p${viewer}" aria-hidden="true"></i>You · ${esc(pieces[viewer])}</span><span><i class="g-dot g-dot--p${foe}" aria-hidden="true"></i>${seatLabel(names, foe, viewer)} · ${esc(pieces[foe])}</span></p>`;
+  return `<p class="g-sides"><span>${playerSeatMark(viewer)}You · ${esc(pieces[viewer])}</span><span>${playerSeatMark(foe)}${seatLabel(names, foe, viewer)} · ${esc(pieces[foe])}</span></p>`;
 }
 
 /** Status line for alternating-turn games that end in a win or a draw. */
@@ -63,7 +83,7 @@ export function turnStatus(
   copy: { hint: string; draw: string },
 ): string {
   if (game.winner !== null) {
-    return statusBar(`${seatLabel(names, game.winner, viewer)} ${viewer === game.winner ? 'win' : 'wins'}! 🎉`, 'win');
+    return statusBar(`${seatLabel(names, game.winner, viewer)} ${viewer === game.winner ? 'win' : 'wins'}!`, 'win');
   }
   if (game.draw) return statusBar(esc(copy.draw), 'info');
   return turnBanner(game.turn, viewer, names, copy.hint);

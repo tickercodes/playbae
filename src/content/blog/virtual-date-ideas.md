@@ -56,7 +56,7 @@ Games, questions, walks, tours and music dates all cost nothing beyond your inte
 
 ### Playful dates
 
-1. **Browser game night**: Play [Four in a Row](/games/connect-four/), Dots and Boxes and Memory Match back to back. On PlayBae, one of you creates a room and shares a short code; the other joins at [/play/](/play/). It's free, with no signup.
+1. **Browser game night**: Play [Four in a Row](/games/dots-and-boxes/), Dots and Boxes and Memory Match back to back. On PlayBae, one of you creates a room and shares a short code; the other joins at [/play/](/play/). It's free, with no signup.
 2. **Would You Rather tournament**: Take turns on [Would You Rather](/games/would-you-rather/) and give a 30 second defence of every answer.
 3. **Partner quiz show**: Use [How Well Do You Know Me?](/games/couple-quiz/) and play like a game show host. Loser gives a toast to the winner.
 4. **Truth or Dare, camera edition**: Pick dares that work on video, like "show me the weirdest thing in your fridge."

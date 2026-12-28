@@ -1,6 +1,7 @@
 ---
 import { SITE } from '../config/site';
 import LogoMark from './LogoMark.astro';
+import PluckString from './PluckString.astro';
 
 const path = Astro.url.pathname;
 const links = [
@@ -19,13 +20,21 @@ const links = [
       <span class="logo__word">PlayBae</span>
     </a>
     <nav aria-label="Main" class="nav-wrap">
-      <ul class="nav">
+      {/* https://microinteractions.dev/plucked-underline/ */}
+      <ul class="nav pluck-nav">
         {
           links.map((item) => (
             <li>
-              <a href={item.href} aria-current={item.href !== '/#how-to-play' && path.startsWith(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
+              <plucked-underline>
+                <a
+                  class="pluck-link"
+                  href={item.href}
+                  data-pluck
+                  aria-current={item.href !== '/#how-to-play' && path.startsWith(item.href) ? 'page' : undefined}
+                >
+                  <PluckString>{item.label}</PluckString>
+                </a>
+              </plucked-underline>
             </li>
           ))
         }
@@ -37,71 +46,68 @@ const links = [
         <span class="visually-hidden">Open menu</span>
         <span class="nav-toggle__bars" aria-hidden="true"></span>
       </button>
+      <div class="nav-drawer" id="nav-drawer" data-nav-drawer>
+        <p class="nav-drawer__title">Menu</p>
+        <nav aria-label="Mobile">
+          <ul class="nav-drawer__list">
+            {
+              links.filter((item) => item.href !== '/play/').map((item, index) => (
+                <li style={`--i: ${index}`}>
+                  <a href={item.href} aria-current={item.href !== '/#how-to-play' && path.startsWith(item.href) ? 'page' : undefined}>
+                    {item.label}
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <div class="nav-drawer__actions">
+          <a class="nav-drawer__play" href="/games/">Play free</a>
+          <a class="nav-drawer__join" href="/play/">Join with a code</a>
+        </div>
+      </div>
     </div>
   </div>
 </header>
 
-<div class="nav-scrim" data-nav-scrim hidden></div>
-<aside class="nav-drawer" id="nav-drawer" data-nav-drawer hidden aria-label="Menu">
-  <div class="nav-drawer__head">
-    <p>Menu</p>
-    <button class="nav-drawer__close" type="button" data-nav-close>
-      <span class="visually-hidden">Close menu</span>
-      <span aria-hidden="true">×</span>
-    </button>
-  </div>
-  <nav aria-label="Mobile">
-    <ul class="nav-drawer__list">
-      {
-        links.map((item) => (
-          <li>
-            <a href={item.href} aria-current={item.href !== '/#how-to-play' && path.startsWith(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
-  <a class="pill pill--lime pill--large nav-drawer__play" href="/games/">Play free <span class="pill__tag">Get code</span></a>
-</aside>
-
 <script>
+  import '../lib/plucked-underline.js';
+
   const mobileNav = matchMedia('(max-width: 900px)');
 
   const controls = () => ({
     toggle: document.querySelector<HTMLButtonElement>('[data-nav-toggle]'),
     drawer: document.querySelector<HTMLElement>('[data-nav-drawer]'),
-    scrim: document.querySelector<HTMLElement>('[data-nav-scrim]'),
-    closeBtn: document.querySelector<HTMLButtonElement>('[data-nav-close]'),
   });
 
+  // CSS reveals the panel from the toggle's aria-expanded state.
   const setOpen = (open: boolean) => {
-    const { toggle, drawer, scrim, closeBtn } = controls();
-    if (!toggle || !drawer || !scrim || !closeBtn) return;
+    const { toggle, drawer } = controls();
+    if (!toggle || !drawer) return;
     const next = open && mobileNav.matches;
+    if (!next && drawer.contains(document.activeElement)) toggle.focus();
     toggle.setAttribute('aria-expanded', String(next));
     toggle.querySelector('.visually-hidden')!.textContent = next ? 'Close menu' : 'Open menu';
-    drawer.hidden = !next;
-    scrim.hidden = !next;
-    document.body.classList.toggle('nav-open', next);
-    if (next) closeBtn.focus();
-    else if (document.activeElement === closeBtn || drawer.contains(document.activeElement)) toggle.focus();
   };
 
   const boot = () => {
-    const { toggle, drawer, scrim, closeBtn } = controls();
-    if (!toggle || !drawer || !scrim || !closeBtn || toggle.dataset.bound === '1') return;
+    const { toggle, drawer } = controls();
+    if (!toggle || !drawer || toggle.dataset.bound === '1') return;
     toggle.dataset.bound = '1';
     toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-    closeBtn.addEventListener('click', () => setOpen(false));
-    scrim.addEventListener('click', () => setOpen(false));
     drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
   };
 
+  const isOpen = () => controls().toggle?.getAttribute('aria-expanded') === 'true';
+
   document.addEventListener('keydown', (event) => {
-    const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
-    if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') setOpen(false);
+    if (event.key === 'Escape' && isOpen()) setOpen(false);
+  });
+  document.addEventListener('click', (event) => {
+    const { toggle, drawer } = controls();
+    const target = event.target as Node;
+    if (isOpen() && !toggle?.contains(target) && !drawer?.contains(target)) setOpen(false);
   });
   mobileNav.addEventListener('change', () => {
     if (!mobileNav.matches) setOpen(false);

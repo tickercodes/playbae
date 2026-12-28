@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { GAME_SLUGS, isAdultGame } from '../src/data/game-slugs';
 import { GAMES } from '../src/data/games';
 import { RIDDLES } from '../src/data/after-dark/prompts';
-import { DICE_GOAL, loveDice, roleplayRoulette, scratchAndTease, spinTheBottle } from '../src/games/after-dark/chance';
-import { burnChance, dirtyMinds, keepAStraightFace, LAYERS, ribbonPull, slowBurn, stripHighLow } from '../src/games/after-dark/duels';
-import { FANTASY_ROUNDS, fantasyMatch, midnightMenu, SECRET, secretSpots, sharedFantasies } from '../src/games/after-dark/secrets';
+import { DICE_GOAL, loveDice, roleplayRoulette, scratchAndTease } from '../src/games/after-dark/chance';
+import { dirtyMinds, keepAStraightFace, LAYERS, ribbonPull, stripHighLow } from '../src/games/after-dark/duels';
+import { FANTASY_ROUNDS, fantasyMatch, midnightMenu, SECRET, sharedFantasies } from '../src/games/after-dark/secrets';
 import { GAME_LOADERS } from '../src/games/registry';
 import type { PlayerId } from '../src/games/types';
 import { seededRng } from '../src/lib/random';
@@ -14,7 +14,7 @@ const names = ['Sam', 'Alex'] as const;
 
 describe('After dark catalog', () => {
   it('marks exactly the after dark category as adult', () => {
-    expect(adult).toHaveLength(12);
+    expect(adult).toHaveLength(9);
     expect(GAMES.filter((g) => g.category === 'afterdark').map((g) => g.slug)).toEqual(adult);
   });
 
@@ -64,18 +64,6 @@ describe('After dark rules', () => {
     expect(loveDice.reduce({ ...s, scores: [DICE_GOAL - 1, 0] }, { type: 'done' }, 1, rng).winner).toBe(0);
   });
 
-  it('Spin the Bottle: points at the theme it dealt and only spins forward', () => {
-    let s = spinTheBottle.setup(rng);
-    for (let i = 0; i < 20; i++) {
-      const from = s.angle;
-      s = spinTheBottle.reduce(s, { type: 'spin' }, s.turn, rng);
-      expect(s.angle).toBeGreaterThan(from);
-      expect(s.angle % 360).toBe(s.theme! * 45);
-      s = spinTheBottle.reduce(s, { type: 'skip' }, 0, rng);
-    }
-    expect(s.scores).toEqual([0, 0]);
-  });
-
   it('Roleplay Roulette: keeps held reels, and only the partner can accept', () => {
     let s = roleplayRoulette.reduce(roleplayRoulette.setup(rng), { type: 'pull' }, 0, rng);
     const kept = s.reels![0];
@@ -103,14 +91,6 @@ describe('After dark rules', () => {
     expect(stripHighLow.reduce(miss, { type: 'strip' }, 0, rng).layers).toEqual([LAYERS - 1, LAYERS]);
   });
 
-  it('Slow Burn: banks the pot when safe and loses it on a burn', () => {
-    expect(burnChance(5)).toBeGreaterThan(burnChance(0));
-    const safe = slowBurn.reduce(slowBurn.setup(rng), { type: 'stoke' }, 0, () => 0.99);
-    expect(slowBurn.reduce(safe, { type: 'bank' }, 0, rng).scores[0]).toBe(safe.pot);
-    const burned = slowBurn.reduce(safe, { type: 'stoke' }, 0, () => 0);
-    expect(burned).toMatchObject({ pot: 0, burned: 0, scores: [0, 0] });
-  });
-
   it('Ribbon Pull: hides the knot until it is pulled', () => {
     const s = ribbonPull.setup(rng);
     expect(ribbonPull.redact(s, 1).knot).toBe(-1);
@@ -130,18 +110,6 @@ describe('After dark rules', () => {
     const live = keepAStraightFace.reduce(keepAStraightFace.setup(rng), { type: 'start' }, 0, rng);
     expect(keepAStraightFace.reduce(live, { type: 'cracked' }, 1, rng).scores).toEqual([1, 0]);
     expect(keepAStraightFace.reduce(live, { type: 'survived' }, 0, rng).scores).toEqual([0, 1]);
-  });
-
-  it('Secret Spots: sends only found spots to the partner', () => {
-    let s = secretSpots.setup(rng);
-    for (const p of [0, 1] as const) {
-      for (const spot of [1, 4, 7]) s = secretSpots.reduce(s, { type: 'mark', spot }, p, rng);
-      s = secretSpots.reduce(s, { type: 'lock' }, p, rng);
-    }
-    expect(secretSpots.redact(s, 1).spots[0]).toEqual([SECRET, SECRET, SECRET]);
-    s = secretSpots.reduce(s, { type: 'guess', spot: 4 }, 0, rng);
-    expect(s.found).toEqual({ by: 0, spot: 4 });
-    expect(secretSpots.redact(s, 0).spots[1]).toEqual([SECRET, 4, SECRET]);
   });
 
   it('Fantasy Match: never sends an answer that did not match, even at the end', () => {

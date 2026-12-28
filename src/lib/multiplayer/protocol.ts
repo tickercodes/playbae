@@ -5,7 +5,9 @@ export const PROTOCOL_VERSION = 2;
 export const MAX_NAME = 24;
 export const MAX_CHAT = 400;
 /** Used when someone joins without typing a name. */
-export const FALLBACK_NAME = 'Muffin';
+import { DEFAULT_PLAYER_NAMES } from '../../data/players';
+
+export const FALLBACK_NAME: string = DEFAULT_PLAYER_NAMES[0];
 
 export type GuestMessage =
   | { t: 'hello'; v: number; name: string }

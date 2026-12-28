@@ -1,6 +1,6 @@
 import type { GameDefinition, PlayerId, Rng, ViewContext } from '../types';
 import { shuffledIndices } from '../../lib/random';
-import { act, canAct, esc, isInt, isRecord, other, statusBar } from '../ui';
+import { act, canAct, esc, isInt, isRecord, other, scoreboard, statusBar } from '../ui';
 
 /** A pick the viewer may not see yet (partner has answered, not revealed). */
 export const HIDDEN = -1;
@@ -49,6 +49,13 @@ export interface PairedConfig {
 }
 
 const subjectFor = (round: number): PlayerId => (round % 2 === 0 ? 0 : 1);
+
+const pickingSeat = (state: PairedState): PlayerId | undefined => {
+  if (state.finished || state.revealed) return undefined;
+  if (state.picks[0] === null) return 0;
+  if (state.picks[1] === null) return 1;
+  return undefined;
+};
 
 export function createPairedGame(config: PairedConfig): GameDefinition<PairedState, PairedAction> {
   const rounds = Math.min(config.rounds, config.itemCount);
@@ -101,8 +108,12 @@ export function createPairedGame(config: PairedConfig): GameDefinition<PairedSta
 
     view(state, ctx) {
       const { viewer, names } = ctx;
+      const progressScores: [number, number] = [state.history.length, state.history.length];
+      const players = (active?: PlayerId) => scoreboard(names, progressScores, viewer, active, 'questions');
+
       if (state.finished) {
-        return `${config.summary(state.history, ctx)}<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'again' })}>Play another round</button></div>`;
+        const done: [number, number] = [rounds, rounds];
+        return `${scoreboard(names, done, viewer, undefined, 'questions')}${config.summary(state.history, ctx)}<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'again' })}>Play another round</button></div>`;
       }
 
       const item = state.order[state.round]!;
@@ -114,11 +125,11 @@ export function createPairedGame(config: PairedConfig): GameDefinition<PairedSta
         const picks = state.picks as [number, number];
         const labels = config.revealLabels?.({ item, picks, subject: subjectFor(state.round) }, ctx) ?? [esc(names[0]), esc(names[1])];
         const matched = isMatch(item, picks);
-        return `${progress}<div class="pc-prompt" data-key="${state.round}">${config.prompt(item, { ...ctx, subject })}</div>
+        return `${players()}${progress}<div class="pc-prompt" data-key="${state.round}">${config.prompt(item, { ...ctx, subject })}</div>
           <div class="pc-reveal">
             ${([0, 1] as const).map((p) => `<div class="pc-answer pc-answer--p${p}"><span>${labels[p]}</span><strong>${esc(options[picks[p]] ?? '')}</strong></div>`).join('')}
           </div>
-          <p class="pc-badge ${matched ? 'is-match' : 'is-miss'}">${matched ? (config.mode === 'roles' ? 'Nailed it! 🎯' : "It's a match! 💞") : config.mode === 'roles' ? 'Not quite 😅' : 'Different picks. Talk it out!'}</p>
+          <p class="pc-badge ${matched ? 'is-match' : 'is-miss'}">${matched ? (config.mode === 'roles' ? 'Nailed it!' : "It's a match!") : config.mode === 'roles' ? 'Not quite' : 'Different picks. Talk it out!'}</p>
           <div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'next' })}>${state.round + 1 >= rounds ? 'See results' : 'Next question'}</button></div>`;
       }
 
@@ -145,7 +156,7 @@ export function createPairedGame(config: PairedConfig): GameDefinition<PairedSta
         })
         .join('');
 
-      return `${progress}<div class="pc-prompt" data-key="${state.round}">${config.prompt(item, promptCtx as PromptContext)}</div>${status}
+      return `${players(pickingSeat(state))}${progress}<div class="pc-prompt" data-key="${state.round}">${config.prompt(item, promptCtx as PromptContext)}</div>${status}
         <div class="pc-options pc-options--${options.length}">${buttons}</div>`;
     },
   };

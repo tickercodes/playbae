@@ -22,7 +22,7 @@ faq:
     answer: "Light games work best early on: Would You Rather, Tic Tac Toe or a casual daily puzzle you both solve and compare. Save deep question games for when you both want to open up."
   - question: "How long should an online game night last?"
     answer: "Thirty to sixty minutes is a comfortable range. Two or three short games with a conversation game in the middle keeps the energy up without turning into hours of screen time."
-relatedGames: ["connect-four", "couple-quiz", "36-questions", "dots-and-boxes"]
+relatedGames: ["dots-and-boxes", "couple-quiz", "36-questions", "dots-and-boxes"]
 ---
 
 The best free online games for couples are the ones you can start in under a minute, finish in under twenty, and play whether you share a sofa or a time zone gap. Below are 24 picks sorted by vibe, session length and distance, with a quick pick table so you can choose in seconds instead of scrolling app stores.
@@ -62,7 +62,7 @@ Here is the full list, grouped by the kind of night you want.
 
 ### Quick competitive games (5 to 15 minutes)
 
-1. **Four in a Row**: The classic drop the disc race to line up four. Rounds are fast, and there is real strategy once you learn why the center column matters. Play it free as [Four in a Row on PlayBae](/games/connect-four/).
+1. **Four in a Row**: The classic drop the disc race to line up four. Rounds are fast, and there is real strategy once you learn why the center column matters. Play it free as [Four in a Row on PlayBae](/games/dots-and-boxes/).
 2. **Tic Tac Toe**: A 60 second warm up that becomes a mind game once you both know the forks. Great for settling "who picks dinner."
 3. **Dots and Boxes**: Take turns drawing lines; close a box to claim it and move again. It looks simple but rewards counting ahead. Try [Dots and Boxes](/games/dots-and-boxes/) for a slower, sneakier duel.
 4. **Memory Match**: Flip cards and find pairs. Low pressure, good for tired evenings, and fair between players of different skill.

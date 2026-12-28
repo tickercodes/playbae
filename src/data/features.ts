@@ -26,7 +26,7 @@ export const FEATURES: Feature[] = [
       { title: 'Gone when you leave', body: 'There is no room database. Close the tab and the room, the game state and the chat disappear.' },
       { title: 'Exactly two players', body: 'A room accepts one partner. Anyone else who tries the code is turned away.' },
     ],
-    games: ['connect-four', 'would-you-rather', 'truth-or-dare', 'couple-quiz'],
+    games: ['tic-tac-toe', 'would-you-rather', 'truth-or-dare', 'couple-quiz'],
     faq: [
       { question: 'Is the connection encrypted?', answer: 'Yes. WebRTC data channels are encrypted end to end between the two browsers with DTLS.' },
       { question: 'What happens if my partner loses connection?', answer: 'Keep your tab open. They can rejoin with the same code and the game continues where you left off.' },
@@ -46,7 +46,7 @@ export const FEATURES: Feature[] = [
       { title: 'Ephemeral chat & reactions', body: 'Send messages and quick reactions during the game. They are never saved.' },
       { title: 'Light on data', body: 'Games send tiny updates, so they work fine on mobile data.' },
     ],
-    games: ['would-you-rather', 'couple-quiz', 'deep-questions-for-couples', 'connect-four'],
+    games: ['would-you-rather', 'couple-quiz', 'deep-questions-for-couples', 'memory-match'],
     faq: [
       { question: 'Do we both need the same phone or app?', answer: 'No. Any modern browser on iPhone, Android or desktop works. No download needed.' },
       { question: 'Does it work across countries?', answer: 'Yes. Distance does not matter, though very strict corporate or school networks can block direct connections.' },

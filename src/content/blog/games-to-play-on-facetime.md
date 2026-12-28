@@ -22,7 +22,7 @@ faq:
     answer: "How Well Do You Know Me, the 36 Questions and Date Night Match help you feel close, while Four in a Row and Dots and Boxes add friendly competition. Mixing the two types makes a call feel like a real date."
   - question: "Do these games work on Zoom, WhatsApp or Google Meet?"
     answer: "Yes. Every game here works on any app with video, including WhatsApp, Google Meet, Zoom, Messenger and Discord. Nothing depends on FaceTime itself."
-relatedGames: ["couple-quiz", "connect-four", "truth-or-dare", "date-night-ideas"]
+relatedGames: ["couple-quiz", "dots-and-boxes", "truth-or-dare", "date-night-ideas"]
 ---
 
 The best games to play on FaceTime with your partner are ones that make you look at each other instead of the menu. Talking games like Would You Rather, Truth or Dare and 20 Questions need nothing but the call. For something with a board, open a browser game such as Four in a Row on a second screen, share a short code, and play while you keep chatting on video.
@@ -78,7 +78,7 @@ Here are 22 ideas, grouped by setup.
 ### Browser games you play next to the call
 
 15. **How Well Do You Know Me?**: Answer questions about each other and see who scores higher. Watching your partner's face when they get one wrong is the best part. Play the [couple quiz](/games/couple-quiz/).
-16. **Four in a Row**: Quick strategy rounds that leave room for trash talk. Open [Four in a Row](/games/connect-four/), create a room and send the code.
+16. **Four in a Row**: Quick strategy rounds that leave room for trash talk. Open [Four in a Row](/games/dots-and-boxes/), create a room and send the code.
 17. **Dots and Boxes**: A slower, tactical duel with a satisfying endgame.
 18. **Tic Tac Toe**: A 60 second tiebreaker for any decision.
 19. **Memory Match**: Low pressure and fair between players of different skill.

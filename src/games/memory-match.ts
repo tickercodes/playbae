@@ -2,8 +2,9 @@ import type { GameDefinition, PlayerId, Rng } from './types';
 import { shuffle } from '../lib/random';
 import { act, canAct, esc, isInt, isRecord, other, rematchButton, scoreboard, seatSides, turnStatus } from './ui';
 
-const SYMBOLS = ['💖', '🌹', '🍫', '🎬', '☕', '🌙', '🎧', '🍕', '🐶', '✈️', '🎲', '🌻', '🍓', '🎁'];
-const PAIRS = 8;
+const SYMBOLS = 'ABCDEFGHIJKLMNOPQR'.split('');
+const PAIRS = 18;
+const CARD_COUNT = PAIRS * 2;
 
 export interface MemoryState {
   /** Card faces. Redacted to '' for cards the viewer is not allowed to see. */
@@ -79,7 +80,7 @@ export const memoryMatch: GameDefinition<MemoryState, MemoryAction> = {
   },
 
   isAction: (v): v is MemoryAction =>
-    isRecord(v) && (v.type === 'continue' || v.type === 'rematch' || (v.type === 'flip' && isInt(v.card, 0, PAIRS * 2 - 1))),
+    isRecord(v) && (v.type === 'continue' || v.type === 'rematch' || (v.type === 'flip' && isInt(v.card, 0, CARD_COUNT - 1))),
 
   view(state, { viewer, names }) {
     const over = state.winner !== null || state.draw;

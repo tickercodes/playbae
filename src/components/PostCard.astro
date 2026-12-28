@@ -11,7 +11,7 @@ const { post, headingLevel: Heading = 'h3' } = Astro.props;
 const { title, description, topic, pubDate } = post.data;
 ---
 
-<article class="post-card">
+<article class="post-card" data-motion="rise">
   <p class="post-card__topic"><a href={`/topics/${topic}/`}>{TOPICS[topic].label}</a></p>
   <Heading class="post-card__title"><a href={`/blog/${post.id}/`}>{title}</a></Heading>
   <p>{description}</p>

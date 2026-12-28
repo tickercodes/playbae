@@ -6,7 +6,6 @@ export type GameCategory = 'board' | 'cards' | 'questions' | 'quiz' | 'party' | 
 export interface GameInfo {
   slug: GameSlug;
   title: string;
-  emoji: string;
   category: GameCategory;
   /** One line for cards and listings. */
   tagline: string;
@@ -38,35 +37,8 @@ const REMOTE_FAQ = {
 
 export const GAMES: GameInfo[] = [
   {
-    slug: 'connect-four',
-    title: 'Four in a Row',
-    emoji: '🔴',
-    category: 'board',
-    tagline: 'Drop discs, connect four, demand a rematch.',
-    seoTitle: 'Four in a Row Online for Two: Free Connect 4 for Couples',
-    description:
-      'Play Four in a Row (Connect 4) online with your partner for free. One phone or two, live sync with a private code, no signup and nothing stored.',
-    intro:
-      'Four in a Row is the classic two player strategy game: take turns dropping discs into a 7×6 grid, and the first to line up four horizontally, vertically or diagonally wins. Games take about five minutes, which makes it the ultimate "best of three" game for couples.',
-    minutes: '3 to 8 min',
-    bestFor: 'Competitive couples, quick rematches',
-    howTo: [
-      'Choose "One phone" to pass the device, or "Two phones" to invite your partner with a code.',
-      'Take turns tapping a column to drop your disc to the lowest free slot.',
-      'Connect four of your discs in a straight line (across, up or diagonal) to win.',
-      'If the board fills with no line, the round is a draw. Tap Rematch; the starting player alternates.',
-    ],
-    faq: [
-      { question: 'Who should go first in Four in a Row?', answer: 'The first player has an advantage with perfect play, so PlayBae alternates the starting player every rematch to keep it fair.' },
-      { question: 'What is the best opening move?', answer: 'The center column. It is part of the most possible winning lines, so controlling it early gives you more ways to connect four.' },
-      REMOTE_FAQ,
-    ],
-    related: ['tic-tac-toe', 'dots-and-boxes', 'memory-match'],
-  },
-  {
     slug: 'tic-tac-toe',
     title: 'Tic Tac Toe',
-    emoji: '❌',
     category: 'board',
     tagline: 'Thirty seconds of pure rivalry.',
     seoTitle: 'Tic Tac Toe for Two Players Online: Free, No Signup',
@@ -87,12 +59,11 @@ export const GAMES: GameInfo[] = [
       { question: 'Where should I place my first move?', answer: 'A corner gives your opponent the most chances to make a mistake; the center is the safest reply when you move second.' },
       REMOTE_FAQ,
     ],
-    related: ['connect-four', 'dots-and-boxes', 'memory-match'],
+    related: ['dots-and-boxes', 'memory-match', 'checkers'],
   },
   {
     slug: 'dots-and-boxes',
     title: 'Dots and Boxes',
-    emoji: '🟦',
     category: 'board',
     tagline: 'Close a box, steal a turn.',
     seoTitle: 'Dots and Boxes Online for Two: Free Couple Game',
@@ -113,12 +84,11 @@ export const GAMES: GameInfo[] = [
       { question: 'Do you get another turn after making a box?', answer: 'Yes. Completing a box always earns an extra move, which can chain into several boxes at once.' },
       REMOTE_FAQ,
     ],
-    related: ['connect-four', 'tic-tac-toe', 'memory-match'],
+    related: ['tic-tac-toe', 'memory-match', 'dots-and-boxes'],
   },
   {
     slug: 'memory-match',
     title: 'Memory Match',
-    emoji: '🃏',
     category: 'board',
     tagline: 'Flip two cards, find the pairs, prove your memory.',
     seoTitle: 'Memory Match Game for Two Players: Free Online Pairs Game',
@@ -139,12 +109,11 @@ export const GAMES: GameInfo[] = [
       { question: 'How many cards are there?', answer: 'Sixteen cards: eight pairs drawn at random from a larger set of symbols, so every game is different.' },
       REMOTE_FAQ,
     ],
-    related: ['connect-four', 'dots-and-boxes', 'tic-tac-toe'],
+    related: ['dots-and-boxes', 'tic-tac-toe', 'memory-match'],
   },
   {
     slug: 'truth-or-dare',
     title: 'Truth or Dare',
-    emoji: '🎯',
     category: 'cards',
     tagline: 'Sweet, funny, deep or flirty. You pick the vibe.',
     seoTitle: 'Truth or Dare for Couples Online: 120 Free Cards by Level',
@@ -170,7 +139,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'would-you-rather',
     title: 'Would You Rather',
-    emoji: '🤔',
     category: 'quiz',
     tagline: 'Pick in secret, reveal together, see your match %.',
     seoTitle: 'Would You Rather for Couples: Play Online & See Your Match %',
@@ -196,7 +164,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'never-have-i-ever',
     title: 'Never Have I Ever',
-    emoji: '🙋',
     category: 'quiz',
     tagline: 'Confess together. No drinks required.',
     seoTitle: 'Never Have I Ever for Couples: Free Online Game (No Drinking)',
@@ -222,7 +189,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'couple-quiz',
     title: 'How Well Do You Know Me?',
-    emoji: '🧠',
     category: 'quiz',
     tagline: 'One answers, one guesses. Who knows who best?',
     seoTitle: 'How Well Do You Know Me? Couple Quiz: Free Online for Two',
@@ -248,7 +214,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: '36-questions',
     title: '36 Questions',
-    emoji: '💞',
     category: 'questions',
     tagline: 'Three sets that slowly turn small talk into closeness.',
     seoTitle: '36 Questions to Fall in Love: Play the Couples Version Online',
@@ -274,7 +239,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'love-language-quiz',
     title: 'Love Language Quiz',
-    emoji: '💌',
     category: 'quiz',
     tagline: 'Find each other’s love language, side by side.',
     seoTitle: 'Couples Love Language Quiz: Take It Together, Free',
@@ -300,7 +264,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'deep-questions-for-couples',
     title: 'Deep Questions',
-    emoji: '🌊',
     category: 'questions',
     tagline: 'Sixty questions that go past “how was your day?”',
     seoTitle: 'Deep Questions for Couples: 60 Cards to Play Together',
@@ -325,7 +288,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'flirty-questions-for-couples',
     title: 'Flirty Questions',
-    emoji: '😘',
     category: 'questions',
     tagline: 'Playful, romantic, a little cheeky, never explicit.',
     seoTitle: 'Flirty Questions for Couples: 60 Playful Cards (PG 13)',
@@ -350,7 +312,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'date-night-ideas',
     title: 'Date Night Match',
-    emoji: '🍷',
     category: 'cards',
     tagline: 'Swipe on date ideas together and see your matches.',
     seoTitle: 'Date Night Ideas Generator for Couples: Swipe & Match',
@@ -375,7 +336,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'battleship',
     title: 'Battleship',
-    emoji: '🚢',
     category: 'board',
     tagline: 'Hide a fleet, then hunt theirs.',
     seoTitle: 'Battleship for Two Online: Place Your Fleet, Free',
@@ -395,12 +355,11 @@ export const GAMES: GameInfo[] = [
       { question: 'Can my partner see my ships?', answer: 'No. Unhit ships stay on your device. Only hits, misses and sunk ships are revealed.' },
       REMOTE_FAQ,
     ],
-    related: ['checkers', 'connect-four', 'tic-tac-toe'],
+    related: ['checkers', 'dots-and-boxes', 'tic-tac-toe'],
   },
   {
     slug: 'checkers',
     title: 'Checkers',
-    emoji: '⚫',
     category: 'board',
     tagline: 'Jump, crown a king, clear the board.',
     seoTitle: 'Checkers for Two Players Online: Free Draughts for Couples',
@@ -420,37 +379,11 @@ export const GAMES: GameInfo[] = [
       { question: 'Do you use forced captures?', answer: 'Yes. If any of your pieces can jump, that turn must be a jump. Crowning a king ends the turn.' },
       REMOTE_FAQ,
     ],
-    related: ['battleship', 'connect-four', 'dots-and-boxes'],
-  },
-  {
-    slug: 'darts',
-    title: 'Darts',
-    emoji: '🎯',
-    category: 'party',
-    tagline: 'Seven throws each. The pointer keeps speeding up.',
-    seoTitle: 'Darts Game Online for Two: Tap the Moving Pointer',
-    description:
-      'Play a two player darts game in the browser. A pointer sweeps the board, you tap to throw, and each throw is faster. Seven tries each.',
-    intro:
-      'This darts game is about timing. A pointer slides across the board and you tap to throw. The bull scores 50, the outer rings score less, and every throw moves faster than the last. Seven throws each, highest total wins the leg.',
-    minutes: '3 to 6 min',
-    bestFor: 'Quick rematches, competitive couples',
-    howTo: [
-      'Watch the pointer sweep across the dartboard.',
-      'Tap the board to throw. Where the pointer is decides the score.',
-      'You each get seven throws, alternating turns.',
-      'The pointer speeds up after every throw. Highest total wins.',
-    ],
-    faq: [
-      { question: 'How many throws do we get?', answer: 'Seven each. The bull is worth 50, then 25, 15, 10, 5 and 2 toward the edge. A throw that misses the board scores nothing.' },
-      REMOTE_FAQ,
-    ],
-    related: ['tap-battle', 'tic-tac-toe', 'connect-four'],
+    related: ['battleship', 'checkers', 'dots-and-boxes'],
   },
   {
     slug: 'guess-the-number',
     title: 'Guess the Number',
-    emoji: '🔢',
     category: 'party',
     tagline: 'Both pick a secret number. First to find the other wins.',
     seoTitle: 'Guess the Number for Two: Secret Pick, Higher or Lower',
@@ -475,7 +408,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'guess-the-movie',
     title: 'Guess the Movie',
-    emoji: '🎬',
     category: 'party',
     tagline: 'A new hint every time the guess is wrong.',
     seoTitle: 'Guess the Movie with Hints: Two Player Film Game',
@@ -500,7 +432,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'tap-battle',
     title: 'Tap Battle',
-    emoji: '👆',
     category: 'party',
     tagline: 'Ten seconds. Whoever taps more wins.',
     seoTitle: 'Tap Battle for Two: Who Can Tap Faster?',
@@ -520,12 +451,11 @@ export const GAMES: GameInfo[] = [
       { question: 'Can we tap at the same time?', answer: 'Yes, when you play on two phones. On one phone the turns are separate so the count stays fair.' },
       REMOTE_FAQ,
     ],
-    related: ['darts', 'draw-and-guess', 'tic-tac-toe'],
+    related: ['tap-battle', 'draw-and-guess', 'tic-tac-toe'],
   },
   {
     slug: 'draw-and-guess',
     title: 'Draw and Guess',
-    emoji: '✏️',
     category: 'party',
     tagline: 'One of you sketches. The other guesses the word.',
     seoTitle: 'Draw and Guess for Couples: Sketch a Word, Partner Guesses',
@@ -550,7 +480,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'dot-count',
     title: 'Dot Count',
-    emoji: '🔵',
     category: 'party',
     tagline: 'Dots flash. Guess how many. Closer count wins.',
     seoTitle: 'Dot Count for Two: Flash Count Perception Game',
@@ -565,7 +494,6 @@ export const GAMES: GameInfo[] = [
   {
     slug: 'ball-landing',
     title: 'Ball Landing',
-    emoji: '⚪',
     category: 'party',
     tagline: 'The ball vanishes. Tap where it will land.',
     seoTitle: 'Ball Landing for Two: Predict Where the Ball Drops',
@@ -575,12 +503,11 @@ export const GAMES: GameInfo[] = [
     bestFor: 'Competitive couples, short rounds',
     howTo: ['Watch the ball cross the sky.', 'It disappears before it lands.', 'Tap the ground where you think it will hit.', 'The closer tap wins the round. Play five rounds.'],
     faq: [{ question: 'When can we tap?', answer: 'After the ball disappears. An early tap is ignored until the flight finishes.' }, REMOTE_FAQ],
-    related: ['dot-count', 'darts', 'set-the-angle'],
+    related: ['dot-count', 'tap-battle', 'set-the-angle'],
   },
   {
     slug: 'set-the-angle',
     title: 'Set the Angle',
-    emoji: '📐',
     category: 'party',
     tagline: 'Turn the arm to the angle. Closer wins.',
     seoTitle: 'Set the Angle for Two: Guess and Turn the Angle',
@@ -593,24 +520,8 @@ export const GAMES: GameInfo[] = [
     related: ['split-the-line', 'dot-count', 'ball-landing'],
   },
   {
-    slug: 'keep-the-beat',
-    title: 'Keep the Beat',
-    emoji: '🥁',
-    category: 'party',
-    tagline: 'Hear four beats, then keep tapping the same tempo.',
-    seoTitle: 'Keep the Beat for Two: Hold the Tempo by Ear',
-    description: 'A two player rhythm game. Four beats play, then you keep tapping the same tempo. The steadier, closer beat wins.',
-    intro: 'Keep the Beat plays four clicks, then goes quiet. You tap six times at the same pace. The average gap is compared with the original beat.',
-    minutes: '3 to 5 min',
-    bestFor: 'Music lovers, phone speakers on',
-    howTo: ['Listen to the four clicks.', 'When the pad says Tap, hit it six times.', 'Keep the same spacing you just heard.', 'The closer tempo wins the round. Play five rounds.'],
-    faq: [{ question: 'Do we need sound on?', answer: 'Yes. The beat is a short click. Turn the volume up before the round starts.' }, REMOTE_FAQ],
-    related: ['tap-battle', 'dot-count', 'split-the-line'],
-  },
-  {
     slug: 'split-the-line',
     title: 'Split the Line',
-    emoji: '✂️',
     category: 'party',
     tagline: 'Mark the fraction on the line. Closer mark wins.',
     seoTitle: 'Split the Line for Two: Mark the Fraction by Eye',

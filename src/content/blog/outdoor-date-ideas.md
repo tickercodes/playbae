@@ -22,7 +22,7 @@ faq:
     answer: "Frosty morning walks, winter stargazing on clear nights, ice skating, visiting a winter market or building a snow sculpture. Dress in layers and bring a hot drink."
   - question: "How do you stay safe on an outdoor date?"
     answer: "Check the forecast, tell someone your route and return time, carry water and a charged phone, wear suitable footwear and turn back if conditions change. For a first date with someone new, choose a busy public place."
-relatedGames: ["would-you-rather", "connect-four", "truth-or-dare", "date-night-ideas"]
+relatedGames: ["would-you-rather", "dots-and-boxes", "truth-or-dare", "date-night-ideas"]
 ---
 
 The best outdoor date ideas match the season and how active you both feel. Sunrise hikes, park picnics, stargazing, beach walks, bike rides and paddling all make memorable dates, and many are free. Below are 30 ideas grouped by activity, a season by season table, a picnic checklist and the safety basics worth covering before you head out.
@@ -54,7 +54,7 @@ Easy food, a comfortable spot and something to do once you've eaten.
 10. **Sunrise breakfast picnic**: Pastries and coffee somewhere with an eastern view.
 11. **Themed picnic**: Choose a country and pack its food.
 12. **Dessert picnic**: Just sweets. No regrets.
-13. **Game picnic**: Bring cards, or play [Four in a Row](/games/connect-four/) and [Would You Rather](/games/would-you-rather/) on one phone. PlayBae is free, needs no signup and works in the browser.
+13. **Game picnic**: Bring cards, or play [Four in a Row](/games/dots-and-boxes/) and [Would You Rather](/games/would-you-rather/) on one phone. PlayBae is free, needs no signup and works in the browser.
 14. **Book picnic**: Read side by side, then swap favourite passages.
 15. **Truth or Dare picnic**: Keep the dares outdoor friendly with [Truth or Dare](/games/truth-or-dare/), like "find the strangest shaped leaf in two minutes."
 

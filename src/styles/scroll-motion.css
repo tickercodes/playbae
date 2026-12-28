@@ -1,0 +1,903 @@
+/* Motion from Kites Motion skills: scroll-effects, motion-foundations, micro-interactions, reduced-motion.
+   https://kitesmotion.com/skills/scroll-effects
+   Distances stay small. Scroll position is the easing. Each section uses a different recipe. */
+
+:root {
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-hover: 140ms;
+  --dur-enter: 220ms;
+  --dur-panel: 320ms;
+  --dur-page: 420ms;
+}
+
+@property --hero-shift {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* Hero settles on load. It is already on screen, so it should not wait for scroll. */
+.hero [data-motion='settle'] {
+  animation: motion-settle var(--dur-page) var(--ease-enter) both;
+}
+
+.hero [data-motion='settle']:nth-of-type(1) { animation-delay: 40ms; }
+.hero__sub[data-motion='settle'] { animation-delay: 90ms; }
+.hero__cta[data-motion='settle'] { animation-delay: 140ms; }
+.hero__note[data-motion='settle'] { animation-delay: 180ms; }
+
+@keyframes motion-settle {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-from-start {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-from-end {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-lift {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motion-clip {
+  from {
+    opacity: 0;
+    clip-path: inset(12% 0 0 0);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+@keyframes card-expand {
+  from {
+    opacity: 0.28;
+    transform: translateY(26vh) scale(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes card-cover {
+  from {
+    opacity: 0.45;
+    width: 100%;
+    max-width: 100%;
+    min-height: 62vh;
+    margin-left: 0;
+    border-radius: var(--r-panel);
+    transform: translateY(14vh) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    width: 100vw;
+    max-width: none;
+    min-height: calc(100svh - var(--marquee-h));
+    margin-left: calc(50% - 50vw);
+    border-radius: 0;
+    transform: none;
+  }
+}
+
+@keyframes card-curtain {
+  from {
+    opacity: 0.4;
+    clip-path: inset(100% 0 0 0 round var(--r-panel));
+    transform: translateY(10vh);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round var(--r-panel));
+    transform: none;
+  }
+}
+
+@keyframes door-start {
+  from {
+    opacity: 0.35;
+    transform: perspective(1400px) rotateY(-78deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg);
+  }
+}
+
+@keyframes door-end {
+  from {
+    opacity: 0.35;
+    transform: perspective(1400px) rotateY(78deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg);
+  }
+}
+
+@keyframes slide-tilt-start {
+  from {
+    opacity: 0.3;
+    transform: translateX(-34vw) rotate(-16deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes slide-tilt-end {
+  from {
+    opacity: 0.3;
+    transform: translateX(34vw) rotate(16deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes fan-start {
+  from {
+    opacity: 0.3;
+    transform: translateX(-34vw) rotate(-22deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-11deg);
+  }
+}
+
+@keyframes fan-center {
+  from {
+    opacity: 0.4;
+    transform: translateY(10vh) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes fan-end {
+  from {
+    opacity: 0.3;
+    transform: translateX(34vw) rotate(22deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(11deg);
+  }
+}
+
+@keyframes device-fan-center {
+  from {
+    opacity: 0.4;
+    transform: translateY(10vh) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes hero-parallax {
+  to { --hero-shift: 12%; }
+}
+
+@keyframes header-condense {
+  to { scale: 0.94; }
+}
+
+.trio:has([data-fan]) {
+  align-items: end;
+  gap: 0;
+  margin-top: 3.2rem;
+  padding-block: 3rem 1.2rem;
+}
+
+.trio--devices:has([data-fan]) {
+  padding-bottom: 2.8rem;
+}
+
+.trio--devices [data-fan='center'] {
+  transform: scale(1.16);
+}
+
+
+[data-fan='start'] {
+  z-index: 1;
+  margin-right: -36px;
+  transform: rotate(-11deg);
+  transform-origin: 80% 100%;
+}
+
+[data-fan='center'] {
+  z-index: 2;
+  transform: scale(1.12);
+  transform-origin: 50% 100%;
+}
+
+[data-fan='end'] {
+  z-index: 1;
+  margin-left: -36px;
+  transform: rotate(11deg);
+  transform-origin: 20% 100%;
+}
+
+@supports (animation-timeline: view()) {
+  [data-motion]:not(.hero [data-motion]) {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 8% cover 28%;
+  }
+
+  [data-motion='rise'],
+  [data-reveal] {
+    animation-name: motion-rise;
+  }
+
+  [data-motion='from-start'] { animation-name: motion-from-start; }
+  [data-motion='from-end'] { animation-name: motion-from-end; }
+  [data-motion='lift'] { animation-name: motion-lift; }
+  [data-motion='scale'] { animation-name: motion-scale; }
+  [data-motion='fade'] { animation-name: motion-fade; }
+  [data-motion='clip'] { animation-name: motion-clip; }
+  [data-motion='settle'] { animation-name: motion-settle; }
+
+  /* Home cards: the second blue card rises and expands, the first blue card
+     grows to fill the screen, FAQ wipes up like a curtain, pairs open like
+     doors, and both trios fan with a larger center card that stays clear
+     of the heading above. */
+
+  body:not(.is-inner) {
+    overflow-x: clip;
+  }
+
+  body:not(.is-inner) .bento,
+  body:not(.is-inner) .trio {
+    perspective: 1400px;
+  }
+
+  main [data-expand],
+  main [data-expand][data-motion] {
+    transform-origin: 50% 100%;
+    animation-name: card-expand;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 62%;
+  }
+
+  main [data-cover],
+  main [data-cover][data-motion] {
+    z-index: 2;
+    transform-origin: 50% 50%;
+    animation-name: card-cover;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 72%;
+  }
+
+  main [data-curtain],
+  main [data-curtain][data-motion] {
+    animation-name: card-curtain;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 58%;
+  }
+
+  main [data-door],
+  main [data-door][data-motion],
+  main [data-slide],
+  main [data-slide][data-motion] {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 62%;
+  }
+
+  main [data-door='start'],
+  main [data-door='start'][data-motion] {
+    transform-origin: 0% 50%;
+    animation-name: door-start;
+  }
+
+  main [data-door='end'],
+  main [data-door='end'][data-motion] {
+    transform-origin: 100% 50%;
+    animation-name: door-end;
+  }
+
+  main [data-slide='start'],
+  main [data-slide='start'][data-motion] {
+    animation-name: slide-tilt-start;
+  }
+
+  main [data-slide='end'],
+  main [data-slide='end'][data-motion] {
+    animation-name: slide-tilt-end;
+  }
+
+  main [data-fan],
+  main [data-fan][data-motion] {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 62%;
+  }
+
+  main [data-fan='start'],
+  main [data-fan='start'][data-motion] {
+    transform-origin: 80% 100%;
+    animation-name: fan-start;
+  }
+
+  main [data-fan='center'],
+  main [data-fan='center'][data-motion] {
+    z-index: 2;
+    transform-origin: 50% 100%;
+    animation-name: fan-center;
+  }
+
+  main [data-fan='end'],
+  main [data-fan='end'][data-motion] {
+    transform-origin: 20% 100%;
+    animation-name: fan-end;
+  }
+
+  main .trio--devices [data-fan='center'],
+  main .trio--devices [data-fan='center'][data-motion] {
+    animation-name: device-fan-center;
+  }
+
+  body:not(.is-inner) .trio > .panel:not([data-slide]):not([data-fan]),
+  body:not(.is-inner) .stats__row [data-motion] {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Stagger siblings by shifting the view range, capped so a row finishes together. */
+  .bento > [data-motion]:nth-child(2),
+  .trio > [data-motion]:nth-child(2),
+  .stats__row > [data-motion]:nth-child(2),
+  .mood-grid > [data-motion]:nth-child(2),
+  .category-grid > [data-motion]:nth-child(2),
+  .grid > [data-motion]:nth-child(2) {
+    animation-range: entry 12% cover 32%;
+  }
+
+  .bento > [data-motion]:nth-child(3),
+  .trio > [data-motion]:nth-child(3),
+  .stats__row > [data-motion]:nth-child(3),
+  .mood-grid > [data-motion]:nth-child(3),
+  .category-grid > [data-motion]:nth-child(3),
+  .grid > [data-motion]:nth-child(3) {
+    animation-range: entry 16% cover 36%;
+  }
+
+  .mood-grid > [data-motion]:nth-child(4),
+  .category-grid > [data-motion]:nth-child(n + 4),
+  .grid > [data-motion]:nth-child(n + 4) {
+    animation-range: entry 18% cover 38%;
+  }
+
+  main [data-expand],
+  main [data-expand][data-motion],
+  main [data-door],
+  main [data-door][data-motion],
+  main [data-slide],
+  main [data-slide][data-motion],
+  main [data-fan],
+  main [data-fan][data-motion] {
+    animation-range: entry 0% cover 62%;
+  }
+
+  main [data-cover],
+  main [data-cover][data-motion] {
+    animation-range: entry 0% cover 72%;
+  }
+
+  main [data-curtain],
+  main [data-curtain][data-motion] {
+    animation-range: entry 0% cover 58%;
+  }
+
+  .hero__tiles {
+    translate: 0 var(--hero-shift);
+    animation:
+      hero-ring 43.91s linear infinite,
+      hero-parallax linear both;
+    animation-timeline: auto, view();
+    animation-range: normal, exit 0% exit 100%;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header .logo {
+    animation: header-condense linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 160px;
+  }
+}
+
+/* Fallback when the browser cannot drive animation from view progress. */
+@supports not (animation-timeline: view()) {
+  .motion-ready [data-reveal],
+  .motion-ready [data-motion]:not(.hero [data-motion]) {
+    opacity: 0;
+    transition:
+      opacity var(--dur-panel) var(--ease-enter),
+      transform var(--dur-panel) var(--ease-enter),
+      clip-path var(--dur-panel) var(--ease-enter);
+  }
+
+  .motion-ready [data-reveal],
+  .motion-ready [data-motion='rise'],
+  .motion-ready [data-motion='settle'] {
+    transform: translateY(16px);
+  }
+
+  .motion-ready [data-motion='from-start'] { transform: translateX(-14px); }
+  .motion-ready [data-motion='from-end'] { transform: translateX(14px); }
+  .motion-ready [data-motion='lift'] { transform: translateY(14px) scale(0.985); }
+  .motion-ready [data-motion='scale'] { transform: scale(0.96); }
+  .motion-ready [data-motion='clip'] {
+    clip-path: inset(12% 0 0 0);
+    transform: translateY(10px);
+  }
+
+  .motion-ready [data-reveal].is-in,
+  .motion-ready [data-motion].is-in {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+
+  .motion-ready [data-expand],
+  .motion-ready [data-expand][data-motion],
+  .motion-ready [data-expand][data-motion].is-in {
+    --expand: 0;
+    opacity: calc(0.28 + 0.72 * var(--expand));
+    transform: translateY(calc((1 - var(--expand)) * 26vh)) scale(calc(0.78 + 0.22 * var(--expand)));
+    transform-origin: 50% 100%;
+    transition: none;
+    animation: none;
+  }
+
+  .motion-ready [data-cover],
+  .motion-ready [data-cover][data-motion],
+  .motion-ready [data-cover][data-motion].is-in {
+    --expand: 0;
+    z-index: 2;
+    opacity: calc(0.45 + 0.55 * var(--expand));
+    width: calc(100% + (100vw - 100%) * var(--expand));
+    max-width: none;
+    min-height: calc(62vh + (100svh - var(--marquee-h) - 62vh) * var(--expand));
+    margin-left: calc((50% - 50vw) * var(--expand));
+    border-radius: calc(var(--r-panel) * (1 - var(--expand)));
+    transform: translateY(calc((1 - var(--expand)) * 14vh)) scale(calc(0.9 + 0.1 * var(--expand)));
+    transform-origin: 50% 50%;
+    transition: none;
+    animation: none;
+  }
+
+  .motion-ready [data-curtain],
+  .motion-ready [data-curtain][data-motion],
+  .motion-ready [data-curtain][data-motion].is-in {
+    --expand: 0;
+    opacity: calc(0.4 + 0.6 * var(--expand));
+    clip-path: inset(calc((1 - var(--expand)) * 100%) 0 0 0 round var(--r-panel));
+    transform: translateY(calc((1 - var(--expand)) * 10vh));
+    transition: none;
+    animation: none;
+  }
+
+  .motion-ready [data-door],
+  .motion-ready [data-door][data-motion],
+  .motion-ready [data-door][data-motion].is-in,
+  .motion-ready [data-slide],
+  .motion-ready [data-slide][data-motion],
+  .motion-ready [data-slide][data-motion].is-in,
+  .motion-ready [data-fan],
+  .motion-ready [data-fan][data-motion],
+  .motion-ready [data-fan][data-motion].is-in {
+    --expand: 0;
+    transition: none;
+    animation: none;
+  }
+
+  .motion-ready [data-door='start'],
+  .motion-ready [data-door='start'][data-motion] {
+    opacity: calc(0.35 + 0.65 * var(--expand));
+    transform: perspective(1400px) rotateY(calc((1 - var(--expand)) * -78deg));
+    transform-origin: 0% 50%;
+  }
+
+  .motion-ready [data-door='end'],
+  .motion-ready [data-door='end'][data-motion] {
+    opacity: calc(0.35 + 0.65 * var(--expand));
+    transform: perspective(1400px) rotateY(calc((1 - var(--expand)) * 78deg));
+    transform-origin: 100% 50%;
+  }
+
+  .motion-ready [data-slide='start'],
+  .motion-ready [data-slide='start'][data-motion] {
+    opacity: calc(0.3 + 0.7 * var(--expand));
+    transform: translateX(calc((1 - var(--expand)) * -34vw)) rotate(calc((1 - var(--expand)) * -16deg));
+  }
+
+  .motion-ready [data-slide='end'],
+  .motion-ready [data-slide='end'][data-motion] {
+    opacity: calc(0.3 + 0.7 * var(--expand));
+    transform: translateX(calc((1 - var(--expand)) * 34vw)) rotate(calc((1 - var(--expand)) * 16deg));
+  }
+
+  .motion-ready [data-fan='start'],
+  .motion-ready [data-fan='start'][data-motion] {
+    opacity: calc(0.3 + 0.7 * var(--expand));
+    transform: translateX(calc((1 - var(--expand)) * -34vw)) rotate(calc(-11deg - (1 - var(--expand)) * 11deg));
+    transform-origin: 80% 100%;
+  }
+
+  .motion-ready [data-fan='center'],
+  .motion-ready [data-fan='center'][data-motion] {
+    z-index: 2;
+    opacity: calc(0.4 + 0.6 * var(--expand));
+    transform: translateY(calc((1 - var(--expand)) * 10vh)) scale(calc(0.94 + 0.18 * var(--expand)));
+    transform-origin: 50% 100%;
+  }
+
+  .motion-ready [data-fan='end'],
+  .motion-ready [data-fan='end'][data-motion] {
+    opacity: calc(0.3 + 0.7 * var(--expand));
+    transform: translateX(calc((1 - var(--expand)) * 34vw)) rotate(calc(11deg + (1 - var(--expand)) * 11deg));
+    transform-origin: 20% 100%;
+  }
+
+  .motion-ready .trio--devices [data-fan='center'],
+  .motion-ready .trio--devices [data-fan='center'][data-motion] {
+    transform: translateY(calc((1 - var(--expand)) * 10vh)) scale(calc(0.94 + 0.22 * var(--expand)));
+  }
+
+  .motion-ready body:not(.is-inner) .trio > .panel:not([data-slide]):not([data-fan]),
+  .motion-ready body:not(.is-inner) .stats__row [data-motion] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Micro-interactions: hover, press, focus stay short and interruptible.
+   Use translate/scale so they still work while a view() animation holds transform. */
+@media (hover: hover) {
+  .game-card,
+  .mood-card,
+  .topic-card,
+  .post-card,
+  .panel--feature,
+  .category-card__face {
+    transition:
+      translate var(--dur-hover) var(--ease-enter),
+      scale var(--dur-hover) var(--ease-enter),
+      background-color var(--dur-hover) ease;
+  }
+
+  .game-card:hover,
+  .mood-card:hover,
+  .topic-card:hover,
+  .post-card:hover,
+  .panel--feature:hover {
+    translate: 0 -3px;
+  }
+}
+
+.pill:active,
+.btn:active,
+.game-card:active,
+.mood-card:active,
+.topic-card:active {
+  scale: 0.97;
+  transition-duration: 90ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-enter);
+  animation-timing-function: var(--ease-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero [data-motion='settle'],
+  [data-motion],
+  [data-reveal],
+  [data-expand],
+  [data-cover],
+  [data-curtain],
+  [data-door],
+  [data-slide],
+  [data-fan],
+  .hero__tiles,
+  .site-header .logo {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    clip-path: none !important;
+  }
+
+  [data-fan='start'] {
+    transform: rotate(-11deg) !important;
+  }
+
+  [data-fan='center'] {
+    transform: scale(1.12) !important;
+  }
+
+  [data-fan='end'] {
+    transform: rotate(11deg) !important;
+  }
+
+  .trio--devices [data-fan='center'] {
+    transform: scale(1.16) !important;
+  }
+
+  [data-cover] {
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin-left: 0 !important;
+    border-radius: var(--r-panel) !important;
+  }
+
+  .game-card:hover,
+  .mood-card:hover,
+  .topic-card:hover,
+  .post-card:hover,
+  .panel--feature:hover,
+  .pill:active,
+  .btn:active,
+  .game-card:active,
+  .mood-card:active,
+  .topic-card:active {
+    translate: none;
+    scale: none;
+  }
+}
+
+/* FAQ entrance is its own cascade on every screen, separate from card motion. */
+@keyframes faq-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-faq-reveal] > h2,
+[data-faq-reveal] .faq-tabs__intro,
+[data-faq-reveal] details,
+[data-faq-reveal] .faq-item {
+  animation: faq-rise 520ms var(--ease-enter) both;
+}
+
+[data-faq-reveal] details:nth-of-type(1),
+[data-faq-reveal] .faq-item:nth-of-type(1) { animation-delay: 40ms; }
+[data-faq-reveal] details:nth-of-type(2),
+[data-faq-reveal] .faq-item:nth-of-type(2) { animation-delay: 90ms; }
+[data-faq-reveal] details:nth-of-type(3),
+[data-faq-reveal] .faq-item:nth-of-type(3) { animation-delay: 140ms; }
+[data-faq-reveal] details:nth-of-type(n + 4),
+[data-faq-reveal] .faq-item:nth-of-type(n + 4) { animation-delay: 180ms; }
+
+@media (max-width: 899px) {
+  /* Mobile only: each section sticks, and the next one rises to cover it.
+     Tall sections use a negative sticky top so their lower content can scroll
+     into view before the next card covers them. */
+  .stack-card {
+    position: sticky;
+    top: 0;
+    z-index: var(--stack-z, 1);
+    min-height: calc(100svh - var(--marquee-h));
+    margin-block: 0;
+    padding: 0.7rem 1rem calc(2.4rem + var(--marquee-h));
+    background: var(--bg);
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -22px 48px rgb(0 0 0 / 55%);
+    animation: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+
+  .stack-card.hero,
+  .stack-card.page-hero,
+  .stack-card.article__header {
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: 0;
+  }
+
+  .stack-card:not(.hero) {
+    padding-top: 3.3rem;
+  }
+
+  .stack-card.hero {
+    margin-top: -4.3rem;
+    height: 100svh;
+    max-height: 100svh;
+    overflow: hidden;
+  }
+
+  .stack-card.container,
+  .container .stack-card,
+  main > .container {
+    width: 100%;
+  }
+
+  main > .container:has(> .stack-card) {
+    width: 100%;
+    padding-inline: 0;
+  }
+
+  .stack-card.section,
+  .stack-card.faq,
+  .stack-card.faq-tabs,
+  .stack-card.prose,
+  .stack-card.player,
+  .stack-card.page-hero {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    padding-inline: 1rem;
+  }
+
+  .stack-card[data-scene='distance'],
+  .stack-card:has(> .faq-tabs) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .stack-card[data-scene='distance'] .panel--banner,
+  .stack-card > .faq-tabs {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    min-height: 100svh;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -22px 48px rgb(0 0 0 / 55%);
+  }
+
+  .trio:has([data-fan]),
+  .trio.trio--devices:has([data-fan]) {
+    gap: 2.25rem;
+    margin-top: 1.1rem;
+    padding-block: 0 1.4rem;
+    align-items: stretch;
+  }
+
+  [data-fan='start'],
+  [data-fan='end'] {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .stack-card [data-motion],
+  .stack-card [data-expand],
+  .stack-card [data-cover],
+  .stack-card [data-door],
+  .stack-card [data-fan],
+  .stack-card [data-curtain] {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Sticky ends with its parent. This spacer keeps the FAQ pinned inside main
+     while the footer, pulled up by the same amount, rises over it. */
+  main:has(> .stack-card)::after {
+    content: '';
+    display: block;
+    height: 100svh;
+  }
+
+  .site-footer.stack-card {
+    margin-top: -100svh;
+    position: sticky;
+    z-index: 12;
+    width: 100%;
+    min-height: 100svh;
+    padding: 3.3rem 0 calc(5.4rem + var(--marquee-h));
+    background: #141a0c;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -22px 48px rgb(0 0 0 / 55%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-faq-reveal] > h2,
+  [data-faq-reveal] .faq-tabs__intro,
+  [data-faq-reveal] details,
+  [data-faq-reveal] .faq-item {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

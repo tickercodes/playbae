@@ -1,0 +1,145 @@
+/* https://microinteractions.dev/plucked-underline/ */
+
+plucked-underline * {
+  box-sizing: border-box;
+}
+
+/* --pluck-ease is a damped oscillation: past flat, back, and settled in about 2.5 cycles. */
+plucked-underline {
+  --pluck-open: 140ms;
+  --pluck-close: 110ms;
+  --pluck-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pluck-ease: linear(
+    0, 0.157, 0.424, 0.741, 1.051, 1.304, 1.471, 1.536, 1.506, 1.401, 1.247,
+    1.078, 0.923, 0.804, 0.734, 0.718, 0.749, 0.815, 0.9, 0.989, 1.065, 1.119,
+    1.146, 1.146, 1.122, 1.083, 1.036, 0.991, 0.954, 0.931, 0.922, 0.926,
+    0.942, 0.965, 0.989, 1.012, 1
+  );
+}
+
+/* The element only wires up its link, so the link stays the nav's flex item. */
+plucked-underline {
+  display: contents;
+}
+
+.pluck-link {
+  --pluck-x: 50%;
+  --pluck-duration: 720ms;
+
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 1.15rem;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  /* One line, one string: wrapped, the underline would cross the second line like a strikethrough.
+     A link wider than its container ends in an ellipsis instead, with the string under what shows. */
+  max-width: 100%;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pluck-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pluck-link:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--lime));
+  outline-offset: 2px;
+}
+
+.pluck-string {
+  position: absolute;
+  bottom: 4px;
+  left: 1.15rem;
+  width: calc(100% - 2.3rem);
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+  /* Closed into the pluck point. The negative insets leave room for the swing. */
+  clip-path: inset(-4px calc(100% - var(--pluck-x)) -4px var(--pluck-x));
+  transition: clip-path var(--pluck-close) var(--pluck-ease-out);
+}
+
+.pluck-string path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+/* The -1px sides keep the round caps. */
+.pluck-link[data-plucked] .pluck-string {
+  clip-path: inset(-4px -1px);
+  transition-duration: var(--pluck-open);
+}
+
+/* Flattening the bend with scaleY keeps the path data fixed; scaleY(0) would leave nothing to stroke. */
+.pluck-link[data-ringing] .pluck-string path {
+  transform: scaleY(0.001);
+  transition: transform var(--pluck-duration) var(--pluck-ease);
+}
+
+.pluck-link:focus-visible .pluck-string {
+  clip-path: inset(-4px -1px);
+  transition: none;
+}
+
+.pluck-link:focus-visible .pluck-string path {
+  transform: scaleY(0.001);
+  transition: none;
+}
+
+/* Inline text links (footer, FAQ): no nav padding, and long labels may wrap above the string. */
+.pluck-link.pluck-link--text {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  white-space: normal;
+}
+
+.pluck-link--text .pluck-text {
+  overflow: visible;
+}
+
+.pluck-link--text .pluck-string {
+  bottom: -9px;
+  left: 0;
+  width: 100%;
+}
+
+/* A span sits inside the real control (summary, wordmark), so it takes that control's type and focus. */
+span.pluck-link--text {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible > plucked-underline .pluck-string {
+  clip-path: inset(-4px -1px);
+  transition: none;
+}
+
+:focus-visible > plucked-underline .pluck-string path {
+  transform: scaleY(0.001);
+  transition: none;
+}
+
+/* The selected tab already has its own solid underline. */
+[role='tab'][aria-selected='true'] .pluck-string {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pluck].pluck-link .pluck-string,
+  [data-pluck].pluck-link .pluck-string path {
+    transition: none;
+  }
+}

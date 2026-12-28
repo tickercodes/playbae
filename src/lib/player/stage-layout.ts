@@ -1,9 +1,10 @@
 /**
  * Views return a flat list: scores, turn, then the board or card.
  * On a wide screen the play surface stays in the center column and
- * everything else sits in a side rail. Nodes are moved, not copied, so
+ * scores and status sit in a side rail; controls stay in play. Nodes are moved, not copied, so
  * morph has to see the flat order again before the next render.
  */
+/** Left rail on desktop: read-only context only. Controls stay in the play column. */
 const RAIL = [
   '.g-scoreboard',
   '.g-turn',
@@ -12,8 +13,8 @@ const RAIL = [
   '.g-muted',
   '.g-progress',
   '.g-meter',
-  '.g-actions',
-  '.chips',
+  '.ad-prompt--bottle',
+  '.g-actions--rail',
 ].join(',');
 
 function restoreGroup(group: HTMLElement | null): HTMLElement[] {

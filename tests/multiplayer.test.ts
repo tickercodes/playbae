@@ -5,7 +5,7 @@ import { createGuestSession, createHostSession } from '../src/lib/multiplayer/se
 import type { Channel, HostTransport } from '../src/lib/multiplayer/transport';
 import { GAME_SLUGS } from '../src/data/game-slugs';
 import { wouldYouRatherGame } from '../src/games/paired-games';
-import { connectFour, type ConnectFourState } from '../src/games/connect-four';
+import { ticTacToe, type TicTacToeState } from '../src/games/tic-tac-toe';
 import { HIDDEN, type PairedState } from '../src/games/shared/paired-choice';
 import { seededRng } from '../src/lib/random';
 
@@ -90,20 +90,20 @@ const noop = { onGuestJoined: () => {}, onGuestLeft: () => {}, onChat: () => {} 
 describe('host-authoritative sessions', () => {
   it('syncs moves both ways and enforces turns on the host', () => {
     const { transport, connect } = fakeTransport();
-    const host = createHostSession(connectFour, 'connect-four', transport, 'Sam', seededRng(1), noop);
+    const host = createHostSession(ticTacToe, 'tic-tac-toe', transport, 'Sam', seededRng(1), noop);
     const [hostEnd, guestEnd] = channelPair();
     connect(hostEnd);
-    const guest = createGuestSession('connect-four', guestEnd, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
+    const guest = createGuestSession('tic-tac-toe', guestEnd, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
 
     expect(host.names()).toEqual(['Sam', 'Alex']);
     expect(guest.names()).toEqual(['Sam', 'Alex']);
 
-    guest.dispatch({ type: 'drop', col: 0 }); // not the guest's turn: ignored
-    expect((host.current() as ConnectFourState).board.every((c) => c === null)).toBe(true);
+    guest.dispatch({ type: 'mark', cell: 0 }); // not the guest's turn: ignored
+    expect((host.current() as TicTacToeState).board.every((c) => c === null)).toBe(true);
 
-    host.dispatch({ type: 'drop', col: 3 });
-    guest.dispatch({ type: 'drop', col: 3 });
-    const g = guest.current() as ConnectFourState;
+    host.dispatch({ type: 'mark', cell: 4 });
+    guest.dispatch({ type: 'mark', cell: 0 });
+    const g = guest.current() as TicTacToeState;
     expect(g.board.filter((c) => c !== null)).toHaveLength(2);
     expect(g).toEqual(host.current());
   });
@@ -130,59 +130,59 @@ describe('host-authoritative sessions', () => {
 
   it('rejects a third device', () => {
     const { transport, connect } = fakeTransport();
-    createHostSession(connectFour, 'connect-four', transport, 'Sam', seededRng(3), noop);
+    createHostSession(ticTacToe, 'tic-tac-toe', transport, 'Sam', seededRng(3), noop);
     const [h1, g1] = channelPair();
     connect(h1);
-    createGuestSession('connect-four', g1, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
+    createGuestSession('tic-tac-toe', g1, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
 
     const [h2, g2] = channelPair();
     const rejections: string[] = [];
     connect(h2);
-    createGuestSession('connect-four', g2, 'Mallory', { onWelcome: () => {}, onReject: (r) => rejections.push(r), onChat: () => {}, onDisconnect: () => {} });
+    createGuestSession('tic-tac-toe', g2, 'Mallory', { onWelcome: () => {}, onReject: (r) => rejections.push(r), onChat: () => {}, onDisconnect: () => {} });
     expect(rejections).toEqual(['full']);
   });
 
   it('restores a saved host snapshot so a refresh can keep the same board', () => {
     const { transport } = fakeTransport();
-    const host = createHostSession(connectFour, 'connect-four', transport, 'Sam', seededRng(6), noop);
-    host.dispatch({ type: 'drop', col: 4 });
+    const host = createHostSession(ticTacToe, 'tic-tac-toe', transport, 'Sam', seededRng(6), noop);
+    host.dispatch({ type: 'mark', cell: 4 });
     const saved = host.snapshot();
 
     const again = fakeTransport();
-    const restored = createHostSession(connectFour, 'connect-four', again.transport, 'Sam', seededRng(7), noop);
+    const restored = createHostSession(ticTacToe, 'tic-tac-toe', again.transport, 'Sam', seededRng(7), noop);
     restored.restore(saved);
     expect(restored.snapshot()).toEqual(saved);
-    expect((restored.current() as ConnectFourState).board.some((cell) => cell !== null)).toBe(true);
+    expect((restored.current() as TicTacToeState).board.some((cell) => cell !== null)).toBe(true);
   });
 
   it('lets a guest rejoin after disconnecting and resumes the same game', () => {
     const { transport, connect } = fakeTransport();
-    const host = createHostSession(connectFour, 'connect-four', transport, 'Sam', seededRng(4), noop);
+    const host = createHostSession(ticTacToe, 'tic-tac-toe', transport, 'Sam', seededRng(4), noop);
     const [h1, g1] = channelPair();
     connect(h1);
-    createGuestSession('connect-four', g1, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
-    host.dispatch({ type: 'drop', col: 2 });
+    createGuestSession('tic-tac-toe', g1, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
+    host.dispatch({ type: 'mark', cell: 2 });
     h1.close();
 
     const [h2, g2] = channelPair();
     connect(h2);
-    const again = createGuestSession('connect-four', g2, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
-    expect((again.current() as ConnectFourState).board.filter((c) => c !== null)).toHaveLength(1);
+    const again = createGuestSession('tic-tac-toe', g2, 'Alex', { onWelcome: () => {}, onReject: () => {}, onChat: () => {}, onDisconnect: () => {} });
+    expect((again.current() as TicTacToeState).board.filter((c) => c !== null)).toHaveLength(1);
   });
 
   it('switches games on the same connection', async () => {
-    const { ticTacToe } = await import('../src/games/tic-tac-toe');
+    const { dotsAndBoxes } = await import('../src/games/dots-and-boxes');
     const { transport, connect } = fakeTransport();
-    const host = createHostSession(connectFour, 'connect-four', transport, 'Sam', seededRng(5), {
+    const host = createHostSession(ticTacToe, 'tic-tac-toe', transport, 'Sam', seededRng(5), {
       ...noop,
       onSwitch: (slug) => {
-        if (slug === 'tic-tac-toe') host.switchGame(slug, ticTacToe);
+        if (slug === 'dots-and-boxes') host.switchGame(slug, dotsAndBoxes);
       },
     });
     const [hostEnd, guestEnd] = channelPair();
     connect(hostEnd);
     const games: string[] = [];
-    const guest = createGuestSession('connect-four', guestEnd, 'Alex', {
+    const guest = createGuestSession('tic-tac-toe', guestEnd, 'Alex', {
       onWelcome: () => {},
       onGame: (slug) => games.push(slug),
       onReject: () => {},
@@ -190,11 +190,11 @@ describe('host-authoritative sessions', () => {
       onDisconnect: () => {},
     });
 
-    guest.switchGame('tic-tac-toe');
-    expect(host.slug()).toBe('tic-tac-toe');
-    expect(guest.slug()).toBe('tic-tac-toe');
-    expect(games).toEqual(['tic-tac-toe']);
-    host.dispatch({ type: 'mark', cell: 0 });
+    guest.switchGame('dots-and-boxes');
+    expect(host.slug()).toBe('dots-and-boxes');
+    expect(guest.slug()).toBe('dots-and-boxes');
+    expect(games).toEqual(['dots-and-boxes']);
+    host.dispatch({ type: 'line', dir: 'h', index: 0 });
     expect(guest.current()).toEqual(host.current());
   });
 });

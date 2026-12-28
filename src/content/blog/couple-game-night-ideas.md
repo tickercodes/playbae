@@ -22,7 +22,7 @@ faq:
     answer: "Dim the lights, pick a theme, play for a small romantic stake like a massage or breakfast in bed, and include one conversation game such as the 36 Questions or flirty questions."
   - question: "What if one partner is much more competitive?"
     answer: "Mix in luck based or cooperative games, give the less experienced player a handicap, and keep the stakes playful. Ending with a conversation game also cools things down."
-relatedGames: ["connect-four", "couple-quiz", "flirty-questions-for-couples", "dots-and-boxes"]
+relatedGames: ["dots-and-boxes", "couple-quiz", "flirty-questions-for-couples", "dots-and-boxes"]
 ---
 
 A good couple game night at home needs three things: a theme that makes it feel different from any other evening, snacks you can eat between moves, and a rough two hour plan so the night has a shape. Below you will find 12 theme ideas, snack pairings, a list of the best games for two, and a minute by minute run of show you can copy.
@@ -76,7 +76,7 @@ Combine one or two strategy games, one luck or cooperative game, and one convers
 
 ### Two player strategy games
 
-1. **Four in a Row**: Fast, tactical and great for a best of five final. No board at home? Play [Four in a Row](/games/connect-four/) free in the browser.
+1. **Four in a Row**: Fast, tactical and great for a best of five final. No board at home? Play [Four in a Row](/games/dots-and-boxes/) free in the browser.
 2. **Dots and Boxes**: Needs only paper, or play [Dots and Boxes](/games/dots-and-boxes/) on a phone. The endgame rewards careful counting.
 3. **Chess or checkers**: Longer and deeper; set a timer to keep rounds under 20 minutes.
 4. **Cribbage**: A classic two player card game with a scoring board. A good one to learn together.

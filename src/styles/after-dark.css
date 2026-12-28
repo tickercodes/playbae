@@ -23,8 +23,208 @@
 .g-play > .ad-gate {
   width: 100%;
   max-width: none;
-  height: var(--play-size, 100%);
+  height: 100%;
+  max-height: 100%;
   min-height: 0;
+  overflow: hidden;
+  align-content: center;
+  justify-content: center;
+  gap: clamp(0.35rem, 1.2vh, 0.75rem);
+  padding: clamp(0.6rem, 1.6vh, 1rem) clamp(0.7rem, 2vw, 1rem);
+  border-radius: clamp(18px, 3vw, 32px);
+}
+
+.g-play > .ad-board--ribbons {
+  overflow: visible;
+  height: auto;
+  flex: 1 1 auto;
+  max-height: none;
+}
+
+@media (min-width: 1080px) {
+  .g-play:has(> .ad-board--ribbons) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-block: 0.4rem;
+  }
+}
+
+.g-play > .ad-board > *,
+.g-play > .ad-gate > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.g-play .ad-art {
+  max-height: min(26vh, 200px);
+  width: auto;
+}
+
+.g-play .ad-art--hero {
+  width: min(46%, 190px);
+}
+
+.g-play .ad-art--medium {
+  width: min(40%, 150px);
+}
+
+.g-play .ad-art--small {
+  width: min(84px, 14vw);
+}
+
+.g-play > .ad-board--wheel,
+.g-play > .ad-board--spots {
+  width: min(100%, var(--play-size, 420px));
+  height: auto;
+  max-height: 100%;
+  flex: 0 0 auto;
+  align-self: center;
+  overflow: hidden;
+}
+
+.g-play .ad-board--wheel .ad-wheel {
+  --wheel: min(100%, 260px);
+  width: var(--wheel);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.g-play .ad-board--wheel .ad-prompt,
+.g-play .ad-board--wheel .ad-hint {
+  width: 100%;
+}
+
+.g-play .ad-board--spots .ad-spots {
+  width: 100%;
+  max-width: 320px;
+  margin-inline: auto;
+}
+
+.g-play .ad-dice {
+  width: min(100%, 300px);
+  gap: 0.45rem;
+}
+
+.g-play .ad-die {
+  min-height: 0;
+  padding: 0.55rem 0.45rem;
+}
+
+.g-play .ad-scratches {
+  width: min(100%, 280px);
+  gap: 0.35rem;
+}
+
+.g-play .ad-board--spots .ad-spots {
+  gap: 0.4rem;
+}
+
+.g-play .ad-board--spots .ad-spot {
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0.4rem;
+  font-size: clamp(0.72rem, 2.2vw, 0.85rem);
+}
+
+.g-play .ad-spot .ad-art {
+  width: min(42px, 28%);
+}
+
+.g-play .ad-ribbons {
+  gap: 0.35rem;
+}
+
+.g-play .ad-options {
+  width: 100%;
+  gap: 0.45rem;
+}
+
+@media (min-width: 1080px) {
+  .g-play .ad-board--wheel {
+    padding: 1.35rem 1rem 1rem;
+  }
+
+  .g-play .ad-board--wheel .ad-wheel {
+    --wheel: min(100%, 248px);
+  }
+
+  .g-play .ad-board--wheel .ad-wheel__label b {
+    font-size: 0.78rem;
+  }
+
+  .g-play .ad-board--spots .ad-spots {
+    max-width: min(300px, calc(var(--play-size, 420px) - 2.5rem));
+  }
+
+  .g-play .ad-menu--row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: none;
+  }
+}
+
+.g-play .ad-option,
+.g-play .ad-board--spots .ad-spot {
+  min-height: 48px;
+  padding: 0.55rem 0.65rem;
+}
+
+.g-play .ad-prompt {
+  padding: 0.65rem 0.75rem;
+}
+
+.g-play .ad-prompt p {
+  font-size: clamp(0.9rem, 2.3vw, 1.05rem);
+}
+
+.g-play .ad-big {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+}
+
+.g-play .ad-hint {
+  font-size: clamp(0.78rem, 2vw, 0.88rem);
+}
+
+.g-play .ad-reels {
+  width: 100%;
+  gap: 0.4rem;
+}
+
+.g-play .ad-reel {
+  min-height: 48px;
+  padding: 0.4rem 0.65rem;
+}
+
+.g-play .ad-playing-card {
+  width: min(42vw, 140px);
+  padding: 0.55rem 0.65rem;
+}
+
+.g-play .ad-playing-card .ad-art {
+  width: min(72px, 46%);
+}
+
+.g-play .ad-candle {
+  width: min(48%, 170px);
+}
+
+.g-play .ad-list,
+.g-play .ad-menu,
+.g-play .ad-legend {
+  max-height: min(34vh, 210px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.g-play .ad-list li,
+.g-play .ad-menu li {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.g-play .ad-highlow,
+.g-play .ad-layer-rows {
+  width: 100%;
 }
 
 .ad-gate p {
@@ -54,12 +254,12 @@
   border: 0;
   border-radius: 28px;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: transform 0.25s var(--ease-out);
 }
 
 .ad-tap:active:not(:disabled) { transform: scale(0.92) rotate(-6deg); }
-.ad-tap:disabled { cursor: default; }
+.ad-tap:disabled { cursor: var(--cursor-default); }
 
 .ad-hint {
   margin: 0;
@@ -125,7 +325,7 @@
   background: linear-gradient(155deg, #f0325f, #8c0b2b);
   color: #fff;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   animation: ad-die-land 0.65s var(--ease-out) both;
 }
 
@@ -133,10 +333,14 @@
 .ad-die:nth-child(3) { animation-delay: 0.2s; }
 .ad-die strong { font-size: clamp(0.95rem, 2.8vw, 1.15rem); line-height: 1.2; }
 .ad-die span { color: rgb(255 255 255 / 85%); font-size: 0.75rem; }
-.ad-die:disabled { cursor: default; }
+.ad-die:disabled { cursor: var(--cursor-default); }
 .ad-die:not(:disabled):active { scale: 0.94; }
 
 /* Spin the Bottle */
+.ad-board--wheel {
+  padding: 1.25rem 1rem 1rem;
+}
+
 .ad-wheel {
   --wheel: min(100%, 330px);
   position: relative;
@@ -164,7 +368,7 @@
   font-size: 0.86rem;
 }
 
-.ad-wheel__label.is-hit b { animation: ad-hit 0.5s var(--ease-out) 3s forwards; }
+.ad-wheel__label.is-hit b { animation: ad-hit 0.5s var(--ease-out) forwards; }
 
 .ad-wheel__bottle {
   position: absolute;
@@ -175,13 +379,29 @@
   background: none;
   rotate: var(--spin);
   transition: rotate 3s cubic-bezier(0.12, 0.72, 0.12, 1);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
-.ad-wheel__bottle:disabled { cursor: default; }
+.ad-wheel__bottle:disabled { cursor: var(--cursor-default); }
 
-/* Nothing about the result shows, or can be tapped, until the bottle has stopped. */
-.ad-after-spin { animation: ad-late 0.5s var(--ease-out) 3s both; }
+.ad-prompt--landed { animation: ad-late 0.5s var(--ease-out) both; }
+
+.g-rail .ad-prompt--bottle {
+  width: 100%;
+  max-width: none;
+}
+
+.g-rail .g-actions--rail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.g-rail .g-actions--rail .btn {
+  width: 100%;
+  min-width: 0;
+}
 
 /* Roleplay Roulette */
 .ad-reels {
@@ -203,14 +423,14 @@
   background: rgb(0 0 0 / 36%);
   color: #fff;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .ad-reel span { color: var(--gold); font-size: 0.82rem; font-weight: 700; text-align: left; }
 .ad-reel strong { line-height: 1.25; animation: ad-reel 0.7s var(--ease-out) calc(var(--i) * 0.18s) both; }
 .ad-reel em { color: rgb(255 255 255 / 70%); font-size: 0.78rem; font-style: normal; text-align: right; }
 .ad-reel.is-held { border-color: var(--gold); background: rgb(240 192 105 / 16%); }
-.ad-reel:disabled { cursor: default; }
+.ad-reel:disabled { cursor: var(--cursor-default); }
 
 /* Scratch and Tease */
 .ad-scratches {
@@ -228,7 +448,7 @@
   border: 1px solid rgb(255 255 255 / 30%);
   border-radius: 20px;
   background: #56091f;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .ad-scratch i {
@@ -244,7 +464,7 @@
 
 .ad-scratch.is-open i { -webkit-mask-position: 0 0; mask-position: 0 0; }
 .ad-scratch:not(:disabled):active { scale: 0.93; }
-.ad-scratch:disabled { cursor: default; }
+.ad-scratch:disabled { cursor: var(--cursor-default); }
 .ad-scratch.is-set { border-color: var(--gold); background: #8c0f33; }
 .ad-scratch.is-set .ad-art { animation: ad-pop 0.5s var(--ease-out); }
 
@@ -352,25 +572,49 @@
 .ad-clock span { transform-origin: left; animation: ad-drain linear forwards; }
 
 /* Ribbon Pull */
+.ad-board--ribbons {
+  overflow: visible;
+}
+
 .ad-ribbons {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.5rem;
   width: 100%;
+  padding: 0.45rem 0.2rem 0.55rem;
+  overflow: visible;
 }
 
 .ad-ribbon {
-  padding: 4%;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 8%;
   border: 1px solid rgb(255 255 255 / 20%);
   border-radius: 20px;
   background: rgb(0 0 0 / 28%);
-  cursor: pointer;
+  overflow: visible;
+  cursor: var(--cursor-pointer);
 }
 
-.ad-ribbon .ad-art { transition: transform 0.7s var(--ease-out), opacity 0.6s ease; }
+.ad-ribbon .ad-art {
+  width: 92%;
+  max-width: 76px;
+  aspect-ratio: 1;
+  transition: transform 0.7s var(--ease-out), opacity 0.6s ease;
+}
+
+.g-play .ad-board--ribbons .ad-ribbons {
+  gap: clamp(0.3rem, 1vh, 0.45rem);
+  padding: 0.35rem 0.15rem 0.45rem;
+}
+
+.g-play .ad-ribbon .ad-art {
+  max-width: min(64px, 14vw);
+}
 .ad-ribbon:not(:disabled):hover .ad-art { transform: rotate(-6deg) scale(1.06); }
 .ad-ribbon:not(:disabled):active .ad-art { transform: translateY(12%) scale(1.04, 1.14); }
-.ad-ribbon:disabled { cursor: default; }
+.ad-ribbon:disabled { cursor: var(--cursor-default); }
 .ad-ribbon.is-pulled .ad-art { opacity: 0; transform: translateY(90%) rotate(38deg) scale(0.7); }
 .ad-ribbon.is-knot { border-color: var(--gold); background: rgb(240 192 105 / 22%); }
 .ad-ribbon.is-knot .ad-art { animation: ad-shake 0.5s ease 2; }
@@ -384,6 +628,26 @@
   animation: ad-deal 0.45s var(--ease-out) both;
 }
 
+/* Midnight Menu: serve results in a row on wide screens */
+@media (min-width: 760px) {
+  .ad-menu--row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .ad-menu--row li {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 0.35rem;
+    min-height: 100%;
+  }
+
+  .ad-menu--row li > span {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+}
+
 .ad-option,
 .ad-spot {
   min-height: 62px;
@@ -395,7 +659,7 @@
   font: inherit;
   font-weight: 600;
   line-height: 1.25;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: transform 0.2s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -404,7 +668,7 @@
 .ad-option:not(:disabled):active,
 .ad-spot:not(:disabled):active { transform: scale(0.96); }
 .ad-option:disabled,
-.ad-spot:disabled { cursor: default; }
+.ad-spot:disabled { cursor: var(--cursor-default); }
 .ad-option.is-wrong { opacity: 0.5; text-decoration: line-through; animation: ad-shake 0.4s ease; }
 .ad-option.is-right { border-color: var(--gold); background: var(--gold); color: #2b0610; animation: ad-pop 0.4s var(--ease-out); }
 
@@ -412,8 +676,11 @@
 .ad-spots {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 0.6rem;
-  width: 100%;
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  margin-inline: auto;
 }
 
 .ad-spot {

@@ -1,12 +1,11 @@
 import type { GameDefinition, PlayerId } from '../types';
 import diceArt from '../../assets/3d/after-dark/love-dice.webp?url';
-import bottleArt from '../../assets/3d/after-dark/spin-the-bottle.webp?url';
 import slotArt from '../../assets/3d/after-dark/roleplay-roulette.webp?url';
 import lipsArt from '../../assets/3d/after-dark/secret-spots.webp?url';
 import candleArt from '../../assets/3d/after-dark/slow-burn.webp?url';
 import cherryArt from '../../assets/3d/after-dark/dirty-minds.webp?url';
 import maskArt from '../../assets/3d/after-dark/fantasy-match.webp?url';
-import { BOTTLE_THEMES, DICE_ACTIONS, DICE_PLACES, DICE_TIMES, FAVORS, SCENE_TWIST, SCENE_WHERE, SCENE_WHO } from '../../data/after-dark/prompts';
+import { DICE_ACTIONS, DICE_PLACES, DICE_TIMES, FAVORS, SCENE_TWIST, SCENE_WHERE, SCENE_WHO } from '../../data/after-dark/prompts';
 import { shuffle, shuffledIndices } from '../../lib/random';
 import { act, canAct, esc, isInt, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner } from '../ui';
 import { again, art, button, doneOrSkip, draw, type Pair, promptCard, roll, setAt } from './shared';
@@ -75,53 +74,6 @@ export const loveDice: GameDefinition<LoveDiceState, LoveDiceAction> = {
       .join('');
     return `${scores}${turnBanner(state.turn, viewer, names, state.rerolled ? 'No rerolls left. Do it.' : 'Reroll one, or do it', 'Your move is coming')}
       <div class="ad-board">${art(diceArt, 'ad-art--small ad-tumble', state.throws.join('.'))}<div class="ad-dice">${faces}</div></div>${doneOrSkip()}`;
-  },
-};
-
-/* ---------- Spin the Bottle ---------- */
-
-const WEDGE = 360 / BOTTLE_THEMES.length;
-
-export interface BottleState {
-  turn: PlayerId;
-  /** Total rotation. It only grows, so the bottle always spins forward. */
-  angle: number;
-  theme: number | null;
-  prompt: number;
-  /** Seen prompts per theme. */
-  seen: number[][];
-  scores: Pair<number>;
-}
-export type BottleAction = { type: 'spin' } | { type: 'done' } | { type: 'skip' };
-
-export const spinTheBottle: GameDefinition<BottleState, BottleAction> = {
-  setup: () => ({ turn: 0, angle: 0, theme: null, prompt: 0, seen: BOTTLE_THEMES.map(() => []), scores: [0, 0] }),
-
-  reduce(state, action, player, rng) {
-    if (action.type === 'spin') {
-      if (state.theme !== null || player !== state.turn) return state;
-      const theme = roll(BOTTLE_THEMES.length, rng);
-      const picked = draw(BOTTLE_THEMES[theme]!.prompts.length, state.seen[theme]!, rng);
-      const forward = (theme * WEDGE - (state.angle % 360) + 360) % 360;
-      return { ...state, theme, prompt: picked.card, seen: state.seen.map((s, i) => (i === theme ? picked.seen : s)), angle: state.angle + 1440 + forward };
-    }
-    if (state.theme === null) return state;
-    const scores = action.type === 'done' ? setAt(state.scores, state.turn, state.scores[state.turn] + 1) : state.scores;
-    return { ...state, theme: null, scores, turn: other(state.turn) };
-  },
-
-  redact: (state) => state,
-  isAction: (v): v is BottleAction => isRecord(v) && (v.type === 'spin' || v.type === 'done' || v.type === 'skip'),
-
-  view(state, { viewer, names }) {
-    const spinning = state.theme !== null;
-    const mine = canAct(viewer, state.turn);
-    const labels = BOTTLE_THEMES.map((t, i) => `<span class="ad-wheel__label${state.theme === i ? ' is-hit' : ''}" style="--at:${i * WEDGE}deg"><b>${esc(t.name)}</b></span>`).join('');
-    const theme = spinning ? BOTTLE_THEMES[state.theme!]! : null;
-    return `${scoreboard(names, state.scores, viewer, state.turn, 'prompts done')}${turnBanner(state.turn, viewer, names, spinning ? 'See where it lands' : 'Tap the bottle to spin', spinning ? 'See where it lands' : 'About to spin')}
-      <div class="ad-board"><div class="ad-wheel">${labels}<button type="button" class="ad-wheel__bottle" aria-label="Spin the bottle" style="--spin:${state.angle}deg" ${mine && !spinning ? act({ type: 'spin' }, state.turn) : 'disabled'}>${art(bottleArt, '')}</button></div>
-      ${theme ? promptCard(theme.name, theme.prompts[state.prompt]!, state.angle, 'ad-after-spin') : '<p class="ad-hint">Eight ways to land. No way out.</p>'}</div>
-      ${spinning ? doneOrSkip('ad-after-spin') : ''}`;
   },
 };
 

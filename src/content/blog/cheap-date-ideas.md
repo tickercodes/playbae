@@ -22,7 +22,7 @@ faq:
     answer: "Alternate expensive and free dates, cook at home more often, look for free community events and set a monthly date budget you plan around together."
   - question: "Are cheap dates less romantic?"
     answer: "Not necessarily. Romance usually comes from attention, novelty and time together. A well planned picnic can feel more personal than an expensive dinner."
-relatedGames: ["connect-four", "would-you-rather", "date-night-ideas", "36-questions"]
+relatedGames: ["dots-and-boxes", "would-you-rather", "date-night-ideas", "36-questions"]
 ---
 
 Cheap date ideas are about choosing an activity worth doing together, then spending little or nothing on it. Walks, picnics, stargazing, free museums and game nights cost nothing. Coffee, a matinee or a bakery crawl cost a little. Below are 35 ideas with cost ranges and time needed, plus tips for making a budget date feel like an occasion rather than a compromise.
@@ -57,7 +57,7 @@ Anything outdoors, at home or at a free public venue.
 
 ### At home
 
-7. **Phone game night**: Play [Four in a Row](/games/connect-four/) and other free two player games on one phone. PlayBae is free, with no signup.
+7. **Phone game night**: Play [Four in a Row](/games/dots-and-boxes/) and other free two player games on one phone. PlayBae is free, with no signup.
 8. **Question date**: Work through the [36 Questions](/games/36-questions/), based on the 1997 study by Arthur Aron and colleagues.
 9. **Would You Rather marathon**: Use [Would You Rather](/games/would-you-rather/) and defend every answer.
 10. **Living room dance party**: One playlist each, alternating songs.

@@ -1,4 +1,5 @@
 ---
+import PluckString from './PluckString.astro';
 import { SITE } from '../config/site';
 import { FEATURES } from '../data/features';
 
@@ -15,7 +16,7 @@ const columns = [
     title: 'Games',
     links: [
       { href: '/games/', label: 'All games' },
-      { href: '/games/connect-four/', label: 'Four in a Row' },
+      { href: '/games/tic-tac-toe/', label: 'Tic Tac Toe' },
       { href: '/games/truth-or-dare/', label: 'Truth or Dare' },
       { href: '/games/would-you-rather/', label: 'Would You Rather' },
       { href: '/play/', label: 'Join with a code' },
@@ -45,7 +46,9 @@ const columns = [
 <footer class="site-footer">
   <div class="footer-top">
     <div class="footer-brand">
-      <a href="/" class="footer-wordmark" aria-label={`${SITE.name} home`}>PlayBae</a>
+      <a href="/" class="footer-wordmark" aria-label={`${SITE.name} home`}>
+        <plucked-underline><span class="pluck-link pluck-link--text" data-pluck><PluckString>PlayBae</PluckString></span></plucked-underline>
+      </a>
     </div>
     <div class="footer-columns">
       {
@@ -55,7 +58,9 @@ const columns = [
             <ul>
               {col.links.map((l) => (
                 <li>
-                  <a href={l.href}>{l.label}</a>
+                  <plucked-underline>
+                    <a class="pluck-link pluck-link--text" href={l.href} data-pluck><PluckString>{l.label}</PluckString></a>
+                  </plucked-underline>
                 </li>
               ))}
             </ul>
@@ -67,7 +72,13 @@ const columns = [
   <div class="footer-bottom">
     <p class="footer-copy">© {new Date().getFullYear()} {SITE.name}</p>
     <nav class="footer-ai" aria-label="Ask AI about PlayBae">
-      {aiLinks.map((l) => <a href={l.href} rel="nofollow noopener" target="_blank">{l.name}</a>)}
+      {
+        aiLinks.map((l) => (
+          <plucked-underline>
+            <a class="pluck-link pluck-link--text" href={l.href} rel="nofollow noopener" target="_blank" data-pluck><PluckString>{l.name}</PluckString></a>
+          </plucked-underline>
+        ))
+      }
     </nav>
     <p class="footer-note">Made for couples everywhere</p>
   </div>

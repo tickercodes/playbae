@@ -36,7 +36,7 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
   schema={[...gameSchema(game, path), faqPage(game.faq)]}
 >
   <article class="container game-page">
-    <header class="page-hero page-hero--game">
+    <header class="page-hero page-hero--game" data-motion="settle">
       <Image src={GAME_CHARACTER[game.slug].image} alt={GAME_CHARACTER[game.slug].alt} width={360} class="page-hero__art" loading="eager" />
       <h1>{game.title} for Couples</h1>
       <p class="lead">{game.intro}</p>
@@ -67,7 +67,7 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
 
     {
       guides.length > 0 && (
-        <section class="section">
+        <section class="section" data-motion="rise">
           <h2>Guides for {game.title}</h2>
           <div class="grid grid--3">{guides.map((post) => <PostCard post={post} />)}</div>
         </section>
@@ -76,8 +76,8 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
 
     <Faq items={game.faq} title={`${game.title}: common questions`} />
 
-    <section class="section">
-      <h2>More games for two</h2>
+    <section class="section" data-scene="related">
+      <h2 data-motion="rise">More games for two</h2>
       <div class="grid grid--3">{related.map((g) => <GameCard game={g} />)}</div>
     </section>
   </article>

@@ -22,7 +22,7 @@ faq:
     answer: "Yes. Many app stores carry collections of tap race and reflex mini games where each person holds one end of the phone. They are fun in short bursts but less strategic than turn based games."
   - question: "Do PlayBae games need an app or account?"
     answer: "No. PlayBae runs in your mobile browser, is free and needs no signup. Pick one phone mode to pass the phone, or connect a second phone with a short private code."
-relatedGames: ["connect-four", "dots-and-boxes", "memory-match", "would-you-rather"]
+relatedGames: ["dots-and-boxes", "dots-and-boxes", "memory-match", "would-you-rather"]
 ---
 
 The best two player games on one phone are turn based games you can hand back and forth in a few seconds: Four in a Row, Tic Tac Toe, Dots and Boxes, Memory Match and question games like Would You Rather. They need no second device, no account and often no Wi Fi, which makes them perfect for queues, trains, flights and lazy evenings on the sofa.
@@ -54,7 +54,7 @@ Here are 18 picks, grouped by what you are in the mood for.
 
 ### Strategy games you pass back and forth
 
-1. **Four in a Row**: Drop discs into a seven column grid and connect four first. Easy rules, deep tactics, and rounds that rarely outlast a coffee. Play [Four in a Row](/games/connect-four/) in one phone mode.
+1. **Four in a Row**: Drop discs into a seven column grid and connect four first. Easy rules, deep tactics, and rounds that rarely outlast a coffee. Play [Four in a Row](/games/dots-and-boxes/) in one phone mode.
 2. **Tic Tac Toe**: The fastest game on this list. Play best of ten and switch who goes first each round to keep it fair.
 3. **Dots and Boxes**: Draw lines, close boxes, take another turn. The endgame, where one move can hand over a whole chain of boxes, is where couples start trash talking. Try [Dots and Boxes](/games/dots-and-boxes/).
 4. **Chess**: Most chess apps include a local two player mode with a board that can flip between turns. Set a timer if one of you thinks for too long.

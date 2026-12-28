@@ -1,4 +1,6 @@
 ---
+import PluckString from './PluckString.astro';
+
 /** Tabbed FAQ (WAI-ARIA tabs). Every answer is in the HTML, so crawlers see all of it. */
 interface Props {
   groups: Array<{ label: string; items: Array<{ question: string; answer: string }> }>;
@@ -7,7 +9,7 @@ const { groups } = Astro.props;
 const id = (i: number) => `faq-tab-${i}`;
 ---
 
-<section class="faq-tabs" aria-labelledby="faq-heading" id="faq">
+<section class="faq-tabs" aria-labelledby="faq-heading" id="faq" data-faq-reveal>
   <div class="faq-tabs__intro">
     <p class="kicker">Good to know</p>
     <h2 id="faq-heading" class="display">FAQs</h2>
@@ -17,9 +19,9 @@ const id = (i: number) => `faq-tab-${i}`;
     <div class="faq-tabs__list" role="tablist" aria-label="FAQ topics">
       {
         groups.map((g, i) => (
-          <button type="button" role="tab" id={`${id(i)}-tab`} aria-controls={id(i)} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-            {g.label}
-          </button>
+          <plucked-underline><button class="pluck-link pluck-link--text" data-pluck type="button" role="tab" id={`${id(i)}-tab`} aria-controls={id(i)} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <PluckString>{g.label}</PluckString>
+          </button></plucked-underline>
         ))
       }
     </div>
@@ -28,7 +30,7 @@ const id = (i: number) => `faq-tab-${i}`;
         <div role="tabpanel" id={id(i)} aria-labelledby={`${id(i)}-tab`} hidden={i !== 0}>
           {g.items.map((item, j) => (
             <details class="faq-item" open={j === 0}>
-              <summary>{item.question}</summary>
+              <summary><plucked-underline><span class="pluck-link pluck-link--text" data-pluck><PluckString>{item.question}</PluckString></span></plucked-underline></summary>
               <p>{item.answer}</p>
             </details>
           ))}

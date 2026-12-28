@@ -1,5 +1,6 @@
 import type { GameDefinition, PlayerId, Rng } from './types';
-import { canAct, isInt, isRecord, other, rematchButton, scoreboard, seatLabel, statusBar, esc } from './ui';
+import { DOT_MAX, DOT_MIN, generateTrackFlight, type TrackFlight } from '../lib/perceptle-track';
+import { act, canAct, isInt, isRecord, other, rematchButton, roundWinBanner, scoreboard, seatLabel, statusBar, winnerBanner, esc } from './ui';
 
 const ROUNDS = 5;
 
@@ -7,10 +8,10 @@ export type SenseKind = 'dots' | 'land' | 'angle' | 'beat' | 'split';
 
 export interface SenseRound {
   kind: SenseKind;
-  /** Dot positions in 0..1000, landing flight, angle, beat gap, or split target. */
-  dots?: Array<[number, number]>;
+  /** Dot positions in 0..1000 with a palette index, landing flight, angle, beat gap, or split target. */
+  dots?: Array<[number, number, number]>;
   count?: number;
-  flight?: { x0: number; vx: number; hide: number; land: number };
+  flight?: TrackFlight;
   angle?: number;
   gap?: number;
   target?: number;
@@ -25,9 +26,11 @@ export interface SenseState {
   scores: [number, number];
   winner: PlayerId | 'draw' | null;
   seat: PlayerId;
+  phase: 'play' | 'reveal';
+  roundWinner: PlayerId | 'draw' | null;
 }
 
-export type SenseAction = { type: 'answer'; value: number } | { type: 'rematch' };
+export type SenseAction = { type: 'answer'; value: number } | { type: 'continue' } | { type: 'rematch' };
 
 function rand(rng: Rng, min: number, max: number): number {
   return min + Math.floor(rng() * (max - min + 1));
@@ -35,17 +38,13 @@ function rand(rng: Rng, min: number, max: number): number {
 
 function makeRound(kind: SenseKind, rng: Rng): SenseRound {
   if (kind === 'dots') {
-    const count = rand(rng, 16, 36);
-    const dots: Array<[number, number]> = [];
-    for (let i = 0; i < count; i++) dots.push([rand(rng, 60, 940), rand(rng, 60, 940)]);
+    const count = rand(rng, DOT_MIN, DOT_MAX);
+    const dots: Array<[number, number, number]> = [];
+    for (let i = 0; i < count; i++) dots.push([rand(rng, 48, 952), rand(rng, 48, 952), rand(rng, 0, 5)]);
     return { kind, dots, count };
   }
   if (kind === 'land') {
-    const x0 = rand(rng, 80, 280);
-    const vx = rand(rng, 18, 34);
-    const hide = rand(rng, 8, 14);
-    const land = Math.max(80, Math.min(920, x0 + vx * rand(rng, 22, 34)));
-    return { kind, flight: { x0, vx, hide, land } };
+    return { kind, flight: generateTrackFlight(rng) };
   }
   if (kind === 'angle') return { kind, angle: rand(rng, 25, 155) };
   if (kind === 'beat') return { kind, gap: rand(rng, 380, 720) };
@@ -63,7 +62,15 @@ function fresh(kind: SenseKind, rng: Rng, scores: [number, number]): SenseState 
     scores,
     winner: null,
     seat: 0,
+    phase: 'play',
+    roundWinner: null,
   };
+}
+
+function roundOutcome(ea: number, eb: number): PlayerId | 'draw' {
+  if (ea < eb) return 0;
+  if (eb < ea) return 1;
+  return 'draw';
 }
 
 function errorOf(round: SenseRound, value: number): number {
@@ -82,25 +89,23 @@ function settle(state: SenseState): SenseState {
   const scores: [number, number] = [...state.scores];
   const ea = errorOf(round, a);
   const eb = errorOf(round, b);
-  if (ea < eb) scores[0] += 1;
-  else if (eb < ea) scores[1] += 1;
-  if (state.round + 1 >= ROUNDS) {
-    const winner = scores[0] === scores[1] ? 'draw' : scores[0] > scores[1] ? 0 : 1;
-    return { ...state, scores, winner };
-  }
-  return { ...state, scores, round: state.round + 1, answers: [null, null], seat: 0 };
+  const roundWinner = roundOutcome(ea, eb);
+  if (roundWinner === 0) scores[0] += 1;
+  else if (roundWinner === 1) scores[1] += 1;
+  const winner = state.round + 1 >= ROUNDS ? (scores[0] === scores[1] ? 'draw' : scores[0] > scores[1] ? 0 : 1) : null;
+  return { ...state, scores, winner, phase: 'reveal', roundWinner };
 }
 
 function answerLimit(kind: SenseKind): [number, number] {
-  if (kind === 'dots') return [0, 80];
+  if (kind === 'dots') return [0, 120];
   if (kind === 'angle') return [0, 180];
   if (kind === 'beat') return [120, 2000];
   return [0, 1000];
 }
 
 function prompt(kind: SenseKind, round: SenseRound): string {
-  if (kind === 'dots') return 'Count the dots before they vanish.';
-  if (kind === 'land') return 'Watch the ball, then tap where it will land.';
+  if (kind === 'dots') return 'Estimate the dots before they vanish.';
+  if (kind === 'land') return 'Watch the arc, then tap the landing spot on the ground.';
   if (kind === 'angle') return `Turn the arm to ${round.angle}°.`;
   if (kind === 'beat') return 'Listen to the beat, then keep tapping it.';
   return `Mark ${round.label} of the way along the line.`;
@@ -113,28 +118,35 @@ function board(state: SenseState, live: boolean, seat: PlayerId): string {
   if (state.kind === 'dots') {
     const dots = esc(JSON.stringify(round.dots ?? []));
     return `<div class="sense-board" data-dots data-key="dots-${state.round}-${seat}" data-spots="${dots}" data-live="${on}"${as}>
-      <canvas class="sense-canvas" width="420" height="280" aria-label="Dot field"></canvas>
+      <div class="sense-dots-stage">
+        <canvas class="sense-canvas" width="800" height="500" aria-label="Dot field"></canvas>
+        <p class="sense-countdown" data-dots-countdown aria-live="polite"></p>
+        <div class="sense-progress" data-dots-progress aria-hidden="true"><span></span></div>
+      </div>
       <form class="g-form" data-game-form="sense" ${live ? '' : 'hidden'}>
-        <label>How many dots? <input name="value" type="number" min="0" max="80" inputmode="numeric" required /></label>
-        <button type="submit" class="btn btn--primary">Lock count</button>
+        <label>Your count <input name="value" type="number" min="0" max="120" inputmode="numeric" required /></label>
+        <button type="submit" class="btn btn--primary">Lock in</button>
       </form>
     </div>`;
   }
   if (state.kind === 'land') {
     const flight = esc(JSON.stringify(round.flight));
+    const x0 = round.flight?.x0 ?? 72;
     return `<button type="button" class="sense-board sense-land" data-land data-key="land-${state.round}-${seat}" data-flight="${flight}" data-live="${on}"${as} ${live ? '' : 'disabled'}>
-      <span class="sense-sky" data-land-sky></span>
+      <span class="sense-sky" data-land-sky>
+        <span class="sense-launch" style="left:${(x0 / 1000) * 100}%"></span>
+      </span>
       <span class="sense-ground"></span>
-      <span class="sense-hint">Tap the landing spot</span>
+      <span class="sense-marker" data-land-marker hidden></span>
+      <span class="sense-hint" data-land-hint>Tap the landing spot</span>
     </button>`;
   }
   if (state.kind === 'angle') {
-    return `<div class="sense-board" data-angle data-key="angle-${state.round}-${seat}" data-target="${round.angle}" data-live="${on}"${as}>
+    return `<div class="sense-board sense-board--angle" data-angle data-key="angle-${state.round}-${seat}" data-target="${round.angle}" data-live="${on}"${as}>
       <div class="sense-dial" data-angle-dial>
         <span class="sense-base"></span>
         <span class="sense-arm" data-angle-arm></span>
       </div>
-      <p class="sense-read" data-angle-read>0°</p>
       <button type="button" class="btn btn--primary" data-angle-lock ${live ? '' : 'disabled'}>Lock angle</button>
     </div>`;
   }
@@ -158,7 +170,11 @@ function makeGame(kind: SenseKind): GameDefinition<SenseState, SenseAction> {
         if (state.winner === null) return state;
         return fresh(kind, rng, state.scores);
       }
-      if (state.winner !== null || state.answers[player] !== null) return state;
+      if (action.type === 'continue') {
+        if (state.phase !== 'reveal' || state.winner !== null) return state;
+        return { ...state, phase: 'play', round: state.round + 1, answers: [null, null], seat: 0, roundWinner: null };
+      }
+      if (state.phase !== 'play' || state.winner !== null || state.answers[player] !== null) return state;
       const answers: [number | null, number | null] = [...state.answers];
       answers[player] = action.value;
       const next: SenseState = { ...state, answers, seat: answers[0] === null ? 0 : 1 };
@@ -174,14 +190,33 @@ function makeGame(kind: SenseKind): GameDefinition<SenseState, SenseAction> {
     },
     isAction(value): value is SenseAction {
       if (!isRecord(value)) return false;
-      if (value.type === 'rematch') return true;
+      if (value.type === 'rematch' || value.type === 'continue') return true;
       const [min, max] = answerLimit(kind);
       return value.type === 'answer' && isInt(value.value, min, max);
     },
     view(state, { viewer, names }) {
+      if (state.phase === 'reveal' && state.roundWinner !== null) {
+        const seat: PlayerId = viewer === 'both' ? 0 : viewer;
+        const matchLine =
+          state.winner === null
+            ? ''
+            : state.winner === 'draw'
+              ? winnerBanner('Same eye. The match is a draw.', 'draw')
+              : winnerBanner(`${seatLabel(names, state.winner, viewer)} read it closer.`, state.winner);
+        const actions =
+          state.winner !== null
+            ? rematchButton(0)
+            : `<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'continue' }, 0)}>Next round</button></div><span hidden data-auto="2200" ${act({ type: 'continue' }, 0)}></span>`;
+        return `${scoreboard(names, state.scores, viewer, undefined, 'rounds', state.roundWinner === 'draw' ? undefined : state.roundWinner)}
+          ${roundWinBanner(state.roundWinner, viewer, names)}
+          ${matchLine}
+          <p class="g-muted">Round ${state.round + 1} of ${ROUNDS}</p>
+          ${board(state, false, seat)}
+          ${actions}`;
+      }
       if (state.winner !== null) {
         const line = state.winner === 'draw' ? 'Same eye. It is a draw.' : `${seatLabel(names, state.winner, viewer)} read it closer.`;
-        return `${scoreboard(names, state.scores, viewer, undefined, 'rounds')}${statusBar(line, 'win')}${rematchButton(0)}`;
+        return `${scoreboard(names, state.scores, viewer, undefined, 'rounds', state.winner === 'draw' ? undefined : state.winner)}${winnerBanner(line, state.winner)}${rematchButton(0)}`;
       }
       const seat: PlayerId = viewer === 'both' ? state.seat : viewer;
       const mine = state.answers[seat];

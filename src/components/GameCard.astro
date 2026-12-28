@@ -12,7 +12,7 @@ const { game, headingLevel: Heading = 'h3', size = 'default' } = Astro.props;
 const character = GAME_CHARACTER[game.slug];
 ---
 
-<a class:list={['game-card', { 'game-card--feature': size === 'feature' }]} href={`/games/${game.slug}/`} data-reveal>
+<a class:list={['game-card', { 'game-card--feature': size === 'feature' }]} href={`/games/${game.slug}/`} data-motion="lift">
   <div class="game-card__art">
     <Image src={character.image} alt="" widths={[320, 520]} sizes="(min-width: 900px) 30vw, 45vw" loading="lazy" />
   </div>

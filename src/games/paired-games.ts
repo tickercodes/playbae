@@ -32,7 +32,7 @@ export const wouldYouRatherGame = createPairedGame({
   summary(history, ctx) {
     const matches = countMatches(history);
     const pct = percent(matches, history.length);
-    const verdict = pct >= 80 ? 'Basically the same person 💞' : pct >= 50 ? 'Great minds (mostly) think alike' : 'Opposites attract. Plenty to debate!';
+    const verdict = pct >= 80 ? 'Basically the same person' : pct >= 50 ? 'Great minds (mostly) think alike' : 'Opposites attract. Plenty to debate!';
     return (
       headline(`${pct}% match`, `You picked the same option ${matches} of ${history.length} times. ${verdict}`) +
       recapTable(
@@ -45,7 +45,7 @@ export const wouldYouRatherGame = createPairedGame({
   },
 });
 
-const NHIE_OPTIONS = ['I have 🙋', 'Never 🙅'] as const;
+const NHIE_OPTIONS = ['I have', 'Never'] as const;
 
 export const neverHaveIEverGame = createPairedGame({
   itemCount: neverHaveIEver.length,
@@ -89,7 +89,7 @@ export const coupleQuizGame = createPairedGame({
     const asked = (guesser: 0 | 1) => history.filter((r) => r.subject !== guesser).length;
     const total = score(0) + score(1);
     const pct = percent(total, history.length);
-    const verdict = pct >= 80 ? 'Soulmate level knowledge 🏆' : pct >= 50 ? 'You know each other well, with a few surprises' : 'Lots left to discover (the fun part!)';
+    const verdict = pct >= 80 ? 'Soulmate level knowledge' : pct >= 50 ? 'You know each other well, with a few surprises' : 'Lots left to discover (the fun part!)';
     return headline(
       `${pct}% correct`,
       `${esc(ctx.names[0])} guessed ${score(0)}/${asked(0)} · ${esc(ctx.names[1])} guessed ${score(1)}/${asked(1)}. ${verdict}`,
@@ -137,7 +137,7 @@ export const loveLanguageGame = createPairedGame({
   },
 });
 
-const DATE_OPTIONS = ['Yes! 😍', 'Maybe 🤔', 'Nope 🙅'] as const;
+const DATE_OPTIONS = ['Yes!', 'Maybe', 'Nope'] as const;
 
 export const dateNightGame = createPairedGame({
   itemCount: dateIdeas.length,
@@ -153,9 +153,10 @@ export const dateNightGame = createPairedGame({
       .map((r) => {
         const idea = dateIdeas[r.item]!;
         const both = r.picks[0] === 0 && r.picks[1] === 0;
-        return `<li><strong>${esc(idea.title)}</strong>${both ? ' 💞' : ''}: ${esc(idea.detail)}</li>`;
+        const tag = both ? '<span class="g-tag">Both yes</span> ' : '';
+        return `<li>${tag}<strong>${esc(idea.title)}</strong>: ${esc(idea.detail)}</li>`;
       })
       .join('');
-    return headline(`${matches.length} date ${matches.length === 1 ? 'match' : 'matches'}`, 'Ideas you both said yes or maybe to (💞 = both said yes):') + `<ol class="g-list">${list}</ol>`;
+    return headline(`${matches.length} date ${matches.length === 1 ? 'match' : 'matches'}`, 'Ideas you both said yes or maybe to:') + `<ol class="g-list">${list}</ol>`;
   },
 });

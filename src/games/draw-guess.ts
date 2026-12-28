@@ -143,7 +143,7 @@ export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
     return `${scoreboard(names, state.scores, viewer, state.solved ? undefined : state.drawer, 'points')}
       ${status}
       <p class="g-muted">Word ${state.round + 1} of ${ROUNDS}</p>
-      <canvas class="draw-pad" data-draw data-key="pad" data-strokes="${strokes}" data-live="${drawing && !state.solved ? '1' : '0'}" data-as="${state.drawer}" width="640" height="420" aria-label="Drawing pad"></canvas>
+      <canvas class="draw-pad" data-draw data-key="pad-${state.round}" data-strokes="${strokes}" data-live="${drawing && !state.solved ? '1' : '0'}" data-as="${state.drawer}" width="640" height="420" aria-label="Drawing pad"></canvas>
       ${tools}${guess}${next}`;
   },
 };

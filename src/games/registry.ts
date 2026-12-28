@@ -3,7 +3,6 @@ import type { AnyGame } from './types';
 
 /** Lazy loaders so each page only downloads the code for its own game. */
 export const GAME_LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
-  'connect-four': () => import('./connect-four').then((m) => m.connectFour),
   'tic-tac-toe': () => import('./tic-tac-toe').then((m) => m.ticTacToe),
   'dots-and-boxes': () => import('./dots-and-boxes').then((m) => m.dotsAndBoxes),
   'memory-match': () => import('./memory-match').then((m) => m.memoryMatch),
@@ -18,18 +17,14 @@ export const GAME_LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
   'flirty-questions-for-couples': () => import('./question-decks').then((m) => m.flirtyQuestionsGame),
   battleship: () => import('./battleship').then((m) => m.battleship),
   checkers: () => import('./checkers').then((m) => m.checkers),
-  darts: () => import('./darts').then((m) => m.darts),
   'guess-the-number': () => import('./guess-number').then((m) => m.guessNumber),
   'guess-the-movie': () => import('./guess-movie').then((m) => m.guessMovie),
   'tap-battle': () => import('./tap-battle').then((m) => m.tapBattle),
   'draw-and-guess': () => import('./draw-guess').then((m) => m.drawGuess),
   'love-dice': () => import('./after-dark/chance').then((m) => m.loveDice),
-  'spin-the-bottle': () => import('./after-dark/chance').then((m) => m.spinTheBottle),
-  'secret-spots': () => import('./after-dark/secrets').then((m) => m.secretSpots),
   'strip-high-low': () => import('./after-dark/duels').then((m) => m.stripHighLow),
   'fantasy-match': () => import('./after-dark/secrets').then((m) => m.fantasyMatch),
   'scratch-and-tease': () => import('./after-dark/chance').then((m) => m.scratchAndTease),
-  'slow-burn': () => import('./after-dark/duels').then((m) => m.slowBurn),
   'ribbon-pull': () => import('./after-dark/duels').then((m) => m.ribbonPull),
   'dirty-minds': () => import('./after-dark/duels').then((m) => m.dirtyMinds),
   'roleplay-roulette': () => import('./after-dark/chance').then((m) => m.roleplayRoulette),
@@ -38,6 +33,5 @@ export const GAME_LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
   'dot-count': () => import('./perception').then((m) => m.dotCount),
   'ball-landing': () => import('./perception').then((m) => m.ballLanding),
   'set-the-angle': () => import('./perception').then((m) => m.setTheAngle),
-  'keep-the-beat': () => import('./perception').then((m) => m.keepTheBeat),
   'split-the-line': () => import('./perception').then((m) => m.splitTheLine),
 };

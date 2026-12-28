@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { battleship, SEA } from '../src/games/battleship';
 import { checkers, legalSteps, type CheckersState } from '../src/games/checkers';
-import { dartPoints, dartSpeed, darts } from '../src/games/darts';
 import { guessNumber } from '../src/games/guess-number';
 import { guessMovie } from '../src/games/guess-movie';
 import { tapBattle, TAP_CAP } from '../src/games/tap-battle';
@@ -28,6 +27,26 @@ describe('Battleship', () => {
     const after = battleship.redact(state, 0);
     expect(after.shots[0][cell]).toBe('hit');
     expect(after.fleets[1].flat()).not.toContain(state.fleets[1][1]![0]);
+  });
+
+  it('pass-and-play battle only shows the attack grid', () => {
+    let state = battleship.setup(rng);
+    state = battleship.reduce(state, { type: 'auto' }, 0, rng);
+    state = battleship.reduce(state, { type: 'ready' }, 0, rng);
+    state = battleship.reduce(state, { type: 'auto' }, 1, rng);
+    state = battleship.reduce(state, { type: 'ready' }, 1, rng);
+    const html = battleship.view(state, { viewer: 'both', names: ['Ada', 'Bea'] });
+    expect(html).not.toContain('Your fleet');
+    expect(html.match(/is-ship/g)).toBeNull();
+  });
+
+  it('hides the locked fleet from the next player in pass-and-play placement', () => {
+    let state = battleship.setup(rng);
+    state = battleship.reduce(state, { type: 'auto' }, 0, rng);
+    state = battleship.reduce(state, { type: 'ready' }, 0, rng);
+    const html = battleship.view(state, { viewer: 'both', names: ['Ada', 'Bea'] });
+    expect(html).not.toContain('Your fleet');
+    expect(html.match(/is-ship/g)).toBeNull();
   });
 
   it('rejects overlapping placement', () => {
@@ -64,18 +83,6 @@ describe('Checkers', () => {
     state = checkers.reduce(state, { type: 'pick', cell: 1 * 8 + 2 }, 0, rng);
     state = checkers.reduce(state, { type: 'move', to: 0 * 8 + 1 }, 0, rng);
     expect(state.board[0 * 8 + 1]).toBe(3);
-  });
-});
-
-describe('Darts', () => {
-  it('scores the bull and speeds up', () => {
-    expect(dartPoints(0.5)).toBe(50);
-    expect(dartPoints(0.01)).toBe(0);
-    expect(dartSpeed(4)).toBeGreaterThan(dartSpeed(0));
-    let state = darts.setup(rng);
-    state = darts.reduce(state, { type: 'throw', x: 0.5 }, 0, rng);
-    expect(state.scores[0]).toBe(50);
-    expect(state.turn).toBe(1);
   });
 });
 
@@ -160,7 +167,10 @@ describe('Dot count', () => {
     const count = state.rounds[0]!.count!;
     state = dotCount.reduce(state, { type: 'answer', value: count }, 0, rng);
     state = dotCount.reduce(state, { type: 'answer', value: count + 4 }, 1, rng);
+    expect(state.phase).toBe('reveal');
+    expect(state.roundWinner).toBe(0);
     expect(state.scores).toEqual([1, 0]);
+    state = dotCount.reduce(state, { type: 'continue' }, 0, rng);
     expect(state.round).toBe(1);
   });
 });

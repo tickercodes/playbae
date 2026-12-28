@@ -1,15 +1,19 @@
+import {
+  DOT_COUNTDOWN_MS,
+  DOT_FLASH_MS,
+  generateTrackFlight,
+  positionAt,
+  type TrackFlight,
+} from '../perceptle-track';
 import type { PlayerId } from '../../games/types';
 import type { GameSession } from '../multiplayer/session';
 
 /**
- * Games whose interaction is continuous (a moving dart pointer, a tap clock,
- * a drawing pad) cannot live entirely inside the string view. The view marks
- * the widget; this module drives it and dispatches the resulting action.
+ * Games whose interaction is continuous (a tap clock, a drawing pad, etc.)
+ * cannot live entirely inside the string view. The view marks the widget; this
+ * module drives it and dispatches the resulting action.
  */
 
-let dartFrame = 0;
-let dartX = 0.5;
-let dartDir = 1;
 let tapTimer = 0;
 let drawing = false;
 let senseKey = '';
@@ -20,8 +24,6 @@ let angleValue = 0;
 let beatCtx: AudioContext | null = null;
 
 export function stopWidgets(): void {
-  cancelAnimationFrame(dartFrame);
-  dartFrame = 0;
   window.clearInterval(tapTimer);
   tapTimer = 0;
   drawing = false;
@@ -34,15 +36,11 @@ export function stopWidgets(): void {
 }
 
 export function hydrateWidgets(stage: HTMLElement, session: GameSession): void {
-  const board = stage.querySelector<HTMLButtonElement>('[data-darts]');
-  if (board) runDarts(board);
-  else {
-    cancelAnimationFrame(dartFrame);
-    dartFrame = 0;
-  }
-
   const canvas = stage.querySelector<HTMLCanvasElement>('[data-draw]');
-  if (canvas && !drawing) paintDrawing(canvas);
+  if (canvas && !drawing) {
+    fitDrawCanvas(canvas);
+    paintDrawing(canvas);
+  }
 
   const pad = stage.querySelector<HTMLButtonElement>('[data-tap-pad]');
   if (!pad && tapTimer) {
@@ -52,47 +50,45 @@ export function hydrateWidgets(stage: HTMLElement, session: GameSession): void {
   hydrateSense(stage, session);
 }
 
-function runDarts(board: HTMLButtonElement): void {
-  const pointer = board.querySelector<HTMLElement>('[data-dart-pointer]');
-  if (!pointer) return;
-  const speed = Number(board.dataset.speed) || 0.4;
-  const live = board.dataset.live === '1' && !board.disabled;
-  cancelAnimationFrame(dartFrame);
-  if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    dartX = 0.5;
-    pointer.style.left = '50%';
-    return;
+const DOT_PALETTE = ['#ff5c5c', '#5cadff', '#58e87a', '#ffd24a', '#c77dff', '#ff9f43'];
+
+function fitDrawCanvas(canvas: HTMLCanvasElement): void {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(canvas.getBoundingClientRect().width) || Number(canvas.getAttribute('width')) || 640);
+  const h = Math.max(1, Math.round(canvas.getBoundingClientRect().height) || Number(canvas.getAttribute('height')) || 420);
+  const bw = Math.round(w * dpr);
+  const bh = Math.round(h * dpr);
+  if (canvas.width !== bw || canvas.height !== bh) {
+    canvas.width = bw;
+    canvas.height = bh;
   }
-  let last = performance.now();
-  const tick = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    dartX += dartDir * speed * dt;
-    if (dartX >= 0.98) {
-      dartX = 0.98;
-      dartDir = -1;
-    } else if (dartX <= 0.02) {
-      dartX = 0.02;
-      dartDir = 1;
-    }
-    pointer.style.left = `${dartX * 100}%`;
-    dartFrame = requestAnimationFrame(tick);
+  const ctx = canvas.getContext('2d');
+  if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  canvas.dataset.drawW = String(w);
+  canvas.dataset.drawH = String(h);
+}
+
+function drawSpace(canvas: HTMLCanvasElement): { w: number; h: number } {
+  return {
+    w: Number(canvas.dataset.drawW) || canvas.getBoundingClientRect().width || 640,
+    h: Number(canvas.dataset.drawH) || canvas.getBoundingClientRect().height || 420,
   };
-  dartFrame = requestAnimationFrame(tick);
 }
 
 function paintDrawing(canvas: HTMLCanvasElement): void {
+  fitDrawCanvas(canvas);
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const { w, h } = drawSpace(canvas);
   let strokes: Array<{ points: number[] }> = [];
   try {
     strokes = JSON.parse(canvas.dataset.strokes || '[]') as Array<{ points: number[] }>;
   } catch {
     strokes = [];
   }
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = '#f7f4ea';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#1a1f12';
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
@@ -100,9 +96,9 @@ function paintDrawing(canvas: HTMLCanvasElement): void {
   for (const stroke of strokes) {
     if (stroke.points.length < 4) continue;
     ctx.beginPath();
-    ctx.moveTo((stroke.points[0]! / 1000) * canvas.width, (stroke.points[1]! / 1000) * canvas.height);
+    ctx.moveTo((stroke.points[0]! / 1000) * w, (stroke.points[1]! / 1000) * h);
     for (let i = 2; i < stroke.points.length; i += 2) {
-      ctx.lineTo((stroke.points[i]! / 1000) * canvas.width, (stroke.points[i + 1]! / 1000) * canvas.height);
+      ctx.lineTo((stroke.points[i]! / 1000) * w, (stroke.points[i + 1]! / 1000) * h);
     }
     ctx.stroke();
   }
@@ -118,12 +114,6 @@ export function bindWidgets(stage: HTMLElement, getSession: () => GameSession | 
     const target = e.target instanceof Element ? e.target : null;
     if (!session || !target) return;
 
-    const dart = target.closest<HTMLButtonElement>('[data-darts]');
-    if (dart && dart.dataset.live === '1') {
-      session.dispatch({ type: 'throw', x: Number(dartX.toFixed(4)) }, seatOf(dart));
-      return;
-    }
-
     const arm = target.closest<HTMLElement>('[data-tap-arm]');
     if (arm) {
       session.dispatch({ type: 'arm' }, seatOf(arm));
@@ -137,7 +127,16 @@ export function bindWidgets(stage: HTMLElement, getSession: () => GameSession | 
     if (land && land.dataset.live === '1' && land.dataset.ready === '1') {
       const rect = land.getBoundingClientRect();
       const value = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 1000);
-      session.dispatch({ type: 'answer', value: Math.max(0, Math.min(1000, value)) }, seatOf(land));
+      const clamped = Math.max(0, Math.min(1000, value));
+      const marker = land.querySelector<HTMLElement>('[data-land-marker]');
+      const hint = land.querySelector<HTMLElement>('[data-land-hint]');
+      if (marker) {
+        marker.hidden = false;
+        marker.style.left = `${(clamped / 1000) * 100}%`;
+      }
+      if (hint) hint.textContent = 'Locked in';
+      land.dataset.ready = '0';
+      session.dispatch({ type: 'answer', value: clamped }, seatOf(land));
       return;
     }
 
@@ -242,12 +241,13 @@ function paintLive(canvas: HTMLCanvasElement, points: number[]): void {
   paintDrawing(canvas);
   const ctx = canvas.getContext('2d');
   if (!ctx || points.length < 2) return;
+  const { w, h } = drawSpace(canvas);
   ctx.strokeStyle = '#1a1f12';
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo((points[0]! / 1000) * canvas.width, (points[1]! / 1000) * canvas.height);
-  for (let i = 2; i < points.length; i += 2) ctx.lineTo((points[i]! / 1000) * canvas.width, (points[i + 1]! / 1000) * canvas.height);
+  ctx.moveTo((points[0]! / 1000) * w, (points[1]! / 1000) * h);
+  for (let i = 2; i < points.length; i += 2) ctx.lineTo((points[i]! / 1000) * w, (points[i + 1]! / 1000) * h);
   ctx.stroke();
 }
 
@@ -295,58 +295,116 @@ function hydrateSense(stage: HTMLElement, session: GameSession): void {
   if (beat) runBeat(beat, session);
 }
 
+function paintDotField(canvas: HTMLCanvasElement, spots: Array<[number, number, number]>): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = '#12160c';
+  ctx.fillRect(0, 0, w, h);
+  for (const [x, y, ci] of spots) {
+    ctx.fillStyle = DOT_PALETTE[ci % DOT_PALETTE.length]!;
+    ctx.beginPath();
+    ctx.arc((x / 1000) * w, (y / 1000) * h, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function runDots(board: HTMLElement): void {
   const canvas = board.querySelector<HTMLCanvasElement>('canvas');
   const form = board.querySelector<HTMLFormElement>('form');
-  const ctx = canvas?.getContext('2d');
-  if (!canvas || !ctx || !form) return;
-  let spots: Array<[number, number]> = [];
+  const countdown = board.querySelector<HTMLElement>('[data-dots-countdown]');
+  const progress = board.querySelector<HTMLElement>('[data-dots-progress]');
+  const bar = progress?.querySelector('span');
+  if (!canvas || !form) return;
+  let spots: Array<[number, number, number]> = [];
   try {
-    spots = JSON.parse(board.dataset.spots || '[]') as Array<[number, number]>;
+    spots = JSON.parse(board.dataset.spots || '[]') as Array<[number, number, number]>;
   } catch {
     spots = [];
   }
-  ctx.fillStyle = '#12160c';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#d6ff3d';
-  for (const [x, y] of spots) {
-    ctx.beginPath();
-    ctx.arc((x / 1000) * canvas.width, (y / 1000) * canvas.height, 5, 0, Math.PI * 2);
-    ctx.fill();
-  }
   form.hidden = true;
-  if (board.dataset.live !== '1') return;
-  senseTimer = window.setTimeout(() => {
-    ctx.fillStyle = '#12160c';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (progress) progress.hidden = true;
+  if (countdown) countdown.textContent = '';
+  paintDotField(canvas, []);
+  if (board.dataset.live !== '1') {
+    paintDotField(canvas, spots);
     form.hidden = false;
-    form.querySelector('input')?.focus();
-  }, 2200);
+    return;
+  }
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flashMs = reduceMotion ? 1200 : DOT_FLASH_MS;
+  const countdownMs = reduceMotion ? 0 : DOT_COUNTDOWN_MS;
+
+  const beginFlash = () => {
+    if (countdown) countdown.textContent = '';
+    paintDotField(canvas, spots);
+    if (progress && bar) {
+      progress.hidden = false;
+      bar.style.transition = 'none';
+      bar.style.transform = 'scaleX(1)';
+      requestAnimationFrame(() => {
+        bar.style.transition = `transform ${flashMs}ms linear`;
+        bar.style.transform = 'scaleX(0)';
+      });
+    }
+    senseTimer = window.setTimeout(() => {
+      paintDotField(canvas, []);
+      if (progress) progress.hidden = true;
+      form.hidden = false;
+      form.querySelector('input')?.focus();
+    }, flashMs);
+  };
+
+  if (countdownMs === 0) {
+    beginFlash();
+    return;
+  }
+  const ends = performance.now() + countdownMs;
+  const tick = () => {
+    const left = ends - performance.now();
+    const step = Math.ceil(left / 1000);
+    if (countdown) countdown.textContent = step > 0 ? String(step) : '';
+    if (left > 0) senseTimer = window.setTimeout(tick, 120);
+    else beginFlash();
+  };
+  tick();
 }
 
 function runLand(board: HTMLElement): void {
   const sky = board.querySelector<HTMLElement>('[data-land-sky]');
+  const marker = board.querySelector<HTMLElement>('[data-land-marker]');
+  const hint = board.querySelector<HTMLElement>('[data-land-hint]');
   if (!sky) return;
-  let flight = { x0: 120, vx: 24, hide: 10, land: 700 };
+  let flight: TrackFlight = generateTrackFlight(Math.random);
   try {
-    flight = JSON.parse(board.dataset.flight || '') as typeof flight;
+    flight = JSON.parse(board.dataset.flight || '') as TrackFlight;
   } catch {
     // Keep the fallback flight if the round data is missing.
   }
   board.dataset.ready = '0';
-  const ball = document.createElement('span');
-  ball.className = 'sense-ball';
-  sky.replaceChildren(ball);
+  if (marker) marker.hidden = true;
+  if (hint) hint.textContent = 'Tap the landing spot';
+  let ball = sky.querySelector<HTMLElement>('.sense-ball');
+  if (!ball) {
+    ball = document.createElement('span');
+    ball.className = 'sense-ball';
+    sky.appendChild(ball);
+  }
+  ball.hidden = false;
+  ball.style.left = `${(flight.x0 / 1000) * 100}%`;
+  ball.style.bottom = '0%';
+  ball.style.top = 'auto';
   if (board.dataset.live !== '1') return;
   const started = performance.now();
   const tick = (now: number) => {
-    const t = (now - started) / 40;
-    const x = flight.x0 + flight.vx * t;
-    const y = 40 + t * 8 + t * t * 0.35;
-    ball.style.left = `${x / 10}%`;
-    ball.style.top = `${Math.min(86, y / 4)}%`;
-    ball.hidden = t >= flight.hide;
-    if (t < flight.hide + 8) senseFrame = requestAnimationFrame(tick);
+    const tSec = (now - started) / 1000;
+    const { x, y } = positionAt(flight, tSec);
+    const lift = flight.peakY > 0 ? (y / flight.peakY) * 92 : 0;
+    ball!.style.left = `${(x / 1000) * 100}%`;
+    ball!.style.bottom = `${lift}%`;
+    ball!.hidden = tSec >= flight.hideAt;
+    if (tSec < flight.tLand + 0.2) senseFrame = requestAnimationFrame(tick);
     else board.dataset.ready = '1';
   };
   senseFrame = requestAnimationFrame(tick);
@@ -355,11 +413,9 @@ function runLand(board: HTMLElement): void {
 function runAngle(board: HTMLElement): void {
   const dial = board.querySelector<HTMLElement>('[data-angle-dial]');
   const arm = board.querySelector<HTMLElement>('[data-angle-arm]');
-  const read = board.querySelector<HTMLElement>('[data-angle-read]');
-  if (!dial || !arm || !read) return;
+  if (!dial || !arm) return;
   angleValue = 0;
   arm.style.transform = 'rotate(0deg)';
-  read.textContent = '0°';
   if (board.dataset.live !== '1') return;
   const setFrom = (ev: PointerEvent) => {
     const rect = dial.getBoundingClientRect();
@@ -368,7 +424,6 @@ function runAngle(board: HTMLElement): void {
     const deg = Math.round((Math.atan2(-dy, dx) * 180) / Math.PI);
     angleValue = Math.max(0, Math.min(180, deg < 0 ? 0 : deg));
     arm.style.transform = `rotate(${-angleValue}deg)`;
-    read.textContent = `${angleValue}°`;
   };
   dial.onpointerdown = (ev) => {
     dial.setPointerCapture(ev.pointerId);

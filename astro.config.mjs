@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-const site = process.env.SITE_URL ?? 'https://playbae.app';
+const site = process.env.SITE_URL ?? 'https://playbae.online';
 
 // https://astro.build/config
 export default defineConfig({

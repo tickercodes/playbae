@@ -22,7 +22,7 @@ faq:
     answer: "There is no correct number. Many couples find one or two short game sessions a week, plus a small daily ritual, feels connected without becoming a chore."
   - question: "What is a good first game for a long distance video date?"
     answer: "Would You Rather is an easy opener because it needs no rules explanation and sparks conversation. Follow it with a quick round of Four in a Row if you want something competitive."
-relatedGames: ["connect-four", "would-you-rather", "couple-quiz", "dots-and-boxes"]
+relatedGames: ["dots-and-boxes", "would-you-rather", "couple-quiz", "dots-and-boxes"]
 ---
 
 The best long distance relationship games are the ones that fit the hours you are both awake. If you share a few hours of overlap, play real time games over a call. If you live on opposite sides of the planet, use async games you can answer on your own schedule. Below you'll find 20 picks, sorted by format and time zone gap, plus a weekly mix that keeps things fresh.
@@ -59,7 +59,7 @@ Quick turn based board games and spoken conversation games work best, because th
 
 ### Strategy and board games
 
-1. **[Four in a Row](/games/connect-four/)**: Drop discs into a seven column grid and try to line up four. Games last about five minutes, so best of three fits in a coffee break.
+1. **[Four in a Row](/games/dots-and-boxes/)**: Drop discs into a seven column grid and try to line up four. Games last about five minutes, so best of three fits in a coffee break.
 2. **[Dots and Boxes](/games/dots-and-boxes/)**: Take turns drawing lines and claim boxes as you close them. It looks simple, but the endgame rewards planning.
 3. **Tic Tac Toe**: The fastest possible warm up. Play a few rounds while you wait for the other person's coffee to brew.
 4. **Memory Match**: Flip cards and find pairs. It's gentle, a bit silly and good when one of you is tired.

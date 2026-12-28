@@ -22,7 +22,7 @@ faq:
     answer: "A fork is a move that creates two different lines of two at once. Your opponent can block only one, so you complete the other on your next turn."
   - question: "How many possible games of tic tac toe are there?"
     answer: "Counting every distinct sequence of moves until someone wins or the board fills, there are 255,168 possible games."
-relatedGames: ["tic-tac-toe", "connect-four", "dots-and-boxes"]
+relatedGames: ["tic-tac-toe", "dots-and-boxes", "dots-and-boxes"]
 ---
 
 To never lose at tic tac toe, play the same priority list every turn: win if you can, block if you have to, make a fork, stop your opponent's fork, then prefer center, corners and edges in that order. Perfect play from both sides always ends in a draw, but these rules guarantee you never lose and let you win every time your partner slips.
@@ -152,4 +152,4 @@ Once you both know the priority list, regular tic tac toe will draw almost every
 
 ## Where can you practice tic tac toe with your partner?
 
-Play [Tic Tac Toe on PlayBae](/games/tic-tac-toe/) for free in the browser, either passing one phone back and forth or connecting two phones with a short private code. There is no signup, and moves go directly between your two browsers. When you are ready for more depth, try [Four in a Row](/games/connect-four/) or [Dots and Boxes](/games/dots-and-boxes/), or browse more [two player games on one phone](/blog/two-player-games-on-one-phone/).
+Play [Tic Tac Toe on PlayBae](/games/tic-tac-toe/) for free in the browser, either passing one phone back and forth or connecting two phones with a short private code. There is no signup, and moves go directly between your two browsers. When you are ready for more depth, try [Four in a Row](/games/dots-and-boxes/) or [Dots and Boxes](/games/dots-and-boxes/), or browse more [two player games on one phone](/blog/two-player-games-on-one-phone/).

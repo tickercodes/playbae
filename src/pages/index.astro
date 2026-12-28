@@ -84,39 +84,39 @@ const allFaq = faqGroups.flatMap((g) => g.items);
     <div class="hero__fade" aria-hidden="true"></div>
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__content">
-      <p class="badge" data-reveal>Built for two</p>
+      <p class="badge" data-motion="settle">Built for two</p>
       <SplitText as="h1" class="display display--hero" text={'Play together.\nAnywhere.'} cycle={['Play together.\nAnywhere.', 'One phone.\nOr two.']} />
-      <p class="hero__sub" data-reveal>
+      <p class="hero__sub" data-motion="settle">
         {GAMES.length} free games for couples. Pass one phone across the sofa, or send a code and play live across the country.
       </p>
-      <div class="hero__cta" data-reveal>
+      <div class="hero__cta" data-motion="settle">
         <a class="pill pill--lime pill--large" href="/games/">Start a game <span class="pill__tag">Get code</span></a>
       </div>
-      <p class="hero__note" data-reveal>No signup. Nothing stored. Works in any browser.</p>
+      <p class="hero__note" data-motion="settle">No signup. Nothing stored. Works in any browser.</p>
     </div>
   </section>
 
-  <section class="section container" id="how-to-play">
+  <section class="section container" id="how-to-play" data-scene="steps">
     <div class="section-intro">
-      <p class="kicker" data-reveal>How to play</p>
+      <p class="kicker" data-motion="rise">How to play</p>
       <SplitText text="From sofa to screen." class="display" />
-      <p class="muted" data-reveal>Three steps between you and game night.</p>
+      <p class="muted" data-motion="rise">Three steps between you and game night.</p>
     </div>
 
     <div class="bento">
-      <article class="panel panel--copy" data-reveal>
+      <article class="panel panel--copy" data-motion="from-start">
         <p class="kicker">01 · Pick</p>
         <p class="panel__lead">Choose from <em>{GAMES.length} games</em>: board games, quizzes and question decks. Most take under ten minutes.</p>
         <Image src={gamebox} alt="An open game box with discs, dice and cards bursting out" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" class="panel__art panel__art--knockout" />
       </article>
-      <article class="panel panel--media" data-reveal>
+      <article class="panel panel--media" data-motion="from-end">
         <Image src={phones} alt="A red phone and a blue phone connected by a glowing heart" widths={[480, 760]} sizes="(min-width: 900px) 46vw, 92vw" class="panel__art panel__art--knockout" />
         <div class="panel__caption">
           <p class="kicker">02 · Connect</p>
           <p class="panel__lead">Play on <em>one phone</em>, or send your partner a six character code and play live on two.</p>
         </div>
       </article>
-      <article class="panel panel--space panel--wide" data-reveal>
+      <article class="panel panel--space panel--wide" data-motion="scale">
         <div class="stars" aria-hidden="true"></div>
         <p class="kicker">03 · Play together</p>
         <SplitText text="Game on." class="display display--xl" />
@@ -126,24 +126,28 @@ const allFaq = faqGroups.flatMap((g) => g.items);
     </div>
   </section>
 
-  <section class="section container">
+  <section class="section container" data-scene="features">
     <div class="section-intro">
-      <p class="kicker" data-reveal>Yours to keep</p>
+      <p class="kicker" data-motion="rise">Yours to keep</p>
       <SplitText text="Play what you love." class="display" />
-      <p class="muted" data-reveal>The games stay free, and the night stays yours.</p>
+      <p class="muted" data-motion="rise">The games stay free, and the night stays yours.</p>
     </div>
-    <div class="trio">
-      <article class="panel panel--feature" data-reveal>
+    <div class="trio trio--devices">
+      <article class="panel panel--feature device device--ipad" data-motion="lift">
+        <span class="device__island" aria-hidden="true"></span>
         <Image src={featurePrivate} alt="A red monster and a blue monster holding hands" width={420} class="panel__thumb" />
         <SplitText as="h3" text="Your rooms stay private." accent={['private']} class="panel__title" />
         <p>Codes connect exactly two phones. Nobody else gets in.</p>
       </article>
-      <article class="panel panel--feature" data-reveal>
+      <article class="panel panel--feature device device--macbook" data-motion="lift">
+        <span class="device__island device__island--mac" aria-hidden="true"></span>
         <Image src={featureDistance} alt="A pink heart monster and a cream monster waving to each other" width={420} class="panel__thumb" />
         <SplitText as="h3" text="Made for long distance." accent={['distance']} class="panel__title" />
         <p>Play live during a video call, from any city or time zone.</p>
+        <span class="device__base" aria-hidden="true"></span>
       </article>
-      <article class="panel panel--feature" data-reveal>
+      <article class="panel panel--feature device device--iphone" data-motion="lift">
+        <span class="device__island" aria-hidden="true"></span>
         <Image src={featureStored} alt="Two fluffy cream monsters sharing a red heart" width={420} class="panel__thumb" />
         <SplitText as="h3" text="Nothing is stored." accent={['stored']} class="panel__title" />
         <p>No accounts, no history, no tracking. Close the tab and it’s gone.</p>
@@ -151,37 +155,42 @@ const allFaq = faqGroups.flatMap((g) => g.items);
     </div>
   </section>
 
-  <section class="section container stats" aria-label="PlayBae in numbers">
-    <SplitText text="The game night is already on." class="display display--md center" />
-    <div class="stats__row">
-      <div class="stat"><p class="stat__num" data-count={GAMES.length}>{GAMES.length}</p><p class="stat__label">Free games</p></div>
-      <div class="stat"><p class="stat__num" data-count="540" data-suffix="+">540+</p><p class="stat__label">Question cards</p></div>
-      <div class="stat"><p class="stat__num" data-count="0">0</p><p class="stat__label">Bytes of your data stored</p></div>
+  <section class="section container stats-play" data-scene="stats-play">
+    <div class="stats" aria-label="PlayBae in numbers" data-scene="stats">
+      <SplitText text="The game night is already on." class="display display--md center" />
+      <div class="stats__row">
+        <div class="stat" data-motion="scale"><p class="stat__num" data-count={GAMES.length}>{GAMES.length}</p><p class="stat__label">Free games</p></div>
+        <div class="stat" data-motion="scale"><p class="stat__num" data-count="540" data-suffix="+">540+</p><p class="stat__label">Question cards</p></div>
+        <div class="stat" data-motion="scale"><p class="stat__num" data-count="0">0</p><p class="stat__label">Bytes of your data stored</p></div>
+      </div>
     </div>
-  </section>
 
-  <section class="section container">
-    <div class="trio">
-      <article class="panel panel--feature" data-reveal>
+    <div class="trio" data-scene="play-modes">
+      <article class="panel panel--feature" data-motion="clip">
         <Image src={phones} alt="A red phone and a blue phone connected by a glowing heart" width={420} class="panel__thumb" />
         <SplitText as="h3" text="One phone, or two." accent={['two']} class="panel__title" />
         <p>Pass one phone across the sofa, or send a code and play live.</p>
       </article>
-      <article class="panel panel--feature" data-reveal>
+      <article class="panel panel--feature" data-motion="clip">
         <Image src={featureSync} alt="A purple monster and a cream monster jumping into a high five" width={420} class="panel__thumb" />
         <SplitText as="h3" text="Moves sync instantly." accent={['instantly']} class="panel__title" />
         <p>Boards, picks, and chat travel directly between your browsers.</p>
       </article>
-      <article class="panel panel--feature" data-reveal>
+      <article class="panel panel--feature" data-motion="clip">
         <Image src={featureFree} alt="A yellow monster blowing a kiss and waving" width={420} class="panel__thumb" />
         <SplitText as="h3" text="Free, with no signup." accent={['Free']} class="panel__title" />
         <p>Open a game and start. There is no account and nothing to install.</p>
       </article>
+      <article class="panel panel--feature play-modes__extra" data-motion="clip">
+        <Image src={featureDistance} alt="A pink heart monster and a cream monster waving to each other" width={420} class="panel__thumb" />
+        <SplitText as="h3" text="Keep the call open." accent={['call']} class="panel__title" />
+        <p>Play while you talk. The game stays in the browser beside the call.</p>
+      </article>
     </div>
   </section>
 
-  <section class="section container">
-    <article class="panel panel--space panel--banner" data-reveal data-particles>
+  <section class="section container" data-scene="distance">
+    <article class="panel panel--space panel--banner" data-motion="scale" data-particles>
       <p class="kicker">For long distance couples</p>
       <SplitText text="Distance is just a number." accent={['number']} class="display display--xl" />
       <p class="panel__sub">Secret picks, live boards and ephemeral chat, built to feel like you’re on the same sofa.</p>
