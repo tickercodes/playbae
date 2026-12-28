@@ -4,7 +4,7 @@ description: "The best long distance relationship games for couples, sorted by r
 pubDate: 2026-11-22
 topic: long-distance
 tags: ["long distance relationship games", "ldr games", "games for long distance couples", "online games for couples", "time zones"]
-tldr: "The best long distance relationship games match your overlap time. With 0 to 3 hours apart, play real time games like Four in a Row, Dots and Boxes or Truth or Dare over a call. With 4 to 8 hours, use short 10 minute sessions in your shared window. With 9+ hours, lean on async games: shared question lists, photo challenges and turn based play you pick up later."
+tldr: "The best long distance relationship games match your overlap time. With 0 to 3 hours apart, play real time games like Battleship and Dots and Boxes, Dots and Boxes or Truth or Dare over a call. With 4 to 8 hours, use short 10 minute sessions in your shared window. With 9+ hours, lean on async games: shared question lists, photo challenges and turn based play you pick up later."
 keyTakeaways:
   - "Pick games by how much awake time you share, not by how far apart you live."
   - "Real time games work best in a 15 to 45 minute overlap window with a video or voice call running."
@@ -13,7 +13,7 @@ keyTakeaways:
   - "PlayBae games are free, need no signup and connect two phones with a short private code."
 faq:
   - question: "What games can long distance couples play online for free?"
-    answer: "Four in a Row, Tic Tac Toe, Dots and Boxes, Memory Match, Truth or Dare, Would You Rather and couple quizzes all work free in the browser on PlayBae. One of you creates a room and shares a short code; the other joins at /play/."
+    answer: "Battleship, Tic Tac Toe, Dots and Boxes, Memory Match, Truth or Dare, Would You Rather and couple quizzes all work free in the browser on PlayBae. One of you creates a room and shares a short code; the other joins at /play/."
   - question: "How do you play games with a big time zone difference?"
     answer: "Use async formats. Send one question or prompt before you sleep and let your partner answer when they wake, or keep a running list you both add to. Save real time games for weekends when your schedules overlap."
   - question: "Are there games for long distance couples that don't need an app?"
@@ -21,8 +21,8 @@ faq:
   - question: "How often should long distance couples play games together?"
     answer: "There is no correct number. Many couples find one or two short game sessions a week, plus a small daily ritual, feels connected without becoming a chore."
   - question: "What is a good first game for a long distance video date?"
-    answer: "Would You Rather is an easy opener because it needs no rules explanation and sparks conversation. Follow it with a quick round of Four in a Row if you want something competitive."
-relatedGames: ["dots-and-boxes", "would-you-rather", "couple-quiz", "dots-and-boxes"]
+    answer: "Would You Rather is an easy opener because it needs no rules explanation and sparks conversation. Follow it with a quick round of Battleship if you want something competitive."
+relatedGames: ["battleship", "would-you-rather", "couple-quiz", "dots-and-boxes"]
 ---
 
 The best long distance relationship games are the ones that fit the hours you are both awake. If you share a few hours of overlap, play real time games over a call. If you live on opposite sides of the planet, use async games you can answer on your own schedule. Below you'll find 20 picks, sorted by format and time zone gap, plus a weekly mix that keeps things fresh.
@@ -59,7 +59,7 @@ Quick turn based board games and spoken conversation games work best, because th
 
 ### Strategy and board games
 
-1. **[Four in a Row](/games/dots-and-boxes/)**: Drop discs into a seven column grid and try to line up four. Games last about five minutes, so best of three fits in a coffee break.
+1. **[Battleship](/games/battleship/)**: Secret grids and call-and-response hits. Rounds take about fifteen minutes, so a best of three fits a coffee break call.
 2. **[Dots and Boxes](/games/dots-and-boxes/)**: Take turns drawing lines and claim boxes as you close them. It looks simple, but the endgame rewards planning.
 3. **Tic Tac Toe**: The fastest possible warm up. Play a few rounds while you wait for the other person's coffee to brew.
 4. **Memory Match**: Flip cards and find pairs. It's gentle, a bit silly and good when one of you is tired.
@@ -99,7 +99,7 @@ Use the size of your gap to decide how much real time play is realistic.
 
 | Time zone gap | Typical shared awake time | Best game style | Try these |
 | --- | --- | --- | --- |
-| 0 to 3 hours | Most evenings | Real time games and long video dates | Four in a Row, 36 Questions, Truth or Dare |
+| 0 to 3 hours | Most evenings | Real time games and long video dates | Battleship, 36 Questions, Truth or Dare |
 | 4 to 6 hours | Early evening for one, late night for the other | Short real time sessions, 10 to 20 minutes | Tic Tac Toe, Would You Rather, Memory Match |
 | 7 to 9 hours | A narrow morning/evening window | One quick weekday game plus a weekend date | Dots and Boxes, Couple Quiz, Question of the Day |
 | 10 to 12 hours | Very little on weekdays | Mostly async, real time on weekends | Photo Scavenger Hunt, Song Swap, Date Night Match |
@@ -118,7 +118,7 @@ The same game every night can start to feel like a box you tick. A simple weekly
 3. **One planning night**: Date Night Match or your bucket list, focused on the next visit.
 4. **Async filler**: Daily prompts on the days you can't call.
 
-Small house rules also help. Try "winner of Four in a Row asks the next deep question," or "every Truth or Dare round ends with one compliment." If you want more ideas for strategy games, our Four in a Row strategy guide gives the competitive partner something to study.
+Small house rules also help. Try "winner of Battleship asks the next deep question," or "every Truth or Dare round ends with one compliment." If you want more ideas for strategy games, our Tic Tac Toe strategy guide gives the competitive partner something to study.
 
 ## How do you set up a game night over video?
 

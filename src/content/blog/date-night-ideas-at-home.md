@@ -17,7 +17,7 @@ faq:
   - question: "How do you make a date night at home feel special?"
     answer: "Change the setting and remove distractions. Dim the lights, eat somewhere unusual, dress up a little and agree to put phones away except for anything you're using together."
   - question: "What is a good low effort date night at home?"
-    answer: "A phone game night is one of the easiest. Open a free two player game like Four in a Row on PlayBae, pass one phone back and forth, and pair it with snacks and music."
+    answer: "A phone game night is one of the easiest. Open a free two player game like Dots and Boxes on PlayBae, pass one phone back and forth, and pair it with snacks and music."
   - question: "How often should couples have a date night at home?"
     answer: "Whatever fits your life. Many couples like a regular weekly or fortnightly slot, because a predictable date is easier to protect than an occasional one."
   - question: "What are cheap date night ideas at home?"
@@ -45,7 +45,7 @@ This little check also stops one partner from planning an elaborate night the ot
 
 Ideas you can start in under 10 minutes, usually from the sofa.
 
-1. **Phone game night**: Play [Four in a Row](/games/dots-and-boxes/), Dots and Boxes and Memory Match on one phone, passing it back and forth. PlayBae is free, works in the browser and needs no signup. Our guide to [two player games on one phone](/blog/two-player-games-on-one-phone/) has more picks.
+1. **Phone game night**: Play [Battleship](/games/battleship/), [Dots and Boxes](/games/dots-and-boxes/) and [Memory Match](/games/memory-match/) on one phone, passing it back and forth. PlayBae is free, works in the browser and needs no signup. Our guide to [two player games on one phone](/blog/two-player-games-on-one-phone/) has more picks.
 2. **Question date**: Take turns with [deep questions for couples](/games/deep-questions-for-couples/). Pick ten and actually listen to the answers.
 3. **Truth or Dare, sofa edition**: Play [Truth or Dare](/games/truth-or-dare/) with dares that don't require leaving the room.
 4. **Blanket fort movie**: Drape sheets over chairs, add pillows and watch something from your childhood.
@@ -66,7 +66,7 @@ Ideas that need a little shopping or prep, roughly 15 to 45 minutes of setup.
 14. **Themed movie night**: Pick a theme, like a decade or a director, and match snacks to it.
 15. **Puzzle and podcast**: Work on a jigsaw together with an episode playing.
 16. **Paint night**: Follow a free online painting tutorial and paint the same picture. Swap at the end.
-17. **Game tournament**: Best of five across Four in a Row, Tic Tac Toe and Dots and Boxes. The winner chooses tomorrow's dinner.
+17. **Game tournament**: Best of five across Battleship, Tic Tac Toe and Dots and Boxes. The winner chooses tomorrow's dinner.
 18. **Build a pizza contest**: Each make a pizza for the other with toppings you think they'll love.
 19. **Dance lesson in the kitchen**: Follow a beginner tutorial for salsa, swing or a TikTok routine.
 20. **Love languages night**: Take the [Love Language Quiz](/games/love-language-quiz/), based on Gary Chapman's *The 5 Love Languages* (1992), and talk about what surprised you.

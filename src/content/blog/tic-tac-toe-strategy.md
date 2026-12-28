@@ -22,7 +22,7 @@ faq:
     answer: "A fork is a move that creates two different lines of two at once. Your opponent can block only one, so you complete the other on your next turn."
   - question: "How many possible games of tic tac toe are there?"
     answer: "Counting every distinct sequence of moves until someone wins or the board fills, there are 255,168 possible games."
-relatedGames: ["tic-tac-toe", "dots-and-boxes", "dots-and-boxes"]
+relatedGames: ["tic-tac-toe", "dots-and-boxes", "battleship"]
 ---
 
 To never lose at tic tac toe, play the same priority list every turn: win if you can, block if you have to, make a fork, stop your opponent's fork, then prefer center, corners and edges in that order. Perfect play from both sides always ends in a draw, but these rules guarantee you never lose and let you win every time your partner slips.
@@ -148,8 +148,8 @@ Once you both know the priority list, regular tic tac toe will draw almost every
 2. **Alternate X**: Whoever goes first switches each game; keep a long running tally.
 3. **Try Misère**: Whoever makes three in a row loses. Your instincts work against you.
 4. **Play Ultimate Tic Tac Toe**: A 3x3 grid of tic tac toe boards, where your move decides which small board your partner plays next. Much deeper.
-5. **Graduate to Four in a Row**: The same fork logic on a 7x6 board, with gravity. Our [Connect Four strategy guide](/blog/connect-four-strategy/) explains the bigger version.
+5. **Graduate to [Dots and Boxes](/games/dots-and-boxes/)**: The same counting-ahead habit on a bigger grid. For more drama, try [Battleship](/games/battleship/).
 
 ## Where can you practice tic tac toe with your partner?
 
-Play [Tic Tac Toe on PlayBae](/games/tic-tac-toe/) for free in the browser, either passing one phone back and forth or connecting two phones with a short private code. There is no signup, and moves go directly between your two browsers. When you are ready for more depth, try [Four in a Row](/games/dots-and-boxes/) or [Dots and Boxes](/games/dots-and-boxes/), or browse more [two player games on one phone](/blog/two-player-games-on-one-phone/).
+Play [Tic Tac Toe on PlayBae](/games/tic-tac-toe/) for free in the browser, either passing one phone back and forth or connecting two phones with a short private code. There is no signup, and moves go directly between your two browsers. When you are ready for more depth, try [Dots and Boxes](/games/dots-and-boxes/) or [Battleship](/games/battleship/), or browse more [two player games on one phone](/blog/two-player-games-on-one-phone/).

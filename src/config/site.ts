@@ -1,13 +1,23 @@
 export const SITE = {
   name: 'PlayBae',
-  tagline: 'Free games for couples: play together on one phone or two',
+  tagline: 'Free couple games and love games online: one phone or two',
   description:
-    'PlayBae is a free collection of browser games for couples: Four in a Row, Truth or Dare, Would You Rather, the 36 Questions and more. Play on one phone or connect two phones with a private code. No signup, nothing stored.',
+    'Play free couple games and love games online: board games, Truth or Dare, Would You Rather, the 36 Questions, love language quiz and more. Play on one phone or two with a private code. No signup, nothing stored.',
+  /** Primary phrases for meta keywords and JSON-LD (couple games, love games). */
+  keywords: [
+    'couple games',
+    'love games',
+    'games for couples',
+    'free couple games online',
+    'love games for couples',
+    'relationship games',
+    'two player games for couples',
+  ] as const,
   url: import.meta.env.SITE ?? 'https://playbae.online',
   locale: 'en_US',
   lang: 'en',
   author: 'PlayBae Editorial',
-  email: 'hello@playbae.app',
+  email: 'tickercode@gmail.com',
   ogImage: '/og-default.png',
   themeColor: '#0b0f06',
 } as const;

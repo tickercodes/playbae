@@ -1,5 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config/site';
 import { GAMES } from '../data/games';
 ---
 
@@ -21,5 +22,5 @@ import { GAMES } from '../data/games';
   <h2>How we write our guides</h2>
   <p>The PlayBae Editorial team writes original guides on couple games, conversation and dating. We cite established sources by name (for example Aron et al., 1997 for the 36 Questions and Gary Chapman’s <cite>The 5 Love Languages</cite>), avoid made up statistics, and update articles when things change. Our advice is general; for relationship difficulties, a licensed counselor is the right call.</p>
   <h2>Contact</h2>
-  <p>Ideas, corrections or game requests: <a href="mailto:hello@playbae.app">hello@playbae.app</a>.</p>
+  <p>Ideas, corrections or game requests: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
 </PageLayout>

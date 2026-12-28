@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import Faq from '../../components/Faq.astro';
+import { GAME_BY_SLUG } from '../../data/games';
+import type { GameSlug } from '../../data/game-slugs';
+import { faqPage, itemList } from '../../lib/seo/schema';
+
+const picks: Array<{ slug: GameSlug; vibe: string; why: string }> = [
+  { slug: '36-questions', vibe: 'Deep connection', why: 'The classic three sets of questions that build closeness, turn by turn.' },
+  { slug: 'love-language-quiz', vibe: 'Learn how you love', why: 'Compare love language results and talk about what each score means for you.' },
+  { slug: 'would-you-rather', vibe: 'Playful choices', why: 'Secret picks and a match percentage spark easy, flirty conversation.' },
+  { slug: 'couple-quiz', vibe: 'Prove you know them', why: 'One answers, one guesses: sweet competition on one phone or two.' },
+  { slug: 'deep-questions-for-couples', vibe: 'Slow date night', why: 'Sixty prompts on values, dreams and memories when you want more than small talk.' },
+  { slug: 'flirty-questions-for-couples', vibe: 'Romantic & cheeky', why: 'Playful PG 13 cards that heat up the mood without going explicit.' },
+  { slug: 'truth-or-dare', vibe: 'Date night energy', why: 'Sweet, funny and flirty levels so you can match the room.' },
+  { slug: 'date-night-ideas', vibe: 'Plan together', why: 'Swipe on ideas and land on plans you both actually want to do.' },
+  { slug: 'never-have-i-ever', vibe: 'Laugh & learn', why: 'Reveal surprises about each other without drinking required.' },
+];
+
+const faq = [
+  {
+    question: 'What are love games for couples?',
+    answer:
+      'Love games are two player activities that help couples connect: question decks, quizzes, flirty prompts and planning games. On PlayBae they are free, private and work on one phone or two.',
+  },
+  {
+    question: 'What is the best love game to start with?',
+    answer: 'For romance and depth, try the 36 Questions or the love language quiz. For something lighter, Would You Rather or flirty questions take five minutes.',
+  },
+  {
+    question: 'Can we play love games long distance?',
+    answer: 'Yes. Open any game, tap Two phones and share the code. Picks stay secret until you have both answered, even on a video call.',
+  },
+  {
+    question: 'Are love games on PlayBae free?',
+    answer: 'Yes. Every love game is free with no signup, download or in app purchases.',
+  },
+];
+
+const description =
+  'Free love games for couples online: 36 Questions, love language quiz, Would You Rather, flirty questions, Truth or Dare and more. One phone or two, no signup.';
+const keywords = ['love games', 'love games for couples', 'romantic games for couples', 'couple games', 'relationship games'] as const;
+---
+
+<BaseLayout
+  title="Love Games for Couples: Free Romantic Games Online"
+  {description}
+  {keywords}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Games', path: '/games/' }, { name: 'Love games', path: '/games/love-games/' }]}
+  schema={[itemList('Love games for couples', picks.map((p) => ({ name: GAME_BY_SLUG[p.slug].title, path: `/games/${p.slug}/` }))), faqPage(faq)]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>Love Games for Couples</h1>
+      <p class="lead">
+        Free love games online: quizzes, question decks and planning games built for two. Play on the sofa on one phone, or send a code and play live when you
+        are apart. No accounts and nothing stored.
+      </p>
+    </header>
+
+    <section class="section prose">
+      <h2>What makes a good love game?</h2>
+      <p>
+        The best love games for couples are quick to start, keep both people involved and give you something real to talk about after. That is why PlayBae
+        focuses on turn based questions, secret picks and short rounds rather than long tutorials.
+      </p>
+      <p>
+        Browse all <a href="/games/">couple games</a>, or see <a href="/games/couple-games/">types of couple games</a> if you want board games and party games
+        too.
+      </p>
+    </section>
+
+    <section class="section prose">
+      <h2>Which love game fits your night?</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Game</th><th>Vibe</th><th>Why couples love it</th></tr>
+          </thead>
+          <tbody>
+            {
+              picks.map((p) => (
+                <tr>
+                  <td>
+                    <a href={`/games/${p.slug}/`}>{GAME_BY_SLUG[p.slug].title}</a>
+                  </td>
+                  <td>{p.vibe}</td>
+                  <td>{p.why}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Top love games</h2>
+      <div class="grid grid--3">{picks.map((p) => <GameCard game={GAME_BY_SLUG[p.slug]} />)}</div>
+    </section>
+
+    <section class="section prose">
+      <h2>Guides about love games and couple play</h2>
+      <ul>
+        <li><a href="/blog/36-questions-to-fall-in-love/">36 Questions to fall in love: what the study actually says</a></li>
+        <li><a href="/blog/love-languages-explained/">Love languages explained for couples</a></li>
+        <li><a href="/blog/love-games-for-couples/">Love games for couples (full guide)</a></li>
+        <li><a href="/blog/question-games-for-couples/">Question games for couples</a></li>
+        <li><a href="/blog/online-games-for-couples/">Online games for couples by vibe and time</a></li>
+      </ul>
+    </section>
+
+    <Faq items={faq} />
+  </div>
+</BaseLayout>

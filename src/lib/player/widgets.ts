@@ -120,34 +120,6 @@ export function bindWidgets(stage: HTMLElement, getSession: () => GameSession | 
       return;
     }
 
-    const pad = target.closest<HTMLButtonElement>('[data-tap-pad]:not([data-beat])');
-    if (pad) startTapRound(pad, session);
-
-    const land = target.closest<HTMLButtonElement>('[data-land]');
-    if (land && land.dataset.live === '1' && land.dataset.ready === '1') {
-      const rect = land.getBoundingClientRect();
-      const value = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 1000);
-      const clamped = Math.max(0, Math.min(1000, value));
-      const marker = land.querySelector<HTMLElement>('[data-land-marker]');
-      const hint = land.querySelector<HTMLElement>('[data-land-hint]');
-      if (marker) {
-        marker.hidden = false;
-        marker.style.left = `${(clamped / 1000) * 100}%`;
-      }
-      if (hint) hint.textContent = 'Locked in';
-      land.dataset.ready = '0';
-      session.dispatch({ type: 'answer', value: clamped }, seatOf(land));
-      return;
-    }
-
-    const split = target.closest<HTMLButtonElement>('[data-split]');
-    if (split && split.dataset.live === '1') {
-      const rect = split.getBoundingClientRect();
-      const value = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 1000);
-      session.dispatch({ type: 'answer', value: Math.max(0, Math.min(1000, value)) }, seatOf(split));
-      return;
-    }
-
     const lock = target.closest<HTMLButtonElement>('[data-angle-lock]');
     const dial = lock?.closest<HTMLElement>('[data-angle]');
     if (lock && dial && dial.dataset.live === '1') {
@@ -188,9 +160,47 @@ export function bindWidgets(stage: HTMLElement, getSession: () => GameSession | 
   });
 
   stage.addEventListener('pointerdown', (e) => {
-    const canvas = e.target instanceof HTMLCanvasElement && e.target.matches('[data-draw]') ? e.target : null;
+    if (e.button !== 0) return;
     const session = getSession();
-    if (!canvas || !session || canvas.dataset.live !== '1' || drawing) return;
+    const target = e.target instanceof Element ? e.target : null;
+    if (!session || !target) return;
+
+    const pad = target.closest<HTMLButtonElement>('[data-tap-pad]:not([data-beat])');
+    if (pad && pad.dataset.live !== '0') {
+      e.preventDefault();
+      bumpTap(pad, session);
+      return;
+    }
+
+    const land = target.closest<HTMLButtonElement>('[data-land]');
+    if (
+      land &&
+      land.dataset.live === '1' &&
+      land.dataset.ready === '1' &&
+      land.dataset.locked !== '1'
+    ) {
+      e.preventDefault();
+      bindHorizontalSlide(e, land, land, land.querySelector<HTMLElement>('[data-land-marker]'), land.querySelector<HTMLElement>('[data-land-hint]'), (value) => {
+        land.dataset.locked = '1';
+        land.dataset.ready = '0';
+        session.dispatch({ type: 'answer', value }, seatOf(land));
+      });
+      return;
+    }
+
+    const split = target.closest<HTMLButtonElement>('[data-split]');
+    const splitTrack = split?.querySelector<HTMLElement>('.sense-track');
+    if (split && splitTrack && split.dataset.live === '1' && split.dataset.locked !== '1') {
+      e.preventDefault();
+      bindHorizontalSlide(e, split, splitTrack, split.querySelector<HTMLElement>('[data-split-mark]'), split.querySelector<HTMLElement>('.sense-hint'), (value) => {
+        split.dataset.locked = '1';
+        session.dispatch({ type: 'answer', value }, seatOf(split));
+      });
+      return;
+    }
+
+    const canvas = e.target instanceof HTMLCanvasElement && e.target.matches('[data-draw]') ? e.target : null;
+    if (!canvas || canvas.dataset.live !== '1' || drawing) return;
     e.preventDefault();
     drawing = true;
     canvas.setPointerCapture(e.pointerId);
@@ -251,12 +261,59 @@ function paintLive(canvas: HTMLCanvasElement, points: number[]): void {
   ctx.stroke();
 }
 
-function startTapRound(pad: HTMLButtonElement, session: GameSession): void {
+function xAlong(el: HTMLElement, clientX: number): number {
+  const rect = el.getBoundingClientRect();
+  return Math.max(0, Math.min(1000, Math.round(((clientX - rect.left) / Math.max(1, rect.width)) * 1000)));
+}
+
+function placeMark(marker: HTMLElement | null, value: number): void {
+  if (!marker) return;
+  marker.hidden = false;
+  marker.style.left = `${(value / 1000) * 100}%`;
+}
+
+function bindHorizontalSlide(
+  start: PointerEvent,
+  captureEl: HTMLElement,
+  measureEl: HTMLElement,
+  marker: HTMLElement | null,
+  hint: HTMLElement | null,
+  onCommit: (value: number) => void,
+): void {
+  let value = 500;
+  const paint = (clientX: number) => {
+    value = xAlong(measureEl, clientX);
+    placeMark(marker, value);
+    if (hint) hint.textContent = 'Release to lock in';
+  };
+  const end = (ev: PointerEvent) => {
+    captureEl.removeEventListener('pointermove', move);
+    captureEl.removeEventListener('pointerup', end);
+    captureEl.removeEventListener('pointercancel', end);
+    try {
+      captureEl.releasePointerCapture(ev.pointerId);
+    } catch {}
+    if (hint) hint.textContent = 'Locked in';
+    onCommit(value);
+  };
+  const move = (ev: PointerEvent) => paint(ev.clientX);
+  captureEl.setPointerCapture(start.pointerId);
+  paint(start.clientX);
+  captureEl.addEventListener('pointermove', move);
+  captureEl.addEventListener('pointerup', end);
+  captureEl.addEventListener('pointercancel', end);
+}
+
+function bumpTap(pad: HTMLButtonElement, session: GameSession): void {
   if (pad.dataset.running === '1') {
     const count = pad.querySelector('[data-tap-count]');
     if (count) count.textContent = String(Number(count.textContent || '0') + 1);
     return;
   }
+  startTapRound(pad, session);
+}
+
+function startTapRound(pad: HTMLButtonElement, session: GameSession): void {
   pad.dataset.running = '1';
   const countEl = pad.querySelector('[data-tap-count]');
   const leftEl = pad.querySelector('[data-tap-left]');
@@ -379,12 +436,10 @@ function runLand(board: HTMLElement): void {
   let flight: TrackFlight = generateTrackFlight(Math.random);
   try {
     flight = JSON.parse(board.dataset.flight || '') as TrackFlight;
-  } catch {
-    // Keep the fallback flight if the round data is missing.
-  }
+  } catch {}
   board.dataset.ready = '0';
   if (marker) marker.hidden = true;
-  if (hint) hint.textContent = 'Tap the landing spot';
+  if (hint) hint.textContent = 'Slide along the ground, release to lock in';
   let ball = sky.querySelector<HTMLElement>('.sense-ball');
   if (!ball) {
     ball = document.createElement('span');

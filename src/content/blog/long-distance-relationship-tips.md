@@ -126,7 +126,7 @@ Build shared experiences, not just updates.
 
 Updates ("I went to work, then I made pasta") keep you informed. Shared experiences make you feel like a couple. Try to add at least one shared experience each week:
 
-1. **Play a game together**: A quick round of [Four in a Row](/games/dots-and-boxes/) gives you something to laugh about. On PlayBae, two phones connect with a short private code; it's free with no signup.
+1. **Play a game together**: A quick round of [Dots and Boxes](/games/dots-and-boxes/) gives you something to laugh about. On PlayBae, two phones connect with a short private code; it's free with no signup.
 2. **Ask a real question**: Use [deep questions for couples](/games/deep-questions-for-couples/) during a video call.
 3. **Learn how your partner feels loved**: The [Love Language Quiz](/games/love-language-quiz/) draws on Gary Chapman's *The 5 Love Languages* (1992). In an LDR, words of affirmation and quality time are easiest to give, but small gifts by post can matter too.
 4. **Do something side by side**: Watch the same film, cook the same recipe or read the same book.

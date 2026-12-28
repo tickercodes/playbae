@@ -14,7 +14,6 @@ import featureDistance from '../assets/3d/feature-distance.png';
 import featureStored from '../assets/3d/feature-stored.png';
 import featureSync from '../assets/3d/feature-sync.png';
 import featureFree from '../assets/3d/feature-free.png';
-// Twelve tiles, 30 degrees apart. Each monster sits on a bright gradient.
 const gradients = [
   'linear-gradient(160deg, #4de1ff 0%, #3d6bff 100%)',
   'linear-gradient(160deg, #ff9ad8 0%, #ff3d9c 100%)',
@@ -43,7 +42,15 @@ const faqGroups = [
     items: [
       { question: 'What is PlayBae?', answer: `${SITE.name} is a free collection of ${GAMES.length} games for couples: board games, quizzes and conversation decks you play on one phone, or on two phones linked by a private code.` },
       { question: 'Is it free?', answer: 'Yes. Every game is free, with no signup, no download and no in game purchases.' },
-      { question: 'Which game should we start with?', answer: 'For a quick laugh, Four in a Row or Tic Tac Toe. To get talking, Would You Rather or the couple quiz. For a slow night in, the 36 Questions.' },
+      { question: 'Which game should we start with?', answer: 'For a quick laugh, Battleship or Tic Tac Toe. To get talking, Would You Rather or the couple quiz. For a slow night in, the 36 Questions.' },
+      {
+        question: 'What are the best free couple games online?',
+        answer: `PlayBae has ${GAMES.length} free couple games in one place: board games like Battleship and Dots and Boxes, love games like the 36 Questions and Would You Rather, and party games for two. Browse them all under Games or the couple games hub at ${SITE.url}/games/couple-games/.`,
+      },
+      {
+        question: 'What love games can couples play together?',
+        answer: 'Love games on PlayBae include the 36 Questions, love language quiz, flirty questions, deep questions, Would You Rather and the couple quiz. They work on one phone or two with a private code.',
+      },
     ],
   },
   {
@@ -66,17 +73,27 @@ const allFaq = faqGroups.flatMap((g) => g.items);
 ---
 
 <BaseLayout
-  title={`${SITE.name}: Free Games for Couples, Online or on One Phone`}
+  title={`${SITE.name}: Free Couple Games & Love Games Online`}
   description={SITE.description}
-  schema={[itemList('Couple games', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))), faqPage(allFaq)]}
+  pageType="WebPage"
+  transitions={false}
+  schema={[itemList('Free couple games and love games online', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))), faqPage(allFaq)]}
 >
   <section class="hero" data-particles>
+    <h1 class="visually-hidden">Free couple games and love games for two players online</h1>
     <div class="hero__glow" aria-hidden="true"></div>
     <div class="hero__tiles" aria-hidden="true">
       {
         tiles.map((t, i) => (
           <div class="hero-tile" style={`--a:${i * 30 - 90}deg;--n:${i};--tile-bg:${t.gradient}`}>
-            <Image src={t.image} alt="" width={324} loading="eager" />
+            <Image
+              src={t.image}
+              alt=""
+              width={324}
+              loading={i < 2 ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchpriority={i === 0 ? 'high' : undefined}
+            />
           </div>
         ))
       }
@@ -87,7 +104,7 @@ const allFaq = faqGroups.flatMap((g) => g.items);
       <p class="badge" data-motion="settle">Built for two</p>
       <SplitText as="h1" class="display display--hero" text={'Play together.\nAnywhere.'} cycle={['Play together.\nAnywhere.', 'One phone.\nOr two.']} />
       <p class="hero__sub" data-motion="settle">
-        {GAMES.length} free games for couples. Pass one phone across the sofa, or send a code and play live across the country.
+        {GAMES.length} free couple games and love games online. Pass one phone across the sofa, or send a code and play live across the country.
       </p>
       <div class="hero__cta" data-motion="settle">
         <a class="pill pill--lime pill--large" href="/games/">Start a game <span class="pill__tag">Get code</span></a>

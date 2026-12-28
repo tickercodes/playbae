@@ -1,5 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config/site';
 ---
 
 <PageLayout
@@ -34,5 +35,5 @@ import PageLayout from '../layouts/PageLayout.astro';
   <p>PlayBae is intended for people aged 16 and over.</p>
 
   <h2>Contact</h2>
-  <p>Questions about privacy: <a href="mailto:hello@playbae.app">hello@playbae.app</a>.</p>
+  <p>Questions about privacy: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
 </PageLayout>

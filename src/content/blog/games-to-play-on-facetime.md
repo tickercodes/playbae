@@ -4,7 +4,7 @@ description: "22 games to play on FaceTime or any video call with your partner, 
 pubDate: 2026-12-02
 topic: long-distance
 tags: ["games to play on facetime", "video call games", "long distance games", "virtual date", "couple games"]
-tldr: "The easiest games to play on FaceTime with a partner need nothing but the call: Would You Rather, Truth or Dare, Never Have I Ever, 20 Questions and How Well Do You Know Me. For board games, open a browser game like Four in a Row on PlayBae in a second tab or on a laptop, share a short code and play while you keep talking on video."
+tldr: "The easiest games to play on FaceTime with a partner need nothing but the call: Would You Rather, Truth or Dare, Never Have I Ever, 20 Questions and How Well Do You Know Me. For board games, open a browser game like Dots and Boxes on PlayBae in a second tab or on a laptop, share a short code and play while you keep talking on video."
 keyTakeaways:
   - "Talking games need zero setup and work on any video app."
   - "For board games, keep the call on one device and the game on another, or use split view."
@@ -13,19 +13,19 @@ keyTakeaways:
   - "Browser games with room codes avoid accounts and app downloads."
 faq:
   - question: "What games can you play on FaceTime?"
-    answer: "Talking games like Would You Rather, Truth or Dare, Never Have I Ever, 20 Questions, Pictionary and charades work with nothing but the call. For board games, play a browser game such as Four in a Row alongside the call."
+    answer: "Talking games like Would You Rather, Truth or Dare, Never Have I Ever, 20 Questions, Pictionary and charades work with nothing but the call. For board games, play a browser game such as Battleship alongside the call."
   - question: "Can you play games on FaceTime without an app?"
     answer: "Yes. Most conversation and guessing games need no app at all. Browser games also need no install; you simply open a link and share a code."
   - question: "How do you play a board game while on FaceTime?"
     answer: "Keep FaceTime running on your phone and open the game on a laptop or tablet, or use split screen on an iPad. On PlayBae, one person creates a room and the other enters the short code at /play/."
   - question: "What are good FaceTime games for long distance couples?"
-    answer: "How Well Do You Know Me, the 36 Questions and Date Night Match help you feel close, while Four in a Row and Dots and Boxes add friendly competition. Mixing the two types makes a call feel like a real date."
+    answer: "How Well Do You Know Me, the 36 Questions and Date Night Match help you feel close, while Battleship and Dots and Boxes add friendly competition. Mixing the two types makes a call feel like a real date."
   - question: "Do these games work on Zoom, WhatsApp or Google Meet?"
     answer: "Yes. Every game here works on any app with video, including WhatsApp, Google Meet, Zoom, Messenger and Discord. Nothing depends on FaceTime itself."
 relatedGames: ["couple-quiz", "dots-and-boxes", "truth-or-dare", "date-night-ideas"]
 ---
 
-The best games to play on FaceTime with your partner are ones that make you look at each other instead of the menu. Talking games like Would You Rather, Truth or Dare and 20 Questions need nothing but the call. For something with a board, open a browser game such as Four in a Row on a second screen, share a short code, and play while you keep chatting on video.
+The best games to play on FaceTime with your partner are ones that make you look at each other instead of the menu. Talking games like Would You Rather, Truth or Dare and 20 Questions need nothing but the call. For something with a board, open a browser game such as Battleship on a second screen, share a short code, and play while you keep chatting on video.
 
 ## How do you play games over FaceTime?
 
@@ -46,7 +46,7 @@ Use this table to match your energy and the time you have.
 | 20 Questions | None | 10 min | Low | Short calls |
 | Truth or Dare | None or a deck | 20 to 40 min | Medium | Weekend nights |
 | How Well Do You Know Me? | Browser | 15 to 20 min | Medium | Anniversaries |
-| Four in a Row | Browser + code | 5 to 10 min per round | Medium | Competitive couples |
+| Battleship | Browser + code | 10 to 15 min per round | Medium | Competitive couples |
 | Pictionary | Paper and pen | 20 min | High | Silly moods |
 | 36 Questions | Browser or list | 45 to 90 min | Calm | Feeling distant |
 | Date Night Match | Browser | 10 min | Low | Planning the next visit |
@@ -78,7 +78,7 @@ Here are 22 ideas, grouped by setup.
 ### Browser games you play next to the call
 
 15. **How Well Do You Know Me?**: Answer questions about each other and see who scores higher. Watching your partner's face when they get one wrong is the best part. Play the [couple quiz](/games/couple-quiz/).
-16. **Four in a Row**: Quick strategy rounds that leave room for trash talk. Open [Four in a Row](/games/dots-and-boxes/), create a room and send the code.
+16. **[Battleship](/games/battleship/)**: Quick strategy rounds that leave room for trash talk. Create a room and send the code.
 17. **Dots and Boxes**: A slower, tactical duel with a satisfying endgame.
 18. **Tic Tac Toe**: A 60 second tiebreaker for any decision.
 19. **Memory Match**: Low pressure and fair between players of different skill.
@@ -106,7 +106,7 @@ Give the call a beginning, a middle and an end, just as you would an in person d
 | --- | --- | --- |
 | Arrive | 5 min | Dress up a little, pour a drink, share one highlight of the day |
 | Warm up | 10 min | Rapid Fire or Would You Rather |
-| Main game | 20 to 30 min | Four in a Row best of five or How Well Do You Know Me? |
+| Main game | 20 to 30 min | Battleship best of five or How Well Do You Know Me? |
 | Go deeper | 15 to 20 min | A handful of deep questions or one set of the 36 Questions |
 | Wind down | 5 to 10 min | Plan the next visit with Date Night Match |
 
@@ -122,7 +122,7 @@ A few small touches help it feel intentional:
 
 Different calls call for different games, so match the game to why you are calling.
 
-1. **The quick goodnight call (10 minutes)**: One round of Four in a Row or five Would You Rather questions, then sleep.
+1. **The quick goodnight call (10 minutes)**: One round of Battleship or five Would You Rather questions, then sleep.
 2. **The bad day call**: Skip competition. Ask a few gentle deep questions or play Story Chain and let your partner steer.
 3. **The Friday night date**: Dress up, eat the same takeaway and run a best of five tournament across two or three games.
 4. **The anniversary call**: How Well Do You Know Me with questions about your relationship history, followed by a set of the 36 Questions.
@@ -143,7 +143,7 @@ Most problems come from a weak connection or one device trying to do too much.
 
 When one of you is sleepy and the other is mid afternoon, choose short, low effort games.
 
-Ten minutes of Four in a Row or Would You Rather is enough to feel connected without stealing sleep. Save the long conversation games for weekends when your free time overlaps. For asynchronous play, daily puzzles like Wordle let you compare results whenever you both get to them. Our guide to [long distance relationship games](/blog/long-distance-relationship-games/) has more ideas for awkward time differences, and the [long distance games hub](/games/long-distance-games/) collects the PlayBae games that work best apart.
+Ten minutes of Battleship or Would You Rather is enough to feel connected without stealing sleep. Save the long conversation games for weekends when your free time overlaps. For asynchronous play, daily puzzles like Wordle let you compare results whenever you both get to them. Our guide to [long distance relationship games](/blog/long-distance-relationship-games/) has more ideas for awkward time differences, and the [long distance games hub](/games/long-distance-games/) collects the PlayBae games that work best apart.
 
 ## What if one of you is not a "games person"?
 

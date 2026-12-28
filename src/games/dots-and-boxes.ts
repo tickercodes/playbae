@@ -136,7 +136,7 @@ export const dotsAndBoxes: GameDefinition<DotsState, DotsAction> = {
     }
 
     const status = turnStatus(state, viewer, names, { hint: 'draw a line', draw: 'Tied on boxes. A draw!' });
-    return `${scoreboard(names, state.points, viewer, over ? undefined : state.turn)}${status}
+    return `${scoreboard(names, state.points, viewer, over ? undefined : state.turn, 'points', undefined, ['red', 'blue'])}${status}
       ${seatSides(viewer, names, ['red', 'blue'])}
       <div class="db-board" style="--db-size:${size}" role="group" aria-label="Dots and Boxes board">${cells.join('')}</div>
       <p class="g-muted">Games won: ${esc(names[0])} ${state.scores[0]}, ${esc(names[1])} ${state.scores[1]}</p>

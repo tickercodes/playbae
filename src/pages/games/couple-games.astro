@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import Faq from '../../components/Faq.astro';
+import { CATEGORY_LABELS, GAMES, type GameCategory } from '../../data/games';
+import { faqPage, itemList } from '../../lib/seo/schema';
+
+const starters = ['tic-tac-toe', 'would-you-rather', 'truth-or-dare', 'couple-quiz', '36-questions', 'battleship'] as const;
+const starterGames = starters.map((slug) => GAMES.find((g) => g.slug === slug)!);
+
+const faq = [
+  {
+    question: 'What are couple games?',
+    answer:
+      'Couple games are two player games designed for partners: quick board games, card prompts, quizzes and conversation decks. PlayBae runs them in the browser for free on one phone or on two phones linked by a code.',
+  },
+  {
+    question: 'What are the best free couple games online?',
+    answer:
+      'For fast fun, try Battleship or Tic Tac Toe. To connect emotionally, try Would You Rather, the couple quiz or the 36 Questions. For date planning, use Date Night Match.',
+  },
+  {
+    question: 'How do couple games work on two phones?',
+    answer: 'One partner starts the game and shares a six character code or link. Moves and secret answers sync live over an encrypted browser connection. Nothing is saved on a server.',
+  },
+  {
+    question: 'Are couple games and love games the same?',
+    answer:
+      'Love games usually mean romantic quizzes and question decks. Couple games is the wider category and includes board games and party games too. PlayBae has both; see our love games hub for romantic picks.',
+  },
+];
+
+const description = `Free couple games online: ${GAMES.length} two player games for partners—board games, quizzes, Truth or Dare, love games and more. One phone or two. No signup.`;
+const keywords = ['couple games', 'couple games online', 'free couple games', 'games for couples', 'two player games for couples'] as const;
+
+const categoryRows = (Object.keys(CATEGORY_LABELS) as GameCategory[]).map((cat) => ({
+  cat,
+  label: CATEGORY_LABELS[cat],
+  count: GAMES.filter((g) => g.category === cat).length,
+}));
+---
+
+<BaseLayout
+  title={`Couple Games Online Free: ${GAMES.length} Games for Two`}
+  {description}
+  {keywords}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Games', path: '/games/' }, { name: 'Couple games', path: '/games/couple-games/' }]}
+  schema={[
+    itemList(
+      'Free couple games online',
+      GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` })),
+    ),
+    faqPage(faq),
+  ]}
+>
+  <div class="container">
+    <header class="page-hero">
+      <h1>Couple Games Online</h1>
+      <p class="lead">
+        PlayBae is a free library of {GAMES.length} couple games for two players: board games, party games, quizzes and love games. Pass one phone back and
+        forth, or connect two phones with a private code for long distance date night.
+      </p>
+    </header>
+
+    <section class="section prose">
+      <h2>Types of couple games on PlayBae</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Games</th><th>Good for</th></tr>
+          </thead>
+          <tbody>
+            {
+              categoryRows.map(({ cat, label, count }) => (
+                <tr>
+                  <td>
+                    <a href="/games/">{label}</a>
+                  </td>
+                  <td>{count}</td>
+                  <td>
+                    {cat === 'board' && 'Quick competition and rematches'}
+                    {cat === 'cards' && 'Prompts and laughs from the sofa'}
+                    {cat === 'questions' && 'Conversation and getting closer'}
+                    {cat === 'quiz' && 'Testing how well you know each other'}
+                    {cat === 'party' && 'Fast perception and reflex games'}
+                    {cat === 'afterdark' && 'Adults only intimacy and dares'}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Want romantic quizzes and question decks only? See <a href="/games/love-games/">love games for couples</a> and our guide to
+        <a href="/blog/date-night-games/">date night games</a>. Apart right now? Try <a href="/games/long-distance-games/">long distance games</a>.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Start here: popular couple games</h2>
+      <div class="grid grid--3">{starterGames.map((g) => <GameCard game={g} />)}</div>
+      <p class="section-cta">
+        <a class="pill pill--lime" href="/games/">Browse all {GAMES.length} couple games</a>
+      </p>
+    </section>
+
+    <section class="section prose">
+      <h2>Why play couple games in the browser?</h2>
+      <ul>
+        <li><strong>No signup:</strong> open a game and play; there is no account.</li>
+        <li><strong>Private:</strong> two phone play connects your browsers directly; we do not store moves or chat.</li>
+        <li><strong>Works anywhere:</strong> same sofa, different cities, or on a video call.</li>
+      </ul>
+    </section>
+
+    <Faq items={faq} />
+  </div>
+</BaseLayout>

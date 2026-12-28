@@ -22,10 +22,15 @@ export function baseGraph(): Json[] {
       '@type': 'WebSite',
       '@id': SITE_ID,
       name: SITE.name,
+      alternateName: ['PlayBae couple games', 'PlayBae love games'],
       url: abs('/'),
       description: SITE.description,
       inLanguage: SITE.lang,
       publisher: { '@id': ORG_ID },
+      about: [
+        { '@type': 'Thing', name: 'Couple games' },
+        { '@type': 'Thing', name: 'Love games for couples' },
+      ],
     },
   ];
 }
@@ -44,13 +49,15 @@ export function faqPage(faq: Array<{ question: string; answer: string }>): Json 
   };
 }
 
-export function webPage(opts: { path: string; title: string; description: string; type?: string }): Json {
+export function webPage(opts: { path: string; title: string; description: string; type?: string; keywords?: readonly string[] }): Json {
+  const keywords = opts.keywords ?? SITE.keywords;
   return {
     '@type': opts.type ?? 'WebPage',
     '@id': abs(opts.path) + '#webpage',
     url: abs(opts.path),
     name: opts.title,
     description: opts.description,
+    keywords: keywords.join(', '),
     isPartOf: { '@id': SITE_ID },
     inLanguage: SITE.lang,
   };

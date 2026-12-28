@@ -38,6 +38,20 @@ export const GET: APIRoute = async ({ site }) => {
     ].join('\n'),
   );
 
-  const body = [`# ${SITE.name}: full content`, '', `> ${SITE.description}`, '', '# Games', '', ...games, '# Guides', '', ...guides].join('\n');
+  const url = (path: string) => new URL(path, base).toString();
+  const body = [
+    `# ${SITE.name}: full content`,
+    '',
+    `> ${SITE.description}`,
+    '',
+    `Key hubs: couple games (${url('/games/couple-games/')}), love games (${url('/games/love-games/')}), full catalog (${url('/games/')}).`,
+    '',
+    '# Games',
+    '',
+    ...games,
+    '# Guides',
+    '',
+    ...guides,
+  ].join('\n');
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

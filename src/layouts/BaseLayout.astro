@@ -1,6 +1,8 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/figtree';
+import '@fontsource-variable/figtree/wght.css';
+import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/scroll-motion.css';
 import { ClientRouter } from 'astro:transitions';
@@ -30,16 +32,35 @@ interface Props {
   /** Labels the page as adult content for search and parental filters. */
   adult?: boolean;
   article?: { published: Date; modified?: Date; section: string; tags: string[] };
+  keywords?: readonly string[];
+  /** Load voice chat and multiplayer session helpers (game pages only). */
+  multiplayer?: boolean;
+  /** Astro view transitions / client router (off on homepage for faster first paint). */
+  transitions?: boolean;
 }
 
-const { title, description, image = SITE.ogImage, type = 'website', schema = [], pageType, breadcrumbs, noindex = false, adult = false, article } = Astro.props;
+const {
+  title,
+  description,
+  image = SITE.ogImage,
+  type = 'website',
+  schema = [],
+  pageType,
+  breadcrumbs,
+  noindex = false,
+  adult = false,
+  article,
+  keywords = SITE.keywords,
+  multiplayer = false,
+  transitions = true,
+} = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
 const ogImage = new URL(image, Astro.site ?? SITE.url).toString();
 const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const crumbs = breadcrumbs ? [{ name: 'Home', path: '/' }, ...breadcrumbs] : null;
 const jsonLd = graph([
-  webPage({ path: Astro.url.pathname, title: fullTitle, description, type: pageType }),
+  webPage({ path: Astro.url.pathname, title: fullTitle, description, type: pageType, keywords }),
   ...(crumbs ? [breadcrumbSchema(crumbs)] : []),
   ...schema,
 ]);
@@ -53,18 +74,23 @@ const jsonLd = graph([
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max image preview:large, max snippet:-1'} />
+    <meta name="keywords" content={keywords.join(', ')} />
     {adult && <meta name="rating" content="adult" />}
     <meta name="theme-color" content={SITE.themeColor} />
     <meta name="generator" content={Astro.generator} />
 
+    <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} blog`} href="/rss.xml" />
     <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    <ClientRouter />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {transitions && <ClientRouter />}
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE.name} />
@@ -124,44 +150,66 @@ const jsonLd = graph([
     </main>
     <Footer />
     <Marquee />
-    <div class="voice-call" data-voice-call hidden>
-      <span data-voice-call-text></span>
-      <button type="button" class="btn btn--small btn--primary" data-voice-accept>Accept</button>
-      <button type="button" class="btn btn--small" data-voice-decline>Decline</button>
-    </div>
-    <audio data-voice-audio autoplay playsinline></audio>
+    {multiplayer && (
+      <>
+        <div class="voice-call" data-voice-call hidden>
+          <span data-voice-call-text></span>
+          <button type="button" class="btn btn--small btn--primary" data-voice-accept>Accept</button>
+          <button type="button" class="btn btn--small" data-voice-decline>Decline</button>
+        </div>
+        <audio data-voice-audio autoplay playsinline></audio>
+      </>
+    )}
     <script>
       import { initMotion } from '../lib/motion';
       import { initParticles } from '../lib/particles';
       import { bindClickSounds } from '../lib/click-sound';
+
       bindClickSounds();
-      import { acceptVoice, bindVoiceAudio, declineVoice, getVoice, subscribeVoice, watchVoice } from '../lib/multiplayer/voice';
-      watchVoice();
-      const boot = () => {
+
+      const bootHeavy = () => {
         initParticles();
         initMotion();
-        bindVoiceAudio(document.querySelector('[data-voice-audio]'));
-        const call = document.querySelector<HTMLElement>('[data-voice-call]');
-        if (call && call.dataset.bound !== '1') {
-          call.dataset.bound = '1';
-          call.querySelector('[data-voice-accept]')?.addEventListener('click', () => void acceptVoice());
-          call.querySelector('[data-voice-decline]')?.addEventListener('click', () => declineVoice());
-        }
-        paintCall();
       };
-      const paintCall = () => {
-        const call = document.querySelector<HTMLElement>('[data-voice-call]');
-        const text = document.querySelector<HTMLElement>('[data-voice-call-text]');
-        if (!call || !text) return;
-        const voice = getVoice();
-        const chatOpen = Boolean(document.querySelector('[data-chat]:not([hidden])'));
-        const show = voice.phase === 'incoming' && !chatOpen;
-        call.hidden = !show;
-        text.textContent = voice.detail;
+      const boot = () => {
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(bootHeavy, { timeout: 1800 });
+        } else {
+          setTimeout(bootHeavy, 1);
+        }
       };
       boot();
       document.addEventListener('astro:page-load', boot);
-      subscribeVoice(paintCall);
     </script>
+    {multiplayer && (
+      <script>
+        import { acceptVoice, bindVoiceAudio, declineVoice, getVoice, subscribeVoice, watchVoice } from '../lib/multiplayer/voice';
+
+        watchVoice();
+        const paintCall = () => {
+          const call = document.querySelector<HTMLElement>('[data-voice-call]');
+          const text = document.querySelector<HTMLElement>('[data-voice-call-text]');
+          if (!call || !text) return;
+          const voice = getVoice();
+          const chatOpen = Boolean(document.querySelector('[data-chat]:not([hidden])'));
+          const show = voice.phase === 'incoming' && !chatOpen;
+          call.hidden = !show;
+          text.textContent = voice.detail;
+        };
+        const bootVoice = () => {
+          bindVoiceAudio(document.querySelector('[data-voice-audio]'));
+          const call = document.querySelector<HTMLElement>('[data-voice-call]');
+          if (call && call.dataset.bound !== '1') {
+            call.dataset.bound = '1';
+            call.querySelector('[data-voice-accept]')?.addEventListener('click', () => void acceptVoice());
+            call.querySelector('[data-voice-decline]')?.addEventListener('click', () => declineVoice());
+          }
+          paintCall();
+        };
+        bootVoice();
+        document.addEventListener('astro:page-load', bootVoice);
+        subscribeVoice(paintCall);
+      </script>
+    )}
   </body>
 </html>

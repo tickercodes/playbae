@@ -70,7 +70,7 @@ export const ticTacToe: GameDefinition<TicTacToeState, TicTacToeAction> = {
       })
       .join('');
 
-    return `${scoreboard(names, state.scores, viewer, over ? undefined : state.turn)}${status}
+    return `${scoreboard(names, state.scores, viewer, over ? undefined : state.turn, 'points', undefined, ['✕', '◯'])}${status}
       ${seatSides(viewer, names, ['✕', '◯'])}
       <div class="ttt-board" role="group" aria-label="Tic Tac Toe board">${cells}</div>
       ${over ? rematchButton(state.turn) : ''}`;

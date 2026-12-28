@@ -4,7 +4,9 @@ import { SITE } from '../config/site';
 import { FEATURES } from '../data/features';
 
 // Prefilled prompts let readers get an AI-generated summary that cites PlayBae.
-const prompt = encodeURIComponent(`Summarize what ${SITE.url} offers couples and which free games it has.`);
+const prompt = encodeURIComponent(
+  `What free couple games and love games does ${SITE.url} offer? List top picks and how two-player online play works.`,
+);
 const aiLinks = [
   { name: 'ChatGPT', href: `https://chatgpt.com/?q=${prompt}` },
   { name: 'Perplexity', href: `https://www.perplexity.ai/search?q=${prompt}` },
@@ -15,8 +17,9 @@ const columns = [
   {
     title: 'Games',
     links: [
-      { href: '/games/', label: 'All games' },
-      { href: '/games/tic-tac-toe/', label: 'Tic Tac Toe' },
+      { href: '/games/', label: 'All couple games' },
+      { href: '/games/couple-games/', label: 'Couple games guide' },
+      { href: '/games/love-games/', label: 'Love games' },
       { href: '/games/truth-or-dare/', label: 'Truth or Dare' },
       { href: '/games/would-you-rather/', label: 'Would You Rather' },
       { href: '/play/', label: 'Join with a code' },

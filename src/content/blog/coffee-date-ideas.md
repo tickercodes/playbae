@@ -56,7 +56,7 @@ Pair your coffee with movement, a game or a small challenge.
 ### Café plus an activity
 
 6. **Board game café**: Many cities have cafés with board game libraries. Choose something quick for two.
-7. **Phone game café**: Play [Tic Tac Toe](/games/tic-tac-toe/) or Four in a Row on one phone between sips. PlayBae is free in the browser with no signup.
+7. **Phone game café**: Play [Tic Tac Toe](/games/tic-tac-toe/) or [Battleship](/games/battleship/) on one phone between sips. PlayBae is free in the browser with no signup.
 8. **Bookshop café**: Pick a book for each other in 10 minutes, then read the first page aloud.
 9. **Sketch date**: Bring a small notebook and draw each other, badly, on purpose.
 10. **Crossword or puzzle**: Grab a newspaper and solve it together.

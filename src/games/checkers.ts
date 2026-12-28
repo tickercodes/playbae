@@ -171,7 +171,7 @@ export const checkers: GameDefinition<CheckersState, CheckersAction> = {
     }).join('');
 
     const hint = state.chain !== null ? 'keep jumping' : sideHasCapture(state.board, state.turn) ? 'a capture is required' : 'move a piece diagonally';
-    return `${scoreboard(names, state.scores, viewer, state.winner === null ? state.turn : undefined, 'wins')}
+    return `${scoreboard(names, state.scores, viewer, state.winner === null ? state.turn : undefined, 'wins', undefined, ['red', 'cream'])}
       ${turnStatus({ winner: state.winner, draw: false, turn: state.turn }, viewer, names, { hint, draw: '' })}
       ${seatSides(viewer, names, ['red', 'cream'])}
       <div class="ck-board" role="grid" aria-label="Checkers board, your pieces at the bottom">${squares}</div>

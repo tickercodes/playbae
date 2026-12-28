@@ -77,7 +77,7 @@ Daily habits should be tiny: a minute or two each: so they survive busy weeks.
 Weekly habits give you protected time for fun and a reset for logistics.
 
 1. **A weekly date**: It doesn't need to cost anything. Block it on both calendars and treat it like any other appointment. Our list of [cheap date ideas](/blog/cheap-date-ideas/) has plenty of low cost options.
-2. **Game night**: A quick round of [Four in a Row](/games/dots-and-boxes/) or a quiz is easy to slot in after dinner. Friendly competition gives you something to laugh about that isn't work or chores.
+2. **Game night**: A quick round of [Dots and Boxes](/games/dots-and-boxes/) or a quiz is easy to slot in after dinner. Friendly competition gives you something to laugh about that isn't work or chores.
 3. **Weekly planning chat**: Fifteen minutes on Sunday to look at the week: who's cooking when, which evenings are packed, what needs to be bought.
 4. **Chore reset**: Tackle the house together with music on. Splitting tasks visibly prevents the slow build up of resentment.
 5. **A walk with no destination**: Thirty minutes outside is good for talking because you're side by side rather than face to face.

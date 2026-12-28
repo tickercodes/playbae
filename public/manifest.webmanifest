@@ -1,7 +1,7 @@
 {
-  "name": "PlayBae: Games for Couples",
+  "name": "PlayBae: Couple Games & Love Games",
   "short_name": "PlayBae",
-  "description": "Free games for couples. Play on one phone or two.",
+  "description": "Free couple games and love games online. One phone or two.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fff8fa",

@@ -38,14 +38,14 @@ const categoryBlurbs: Record<GameCategory, string> = {
 const faq = [
   { question: 'Are PlayBae games really free?', answer: 'Yes. Every game is free, with no signup, no download and no in game purchases.' },
   { question: 'How do we play on two phones?', answer: 'Open any game, tap "Two phones" and send your partner the link or the 6 character code. Moves sync live, directly between your two browsers.' },
-  { question: 'Which game should we start with?', answer: 'For a quick laugh, try Four in a Row or Tic Tac Toe. To get talking, start with Would You Rather or the couple quiz. For a deep night in, try the 36 Questions.' },
+  { question: 'Which game should we start with?', answer: 'For a quick laugh, try Battleship or Tic Tac Toe. To get talking, start with Would You Rather or the couple quiz. For a deep night in, try the 36 Questions.' },
   { question: 'Do the games work for long distance couples?', answer: 'Yes. Every game works over two phones in different places, and you can keep a video call open at the same time.' },
 ];
-const description = 'Free online games for couples: Four in a Row, Truth or Dare, Would You Rather, Never Have I Ever, the 36 Questions, love language quiz and more. One phone or two: no signup.';
+const description = `Free couple games and love games online: Battleship, Dots and Boxes, Truth or Dare, Would You Rather, 36 Questions, love language quiz and more. ${GAMES.length} games for two on one phone or two. No signup.`;
 ---
 
 <BaseLayout
-  title={`Free Couple Games Online: ${GAMES.length} Games to Play Together`}
+  title={`Couple Games Online: ${GAMES.length} Free Love Games & Board Games for Two`}
   {description}
   pageType="CollectionPage"
   breadcrumbs={[{ name: 'Games', path: '/games/' }]}
@@ -55,8 +55,9 @@ const description = 'Free online games for couples: Four in a Row, Truth or Dare
     <header class="page-hero" data-motion="settle">
       <h1>Free Couple Games Online</h1>
       <p class="lead">
-        PlayBae has {GAMES.length} free games built for two: quick board games, card games, couple quizzes and conversation decks. Play on one phone, or
-        connect two phones with a private code, for date night or long distance. No signup, nothing stored.
+        PlayBae has {GAMES.length} free couple games built for two: board games, love games, couple quizzes and conversation decks. Play on one phone, or connect
+        two phones with a private code. See also <a href="/games/couple-games/">couple games by type</a> and <a href="/games/love-games/">love games</a>. No
+        signup, nothing stored.
       </p>
     </header>
 

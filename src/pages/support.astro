@@ -1,6 +1,7 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import Faq from '../components/Faq.astro';
+import { SITE } from '../config/site';
 import { faqPage } from '../lib/seo/schema';
 
 const faq = [
@@ -23,5 +24,5 @@ const faq = [
   <p>Most issues come down to the connection between two phones. Start here.</p>
   <Faq items={faq} title="Common questions" />
   <h2>Still stuck?</h2>
-  <p>Email <a href="mailto:hello@playbae.app">hello@playbae.app</a> with your browser and phone model and we will help.</p>
+  <p>Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with your browser and phone model and we will help.</p>
 </PageLayout>

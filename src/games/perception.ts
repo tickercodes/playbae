@@ -105,10 +105,10 @@ function answerLimit(kind: SenseKind): [number, number] {
 
 function prompt(kind: SenseKind, round: SenseRound): string {
   if (kind === 'dots') return 'Estimate the dots before they vanish.';
-  if (kind === 'land') return 'Watch the arc, then tap the landing spot on the ground.';
+  if (kind === 'land') return 'Watch the arc, then slide along the ground and release where it lands.';
   if (kind === 'angle') return `Turn the arm to ${round.angle}°.`;
   if (kind === 'beat') return 'Listen to the beat, then keep tapping it.';
-  return `Mark ${round.label} of the way along the line.`;
+  return `Slide to mark ${round.label} of the way along the line, then release.`;
 }
 
 function board(state: SenseState, live: boolean, seat: PlayerId): string {
@@ -138,7 +138,7 @@ function board(state: SenseState, live: boolean, seat: PlayerId): string {
       </span>
       <span class="sense-ground"></span>
       <span class="sense-marker" data-land-marker hidden></span>
-      <span class="sense-hint" data-land-hint>Tap the landing spot</span>
+      <span class="sense-hint" data-land-hint>Slide along the ground, release to lock in</span>
     </button>`;
   }
   if (state.kind === 'angle') {
@@ -157,8 +157,8 @@ function board(state: SenseState, live: boolean, seat: PlayerId): string {
     </button>`;
   }
   return `<button type="button" class="sense-board sense-split" data-split data-key="split-${state.round}-${seat}" data-live="${on}"${as} ${live ? '' : 'disabled'}>
-    <span class="sense-track"><span class="sense-mark" data-split-mark></span></span>
-    <span class="sense-hint">Tap ${esc(round.label ?? '')} along the line</span>
+    <span class="sense-track"><span class="sense-mark" data-split-mark hidden></span></span>
+    <span class="sense-hint">Slide to ${esc(round.label ?? '')}, release to lock in</span>
   </button>`;
 }
 

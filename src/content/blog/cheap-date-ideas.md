@@ -13,7 +13,7 @@ keyTakeaways:
   - "Cheap does not mean low effort; a little planning makes a budget date feel special."
 faq:
   - question: "What are some free date ideas?"
-    answer: "Go for a sunset walk, have a picnic with food from home, stargaze, visit a free museum or gallery, play free browser games like Four in a Row on PlayBae, or browse a library and pick books for each other."
+    answer: "Go for a sunset walk, have a picnic with food from home, stargaze, visit a free museum or gallery, play free browser games like Dots and Boxes on PlayBae, or browse a library and pick books for each other."
   - question: "How do you plan a date with no money?"
     answer: "Choose a free activity, bring food and drinks from home and add one special touch, like a handwritten note, a playlist or a question game. The planning and attention are what make it feel like a date."
   - question: "What is a good cheap first date?"
@@ -57,7 +57,7 @@ Anything outdoors, at home or at a free public venue.
 
 ### At home
 
-7. **Phone game night**: Play [Four in a Row](/games/dots-and-boxes/) and other free two player games on one phone. PlayBae is free, with no signup.
+7. **Phone game night**: Play [Dots and Boxes](/games/dots-and-boxes/) and other free two player games on one phone. PlayBae is free, with no signup.
 8. **Question date**: Work through the [36 Questions](/games/36-questions/), based on the 1997 study by Arthur Aron and colleagues.
 9. **Would You Rather marathon**: Use [Would You Rather](/games/would-you-rather/) and defend every answer.
 10. **Living room dance party**: One playlist each, alternating songs.

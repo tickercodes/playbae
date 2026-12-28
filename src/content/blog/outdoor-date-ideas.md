@@ -54,7 +54,7 @@ Easy food, a comfortable spot and something to do once you've eaten.
 10. **Sunrise breakfast picnic**: Pastries and coffee somewhere with an eastern view.
 11. **Themed picnic**: Choose a country and pack its food.
 12. **Dessert picnic**: Just sweets. No regrets.
-13. **Game picnic**: Bring cards, or play [Four in a Row](/games/dots-and-boxes/) and [Would You Rather](/games/would-you-rather/) on one phone. PlayBae is free, needs no signup and works in the browser.
+13. **Game picnic**: Bring cards, or play [Dots and Boxes](/games/dots-and-boxes/) and [Would You Rather](/games/would-you-rather/) on one phone. PlayBae is free, needs no signup and works in the browser.
 14. **Book picnic**: Read side by side, then swap favourite passages.
 15. **Truth or Dare picnic**: Keep the dares outdoor friendly with [Truth or Dare](/games/truth-or-dare/), like "find the strangest shaped leaf in two minutes."
 

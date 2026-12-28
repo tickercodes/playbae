@@ -17,7 +17,7 @@ faq:
   - question: "How do you make a virtual date feel special?"
     answer: "Treat it like a real date: set a time, dress up a little, put your phone notifications away and plan one activity. A small detail, like matching drinks or the same dessert, makes it feel shared."
   - question: "What are free virtual date ideas?"
-    answer: "Free options include browser games like Four in a Row or Would You Rather on PlayBae, a question date using the 36 Questions, a stargazing call, a shared playlist night or exploring a city on a free street view map."
+    answer: "Free options include browser games like Battleship or Dots and Boxes or Would You Rather on PlayBae, a question date using the 36 Questions, a stargazing call, a shared playlist night or exploring a city on a free street view map."
   - question: "How long should a virtual date last?"
     answer: "Most work well at 45 to 90 minutes. Shorter dates of 20 to 30 minutes are fine on weeknights, especially across big time zone gaps."
   - question: "Do you need special apps for a virtual date?"
@@ -56,7 +56,7 @@ Games, questions, walks, tours and music dates all cost nothing beyond your inte
 
 ### Playful dates
 
-1. **Browser game night**: Play [Four in a Row](/games/dots-and-boxes/), Dots and Boxes and Memory Match back to back. On PlayBae, one of you creates a room and shares a short code; the other joins at [/play/](/play/). It's free, with no signup.
+1. **Browser game night**: Play [Dots and Boxes](/games/dots-and-boxes/), Dots and Boxes and Memory Match back to back. On PlayBae, one of you creates a room and shares a short code; the other joins at [/play/](/play/). It's free, with no signup.
 2. **Would You Rather tournament**: Take turns on [Would You Rather](/games/would-you-rather/) and give a 30 second defence of every answer.
 3. **Partner quiz show**: Use [How Well Do You Know Me?](/games/couple-quiz/) and play like a game show host. Loser gives a toast to the winner.
 4. **Truth or Dare, camera edition**: Pick dares that work on video, like "show me the weirdest thing in your fridge."

@@ -52,9 +52,18 @@ export function scoreboard(
   active?: PlayerId,
   unit = 'points',
   winner?: PlayerId | 'draw',
+  pieces?: readonly [string, string],
 ): string {
-  const seat = (p: PlayerId) =>
-    `<div class="g-score${active === p ? ' is-active' : ''}${winner === p ? ` is-winner--p${p}` : ''}${viewer === p ? ' is-you' : ''}">${active === p ? '<em class="g-turn-flag">Turn</em>' : ''}${playerSeatMark(p)}<span>${seatLabel(names, p, viewer)}</span><strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong></div>`;
+  const seat = (p: PlayerId) => {
+    const turn =
+      active === p
+        ? '<em class="g-turn-flag">Turn</em>'
+        : '<span class="g-turn-flag g-turn-flag--slot" aria-hidden="true"></span>';
+    const piece = pieces ? `<span class="g-score__piece">${esc(pieces[p])}</span>` : '';
+    const label = `<span class="g-score__label"><span class="g-score__name">${seatLabel(names, p, viewer)}</span>${piece}</span>`;
+    const cls = `g-score g-score--p${p}${active === p ? ' is-active' : ''}${winner === p ? ` is-winner--p${p}` : ''}${viewer === p ? ' is-you' : ''}`;
+    return `<div class="${cls}">${turn}<div class="g-score__cluster">${playerSeatMark(p)}${label}</div><strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong></div>`;
+  };
   return `<div class="g-scoreboard">${seat(0)}${seat(1)}</div>`;
 }
 

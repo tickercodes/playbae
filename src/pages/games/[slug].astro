@@ -32,6 +32,7 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
   title={game.seoTitle}
   description={game.description}
   adult={isAdultGame(game.slug)}
+  multiplayer
   breadcrumbs={[{ name: 'Games', path: '/games/' }, { name: game.title, path }]}
   schema={[...gameSchema(game, path), faqPage(game.faq)]}
 >

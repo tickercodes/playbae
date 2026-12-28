@@ -763,9 +763,7 @@
 [data-faq-reveal] .faq-item:nth-of-type(n + 4) { animation-delay: 180ms; }
 
 @media (max-width: 899px) {
-  /* Mobile only: each section sticks, and the next one rises to cover it.
-     Tall sections use a negative sticky top so their lower content can scroll
-     into view before the next card covers them. */
+  /* Sticky stacked sections on the home page. */
   .stack-card {
     position: sticky;
     top: 0;
@@ -870,8 +868,7 @@
     opacity: 1 !important;
   }
 
-  /* Sticky ends with its parent. This spacer keeps the FAQ pinned inside main
-     while the footer, pulled up by the same amount, rises over it. */
+  /* Scroll room for the footer overlay. */
   main:has(> .stack-card)::after {
     content: '';
     display: block;
@@ -879,12 +876,15 @@
   }
 
   .site-footer.stack-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
     margin-top: -100svh;
     position: sticky;
     z-index: 12;
     width: 100%;
     min-height: 100svh;
-    padding: 3.3rem 0 calc(5.4rem + var(--marquee-h));
+    padding: 2rem 1rem calc(0.65rem + var(--marquee-h));
     background: #141a0c;
     border-radius: 28px 28px 0 0;
     box-shadow: 0 -22px 48px rgb(0 0 0 / 55%);

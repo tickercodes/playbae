@@ -11,11 +11,31 @@ import { loveLanguageTally } from '../src/games/paired-games';
 const BLOG_DIR = fileURLToPath(new URL('../src/content/blog', import.meta.url));
 const posts = readdirSync(BLOG_DIR).filter((f) => f.endsWith('.md'));
 const postSlugs = new Set(posts.map((f) => f.replace(/\.md$/, '')));
-const STATIC_PATHS = new Set(['/', '/games/', '/games/long-distance-games/', '/play/', '/blog/', '/topics/', '/about/', '/privacy/', '/terms/', '/support/', '/features/']);
+const STATIC_PATHS = new Set([
+  '/',
+  '/games/',
+  '/games/couple-games/',
+  '/games/love-games/',
+  '/games/long-distance-games/',
+  '/play/',
+  '/blog/',
+  '/topics/',
+  '/about/',
+  '/privacy/',
+  '/terms/',
+  '/support/',
+  '/features/',
+]);
 
 describe('blog content', () => {
   it('has a healthy number of posts', () => {
     expect(posts.length).toBeGreaterThanOrEqual(25);
+  });
+
+  it.each(posts)('%s does not link removed games or deleted guides', (file) => {
+    const body = readFileSync(join(BLOG_DIR, file), 'utf8');
+    expect(body).not.toMatch(/connect-four-strategy/);
+    expect(body).not.toMatch(/\/games\/(connect-four|darts|keep-the-beat|spin-the-bottle|secret-spots|slow-burn)\//);
   });
 
   it.each(posts)('%s only links to pages that exist', (file) => {

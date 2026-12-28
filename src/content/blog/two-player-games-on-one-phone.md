@@ -4,16 +4,16 @@ description: "The best two player games on one phone for couples: 18 pass and pl
 pubDate: 2026-11-26
 topic: games
 tags: ["two player games on one phone", "pass and play games", "games for couples", "phone games", "offline games"]
-tldr: "The best two player games on one phone are turn based classics you can pass back and forth: Four in a Row, Tic Tac Toe, Dots and Boxes and Memory Match for competition, plus Truth or Dare, Would You Rather and How Well Do You Know Me for conversation. Pick turn based over real time games, keep rounds under 10 minutes and agree on a no peeking rule."
+tldr: "The best two player games on one phone are turn based classics you can pass back and forth: Battleship, Tic Tac Toe, Dots and Boxes and Memory Match for competition, plus Truth or Dare, Would You Rather and How Well Do You Know Me for conversation. Pick turn based over real time games, keep rounds under 10 minutes and agree on a no peeking rule."
 keyTakeaways:
   - "Turn based games work best for pass and play; split screen tap games work for quick bursts."
-  - "Strategy picks: Four in a Row, Dots and Boxes, Tic Tac Toe, chess."
+  - "Strategy picks: Battleship, Dots and Boxes, Tic Tac Toe, chess."
   - "Conversation picks turn one phone into a shared card deck for questions and dares."
   - "PlayBae games run in the browser with a one phone mode, so there is nothing to install."
   - "Set brightness up, notifications off and a stake before you start."
 faq:
   - question: "What are good two player games on one phone?"
-    answer: "Four in a Row, Tic Tac Toe, Dots and Boxes and Memory Match are quick turn based games that are easy to pass back and forth. For conversation, Would You Rather and Truth or Dare work well on a single screen."
+    answer: "Battleship, Tic Tac Toe, Dots and Boxes and Memory Match are quick turn based games that are easy to pass back and forth. For conversation, Would You Rather and Truth or Dare work well on a single screen."
   - question: "What does pass and play mean?"
     answer: "Pass and play means two people share one device and hand it back and forth between turns. The game keeps score, so you only need one phone."
   - question: "Can we play two player phone games without Wi Fi?"
@@ -22,10 +22,10 @@ faq:
     answer: "Yes. Many app stores carry collections of tap race and reflex mini games where each person holds one end of the phone. They are fun in short bursts but less strategic than turn based games."
   - question: "Do PlayBae games need an app or account?"
     answer: "No. PlayBae runs in your mobile browser, is free and needs no signup. Pick one phone mode to pass the phone, or connect a second phone with a short private code."
-relatedGames: ["dots-and-boxes", "dots-and-boxes", "memory-match", "would-you-rather"]
+relatedGames: ["battleship", "dots-and-boxes", "memory-match", "would-you-rather"]
 ---
 
-The best two player games on one phone are turn based games you can hand back and forth in a few seconds: Four in a Row, Tic Tac Toe, Dots and Boxes, Memory Match and question games like Would You Rather. They need no second device, no account and often no Wi Fi, which makes them perfect for queues, trains, flights and lazy evenings on the sofa.
+The best two player games on one phone are turn based games you can hand back and forth in a few seconds: Battleship, Tic Tac Toe, Dots and Boxes, Memory Match and question games like Would You Rather. They need no second device, no account and often no Wi Fi, which makes them perfect for queues, trains, flights and lazy evenings on the sofa.
 
 ## What is a pass and play game?
 
@@ -39,7 +39,7 @@ Choose by how much time you have and whether you want to compete or talk.
 
 | Game | Type | Round length | Skill vs luck | Best for |
 | --- | --- | --- | --- | --- |
-| Four in a Row | Strategy | 5 to 10 min | Mostly skill | Competitive couples |
+| Battleship | Strategy | 10 to 15 min | Mostly skill | Competitive couples |
 | Tic Tac Toe | Strategy | 1 min | Skill | Deciding who picks dinner |
 | Dots and Boxes | Strategy | 5 to 15 min | Skill | Slow, sneaky duels |
 | Memory Match | Memory | 5 min | Mixed | Tired evenings, mixed skill levels |
@@ -54,7 +54,7 @@ Here are 18 picks, grouped by what you are in the mood for.
 
 ### Strategy games you pass back and forth
 
-1. **Four in a Row**: Drop discs into a seven column grid and connect four first. Easy rules, deep tactics, and rounds that rarely outlast a coffee. Play [Four in a Row](/games/dots-and-boxes/) in one phone mode.
+1. **[Battleship](/games/battleship/)**: Hide your fleet, call coordinates, celebrate dramatic hits. Easy rules, real tension, and rounds that fit a coffee wait. Play in one-phone mode or pass a laptop.
 2. **Tic Tac Toe**: The fastest game on this list. Play best of ten and switch who goes first each round to keep it fair.
 3. **Dots and Boxes**: Draw lines, close boxes, take another turn. The endgame, where one move can hand over a whole chain of boxes, is where couples start trash talking. Try [Dots and Boxes](/games/dots-and-boxes/).
 4. **Chess**: Most chess apps include a local two player mode with a board that can flip between turns. Set a timer if one of you thinks for too long.
@@ -121,14 +121,14 @@ They shine anywhere you are together but stuck with only a phone.
 
 A few house rules stop the "you looked!" arguments before they start.
 
-1. **Alternate who goes first.** In strategy games like Four in a Row, moving first is an advantage.
+1. **Alternate who goes first.** In strategy games like Battleship and Dots and Boxes, moving first is an advantage.
 2. **No peeking.** For quiz and hidden board games, the other player looks away or holds the phone face down.
 3. **Turn off notifications.** Do Not Disturb stops a work email from interrupting your winning move.
 4. **Raise the brightness.** Passing a dim phone around a candle lit table makes it hard for both of you to see.
 5. **Agree on a stake.** Loser washes up, picks the playlist or plans the next date.
 6. **Play to a set number.** Best of five ends the game before anyone gets truly grumpy.
 
-Want an edge in the next rematch? Our [Tic Tac Toe strategy guide](/blog/tic-tac-toe-strategy/) shows how to never lose, and the [Connect Four strategy guide](/blog/connect-four-strategy/) explains why the center column wins games.
+Want an edge in the next rematch? Our [Tic Tac Toe strategy guide](/blog/tic-tac-toe-strategy/) shows how to never lose, and [Dots and Boxes](/games/dots-and-boxes/) rewards the same kind of counting ahead.
 
 ## What should you look for in a pass and play game?
 
@@ -148,7 +148,7 @@ Pick three games, play each as a short match, and keep a running score.
 A simple format that fits a 30 minute evening:
 
 1. **Round one: Tic Tac Toe,** best of five. One point to the winner.
-2. **Round two: Four in a Row,** best of three. Two points to the winner, because it takes longer.
+2. **Round two: Battleship,** best of three. Two points to the winner, because it takes longer.
 3. **Round three: Memory Match,** one game. Two points, which gives the trailing player a chance to catch up.
 4. **Tiebreaker: Would You Rather.** Each of you predicts the other's answer to three questions; most correct wins.
 

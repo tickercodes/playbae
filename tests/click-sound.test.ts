@@ -9,16 +9,16 @@ function button(html: string): HTMLElement {
 }
 
 describe('soundKind', () => {
-  it('picks a different sound for each kind of control', () => {
-    expect(soundKind(button('<button class="mood-card">Play now</button>'))).toBe('mood');
+  it('maps controls to one of three click sounds', () => {
     expect(soundKind(button('<button class="btn btn--primary">Guess</button>'))).toBe('confirm');
     expect(soundKind(button('<button class="btn btn--ghost">Pass</button>'))).toBe('soft');
-    expect(soundKind(button('<button class="ttt-cell"></button>'))).toBe('move');
-    expect(soundKind(button('<button class="tap-pad" data-tap-pad></button>'))).toBe('tap');
-    expect(soundKind(button('<button data-react="❤️">❤️</button>'))).toBe('react');
-    expect(soundKind(button('<button data-leave>Disconnect</button>'))).toBe('leave');
-    expect(soundKind(button('<button data-copy-code>Copy code</button>'))).toBe('copy');
-    expect(soundKind(button('<button class="chip">Sweet</button>'))).toBe('select');
+    expect(soundKind(button('<button data-leave>Disconnect</button>'))).toBe('soft');
+    expect(soundKind(button('<button class="mood-card">Play now</button>'))).toBe('click');
+    expect(soundKind(button('<button class="ttt-cell"></button>'))).toBe('click');
+    expect(soundKind(button('<button class="tap-pad" data-tap-pad></button>'))).toBe('click');
+    expect(soundKind(button('<button data-react="❤️">❤️</button>'))).toBe('click');
+    expect(soundKind(button('<button data-copy-code>Copy code</button>'))).toBe('click');
+    expect(soundKind(button('<button class="chip">Sweet</button>'))).toBe('click');
     expect(soundKind(button('<button class="btn">Join</button>'))).toBe('click');
   });
 

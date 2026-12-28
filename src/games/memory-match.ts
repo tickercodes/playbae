@@ -102,7 +102,7 @@ export const memoryMatch: GameDefinition<MemoryState, MemoryAction> = {
       ? turnStatus({ ...state, winner: null, draw: false }, viewer, names, { hint: 'no match, flipping back…', draw: '' })
       : turnStatus(state, viewer, names, { hint: 'flip two cards', draw: 'Even split. A draw!' });
 
-    return `${scoreboard(names, state.points, viewer, over ? undefined : state.turn)}${status}
+    return `${scoreboard(names, state.points, viewer, over ? undefined : state.turn, 'points', undefined, ['red', 'blue'])}${status}
       ${seatSides(viewer, names, ['red', 'blue'])}
       <div class="mm-board" role="group" aria-label="Memory cards">${cards}</div>${auto}
       ${over ? rematchButton(state.turn) : ''}`;

@@ -5,7 +5,7 @@ import PluckString from './PluckString.astro';
 
 const path = Astro.url.pathname;
 const links = [
-  { href: '/games/', label: 'Games' },
+  { href: '/games/', label: 'Couple games' },
   { href: '/#how-to-play', label: 'How to play' },
   { href: '/games/long-distance-games/', label: 'Long distance' },
   { href: '/blog/', label: 'Guides' },
@@ -20,7 +20,6 @@ const links = [
       <span class="logo__word">PlayBae</span>
     </a>
     <nav aria-label="Main" class="nav-wrap">
-      {/* https://microinteractions.dev/plucked-underline/ */}
       <ul class="nav pluck-nav">
         {
           links.map((item) => (
@@ -41,7 +40,7 @@ const links = [
       </ul>
     </nav>
     <div class="site-header__actions">
-      <a class="pill pill--lime pill--small" href="/games/">Play free</a>
+      <a class="pill pill--lime pill--small site-header__cta" href="/games/">Play free</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" data-nav-toggle>
         <span class="visually-hidden">Open menu</span>
         <span class="nav-toggle__bars" aria-hidden="true"></span>
@@ -63,7 +62,7 @@ const links = [
           </ul>
         </nav>
         <div class="nav-drawer__actions">
-          <a class="nav-drawer__play" href="/games/">Play free</a>
+          <a class="nav-drawer__play" href="/games/">Start <span class="pill__tag">Get code</span></a>
           <a class="nav-drawer__join" href="/play/">Join with a code</a>
         </div>
       </div>
@@ -81,7 +80,6 @@ const links = [
     drawer: document.querySelector<HTMLElement>('[data-nav-drawer]'),
   });
 
-  // CSS reveals the panel from the toggle's aria-expanded state.
   const setOpen = (open: boolean) => {
     const { toggle, drawer } = controls();
     if (!toggle || !drawer) return;
