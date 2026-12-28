@@ -1,5 +1,5 @@
 import type { GameDefinition, PlayerId } from './types';
-import { isInt, isRecord, other, rematchButton, scoreboard, seatLabel, statusBar } from './ui';
+import { isInt, isRecord, other, scoreboard, seatLabel, statusBar } from './ui';
 
 export const TAP_MS = 10_000;
 /** A human cannot honestly clear this many taps in one round. */
@@ -62,7 +62,7 @@ export const tapBattle: GameDefinition<TapBattleState, TapBattleAction> = {
       const a = state.taps[0] ?? 0;
       const b = state.taps[1] ?? 0;
       const line = state.winner === 'draw' ? `Tie, ${a} taps each.` : `${seatLabel(names, state.winner ?? 0, viewer)} wins, ${Math.max(a, b)} to ${Math.min(a, b)}.`;
-      return `${scores}${statusBar(line, 'win')}${rematchButton(0)}`;
+      return `${scores}${statusBar()}`;
     }
     const seat: PlayerId = viewer === 'both' ? state.seat : viewer;
     if (state.taps[seat] === null && !state.armed[seat]) {

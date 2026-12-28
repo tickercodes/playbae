@@ -1,6 +1,6 @@
 import { DRAW_WORDS } from '../data/draw-words';
 import type { GameDefinition, PlayerId, Rng } from './types';
-import { isInt, isRecord, other, rematchButton, scoreboard, seatLabel, statusBar, turnBanner, esc } from './ui';
+import { isInt, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner, esc } from './ui';
 import { cleanGuess, normalizeGuess } from './shared/text';
 
 const ROUNDS = 4;
@@ -110,7 +110,7 @@ export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
   view(state, { viewer, names }) {
     if (state.winner !== null) {
       const line = state.winner === 'draw' ? 'Tied sketch artists.' : `${seatLabel(names, state.winner, viewer)} takes the sketch off.`;
-      return `${scoreboard(names, state.scores, viewer, undefined, 'points')}${statusBar(line, 'win')}${rematchButton(0)}`;
+      return `${scoreboard(names, state.scores, viewer, undefined, 'points')}${statusBar()}`;
     }
     const local = viewer === 'both';
     const drawing = local ? !state.passed : viewer === state.drawer;

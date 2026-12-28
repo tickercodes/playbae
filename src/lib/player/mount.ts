@@ -2,6 +2,7 @@ import { GAME_SLUGS, isAdultGame, type GameSlug } from '../../data/game-slugs';
 import { GAME_LOADERS } from '../../games/registry';
 import type { AnyGame, PlayerId } from '../../games/types';
 import { RESTART_ATTR, scoreboard } from '../../games/ui';
+import { canRematch } from './rematch';
 import { cryptoRng } from '../random';
 import { morph } from './morph';
 import { layoutStage, releaseStage, splitStageLayout } from './stage-layout';
@@ -83,6 +84,9 @@ function mount(root: HTMLElement): void {
     joinForm: q<HTMLFormElement>(root, '[data-join-form]'),
     playAgain: q<HTMLButtonElement>(root, '[data-play-again]'),
     changeGame: q<HTMLSelectElement>(root, '[data-change-game]'),
+    leaveCard: q<HTMLElement>(root, '[data-leave-card]'),
+    leaveConfirm: q<HTMLButtonElement>(root, '[data-leave-confirm]'),
+    leaveCancel: q<HTMLButtonElement>(root, '[data-leave-cancel]'),
   };
 
   let local: GameSession | null = null;
@@ -196,6 +200,21 @@ function mount(root: HTMLElement): void {
     status.textContent = voice.detail;
   };
 
+  const syncBarControls = () => {
+    const current = session();
+    const ready = current?.current() != null && canRematch(current.current());
+    ui.playAgain.textContent = ready ? 'Rematch' : 'Play again';
+    ui.playAgain.classList.toggle('btn--primary', ready);
+  };
+
+  const setLeaveOpen = (open: boolean) => {
+    ui.leaveCard.classList.toggle('is-open', open);
+    ui.leaveCard.setAttribute('aria-hidden', open ? 'false' : 'true');
+    ui.leave.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) ui.leaveCancel.focus();
+    else ui.leave.focus();
+  };
+
   const paintChat = () => {
     ui.chatLog.replaceChildren(
       ...getChat().map((line) => {
@@ -239,6 +258,7 @@ function mount(root: HTMLElement): void {
       morph(ui.stage, game.view(state, { viewer: current.viewer, names: current.names() }));
       layoutStage(ui.stage);
       hydrateWidgets(ui.stage, current);
+      syncBarControls();
     } catch (err) {
       console.error(err);
       ui.stage.innerHTML = '<p class="g-status">Something went wrong displaying the game. Start a new game to continue.</p>';
@@ -421,8 +441,31 @@ function mount(root: HTMLElement): void {
   q<HTMLButtonElement>(root, '[data-start-local]').addEventListener('click', () => void startLocal());
   q<HTMLButtonElement>(root, '[data-start-host]').addEventListener('click', () => void startHost());
   q<HTMLButtonElement>(root, '[data-cancel-invite]').addEventListener('click', leave);
-  q<HTMLButtonElement>(root, '[data-leave]').addEventListener('click', leave);
-  ui.playAgain.addEventListener('click', () => session()?.restart());
+  ui.leave.addEventListener('click', () => setLeaveOpen(true));
+  ui.leaveCancel.addEventListener('click', () => setLeaveOpen(false));
+  ui.leaveConfirm.addEventListener('click', () => {
+    setLeaveOpen(false);
+    leave();
+  });
+  ui.leaveCard.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setLeaveOpen(false);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!ui.leaveCard.classList.contains('is-open')) return;
+    const target = event.target instanceof Node ? event.target : null;
+    if (target && !ui.leave.closest('.player__leave-anchor')?.contains(target)) setLeaveOpen(false);
+  });
+  ui.playAgain.addEventListener('click', () => {
+    const current = session();
+    if (!current) return;
+    const state = current.current();
+    if (canRematch(state)) {
+      const as: PlayerId = current.viewer === 'both' ? 0 : current.viewer;
+      current.dispatch({ type: 'rematch' }, as);
+      return;
+    }
+    current.restart();
+  });
   ui.changeGame.addEventListener('change', () => {
     const next = ui.changeGame.value as GameSlug;
     const current = session();

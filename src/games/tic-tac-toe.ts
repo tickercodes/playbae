@@ -1,6 +1,6 @@
 import type { GameDefinition, PlayerId } from './types';
 import { winningLine, type Cell } from './shared/grid';
-import { act, canAct, isInt, isRecord, other, rematchButton, scoreboard, seatSides, turnStatus } from './ui';
+import { act, canAct, isInt, isRecord, other, scoreboard, seatSides, turnStatus } from './ui';
 
 export interface TicTacToeState {
   board: Cell[];
@@ -73,6 +73,6 @@ export const ticTacToe: GameDefinition<TicTacToeState, TicTacToeAction> = {
     return `${scoreboard(names, state.scores, viewer, over ? undefined : state.turn, 'points', undefined, ['✕', '◯'])}${status}
       ${seatSides(viewer, names, ['✕', '◯'])}
       <div class="ttt-board" role="group" aria-label="Tic Tac Toe board">${cells}</div>
-      ${over ? rematchButton(state.turn) : ''}`;
+      `;
   },
 };

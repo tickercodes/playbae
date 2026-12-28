@@ -79,7 +79,17 @@ const { game } = Astro.props;
             ))}
           </select>
         </label>
-        <button type="button" class="btn btn--small btn--ghost" data-leave>Disconnect</button>
+        <span class="player__leave-anchor">
+          <button type="button" class="btn btn--small btn--danger" data-leave aria-expanded="false" aria-controls={`leave-${game.slug}`}>Disconnect</button>
+          <div class="player-leave-card" id={`leave-${game.slug}`} data-leave-card role="dialog" aria-modal="true" aria-labelledby={`leave-title-${game.slug}`} aria-hidden="true">
+            <p class="player-leave-card__title" id={`leave-title-${game.slug}`}>Leave this game?</p>
+            <p class="player-leave-card__copy muted">You will need a new code to play together again.</p>
+            <div class="player-leave-card__actions">
+              <button type="button" class="btn btn--small" data-leave-cancel>Stay</button>
+              <button type="button" class="btn btn--small btn--danger" data-leave-confirm>Leave</button>
+            </div>
+          </div>
+        </span>
       </span>
     </div>
     <p class="player__banner" data-banner role="alert" hidden></p>

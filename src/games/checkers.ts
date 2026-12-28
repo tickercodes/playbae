@@ -1,5 +1,5 @@
 import type { GameDefinition, PlayerId } from './types';
-import { act, canAct, isInt, isRecord, other, rematchButton, scoreboard, seatSides, turnStatus } from './ui';
+import { act, canAct, isInt, isRecord, other, scoreboard, seatSides, turnStatus } from './ui';
 
 /** 0 empty, 1 and 2 are men, 3 and 4 are kings. Index = row * 8 + col. Player 0 starts at the bottom. */
 export type Checker = 0 | 1 | 2 | 3 | 4;
@@ -175,6 +175,6 @@ export const checkers: GameDefinition<CheckersState, CheckersAction> = {
       ${turnStatus({ winner: state.winner, draw: false, turn: state.turn }, viewer, names, { hint, draw: '' })}
       ${seatSides(viewer, names, ['red', 'cream'])}
       <div class="ck-board" role="grid" aria-label="Checkers board, your pieces at the bottom">${squares}</div>
-      ${state.winner !== null ? rematchButton(state.starter) : ''}`;
+      `;
   },
 };

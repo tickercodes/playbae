@@ -1,6 +1,6 @@
 import type { GameDefinition, PlayerId, Rng } from './types';
 import { shuffle } from '../lib/random';
-import { act, canAct, esc, isInt, isRecord, other, rematchButton, scoreboard, seatSides, turnStatus } from './ui';
+import { act, canAct, esc, isInt, isRecord, other, scoreboard, seatSides, turnStatus } from './ui';
 
 const SYMBOLS = 'ABCDEFGHIJKLMNOPQR'.split('');
 const PAIRS = 18;
@@ -105,6 +105,6 @@ export const memoryMatch: GameDefinition<MemoryState, MemoryAction> = {
     return `${scoreboard(names, state.points, viewer, over ? undefined : state.turn, 'points', undefined, ['red', 'blue'])}${status}
       ${seatSides(viewer, names, ['red', 'blue'])}
       <div class="mm-board" role="group" aria-label="Memory cards">${cards}</div>${auto}
-      ${over ? rematchButton(state.turn) : ''}`;
+      `;
   },
 };

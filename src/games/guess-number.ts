@@ -1,5 +1,5 @@
 import type { GameDefinition, PlayerId } from './types';
-import { canAct, isInt, isRecord, other, rematchButton, scoreboard, seatLabel, statusBar, turnBanner } from './ui';
+import { canAct, isInt, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner } from './ui';
 
 export const NUMBER_MIN = 1;
 export const NUMBER_MAX = 100;
@@ -102,6 +102,6 @@ export const guessNumber: GameDefinition<GuessNumberState, GuessNumberAction> = 
       : '';
     const secret = state.secrets[seat];
     const own = secret !== null && state.phase !== 'over' ? `<p class="g-muted">Your secret number is ${secret}.</p>` : '';
-    return `${scores}${status}${own}<ol class="g-list">${rows}</ol>${form}${state.phase === 'over' ? rematchButton(state.starter) : ''}`;
+    return `${scores}${status}${own}<ol class="g-list">${rows}</ol>${form}`;
   },
 };

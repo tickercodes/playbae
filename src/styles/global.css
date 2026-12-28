@@ -523,6 +523,17 @@ body.is-inner .container {
   color: var(--bg);
 }
 
+.btn--danger {
+  border-color: transparent;
+  background: var(--cherry);
+  color: var(--bg);
+}
+
+.btn--danger:hover {
+  background: #ff6b7a;
+  color: var(--bg);
+}
+
 .btn--ghost {
   background: transparent;
 }
@@ -3735,6 +3746,59 @@ tbody th {
   content: none;
 }
 
+.player__leave-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.player-leave-card {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 12;
+  box-sizing: border-box;
+  width: min(17.5rem, calc(100vw - 2rem));
+  padding: 1rem 1.1rem 1.05rem;
+  border: var(--card-border);
+  border-radius: 22px;
+  background: var(--card-fill), #0b0f05;
+  text-align: left;
+  visibility: hidden;
+  clip-path: inset(calc(100% - 44px) calc(100% - 44px) 8px 8px round 12px);
+  transition:
+    clip-path 0.38s var(--ease-out),
+    visibility 0s 0.38s;
+  pointer-events: none;
+}
+
+.player-leave-card.is-open {
+  visibility: visible;
+  clip-path: inset(0 round 22px);
+  transition:
+    clip-path 0.38s var(--ease-out),
+    visibility 0s;
+  pointer-events: auto;
+}
+
+.player-leave-card__title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.player-leave-card__copy {
+  margin: 0 0 0.85rem;
+  font-size: 0.88rem;
+}
+
+.player-leave-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
 .player__bar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3942,16 +4006,7 @@ tbody th {
   }
 
   .g-rail .g-score__piece {
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .g-rail .g-score--p0 .g-score__piece {
-    color: var(--p0);
-  }
-
-  .g-rail .g-score--p1 .g-score__piece {
-    color: var(--p1);
+    display: none;
   }
 
   .g-rail .g-score strong {
@@ -4589,6 +4644,10 @@ tbody th {
 
 .g-sides .g-dot {
   display: inline-block;
+}
+
+.g-score strong.is-dormant {
+  display: none;
 }
 
 .g-score strong {

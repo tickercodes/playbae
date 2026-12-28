@@ -1,6 +1,6 @@
 import { MOVIES } from '../data/movies';
 import type { GameDefinition, PlayerId, Rng } from './types';
-import { canAct, isRecord, other, rematchButton, scoreboard, seatLabel, statusBar, turnBanner, esc } from './ui';
+import { canAct, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner, esc } from './ui';
 import { cleanGuess, normalizeGuess } from './shared/text';
 
 const ROUNDS = 6;
@@ -80,7 +80,7 @@ export const guessMovie: GameDefinition<GuessMovieState, GuessMovieAction> = {
   view(state, { viewer, names }) {
     if (state.winner !== null) {
       const line = state.winner === 'draw' ? 'A perfect tie.' : `${seatLabel(names, state.winner, viewer)} knows the movies better.`;
-      return `${scoreboard(names, state.scores, viewer, undefined, 'points')}${statusBar(line, 'win')}${rematchButton(0)}`;
+      return `${scoreboard(names, state.scores, viewer, undefined, 'points')}${statusBar()}`;
     }
     const movie = movieOf(state);
     const over = state.solved || state.revealed;

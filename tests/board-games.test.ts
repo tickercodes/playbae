@@ -91,9 +91,10 @@ describe('Two-device board view', () => {
     const start = ticTacToe.setup(rng);
     const host = ticTacToe.view(start, { viewer: 0, names });
     const guest = ticTacToe.view(start, { viewer: 1, names });
-    expect(host).toContain('Your turn');
-    expect(guest).toContain("Ada's turn");
-    expect(guest).not.toContain('Your turn');
+    expect(host).toContain('is-yours');
+    expect(host).toContain('<strong>You</strong>');
+    expect(guest).toContain('<strong>Ada</strong>');
+    expect(guest).not.toContain('is-yours');
   });
 
   it('shows player 1 their own checkers side at the bottom', () => {

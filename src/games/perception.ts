@@ -1,6 +1,6 @@
 import type { GameDefinition, PlayerId, Rng } from './types';
 import { DOT_MAX, DOT_MIN, generateTrackFlight, type TrackFlight } from '../lib/perceptle-track';
-import { act, canAct, isInt, isRecord, other, rematchButton, roundWinBanner, scoreboard, seatLabel, statusBar, winnerBanner, esc } from './ui';
+import { act, canAct, isInt, isRecord, other, roundWinBanner, scoreboard, seatLabel, statusBar, winnerBanner, esc } from './ui';
 
 const ROUNDS = 5;
 
@@ -205,7 +205,7 @@ function makeGame(kind: SenseKind): GameDefinition<SenseState, SenseAction> {
               : winnerBanner(`${seatLabel(names, state.winner, viewer)} read it closer.`, state.winner);
         const actions =
           state.winner !== null
-            ? rematchButton(0)
+            ? ''
             : `<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'continue' }, 0)}>Next round</button></div><span hidden data-auto="2200" ${act({ type: 'continue' }, 0)}></span>`;
         return `${scoreboard(names, state.scores, viewer, undefined, 'rounds', state.roundWinner === 'draw' ? undefined : state.roundWinner)}
           ${roundWinBanner(state.roundWinner, viewer, names)}
@@ -216,7 +216,7 @@ function makeGame(kind: SenseKind): GameDefinition<SenseState, SenseAction> {
       }
       if (state.winner !== null) {
         const line = state.winner === 'draw' ? 'Same eye. It is a draw.' : `${seatLabel(names, state.winner, viewer)} read it closer.`;
-        return `${scoreboard(names, state.scores, viewer, undefined, 'rounds', state.winner === 'draw' ? undefined : state.winner)}${winnerBanner(line, state.winner)}${rematchButton(0)}`;
+        return `${scoreboard(names, state.scores, viewer, undefined, 'rounds', state.winner === 'draw' ? undefined : state.winner)}${winnerBanner(line, state.winner)}`;
       }
       const seat: PlayerId = viewer === 'both' ? state.seat : viewer;
       const mine = state.answers[seat];

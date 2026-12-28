@@ -1,5 +1,5 @@
 import type { GameDefinition, PlayerId } from './types';
-import { act, canAct, esc, isInt, isRecord, other, rematchButton, scoreboard, seatSides, turnStatus } from './ui';
+import { act, canAct, esc, isInt, isRecord, other, scoreboard, seatSides, turnStatus } from './ui';
 
 /** Boxes per side; the board has (N+1)² dots. */
 export const N = 4;
@@ -140,6 +140,6 @@ export const dotsAndBoxes: GameDefinition<DotsState, DotsAction> = {
       ${seatSides(viewer, names, ['red', 'blue'])}
       <div class="db-board" style="--db-size:${size}" role="group" aria-label="Dots and Boxes board">${cells.join('')}</div>
       <p class="g-muted">Games won: ${esc(names[0])} ${state.scores[0]}, ${esc(names[1])} ${state.scores[1]}</p>
-      ${over ? rematchButton(state.turn) : ''}`;
+      `;
   },
 };

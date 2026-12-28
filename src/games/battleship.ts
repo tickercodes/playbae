@@ -1,5 +1,5 @@
 import type { GameDefinition, PlayerId } from './types';
-import { act, canAct, isInt, isRecord, other, rematchButton, scoreboard, seatLabel, statusBar, turnBanner } from './ui';
+import { act, canAct, isInt, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner } from './ui';
 
 export const SEA = 10;
 export const FLEET = [5, 4, 3, 3, 2] as const;
@@ -271,7 +271,7 @@ export const battleship: GameDefinition<BattleshipState, BattleshipAction> = {
       <div class="bs-pair bs-pair--pass">
         <div><p class="g-eyebrow">Their waters</p>${grid('Their waters', enemy)}</div>
       </div>
-      ${state.phase === 'over' ? rematchButton(state.starter) : ''}`;
+      `;
     }
 
   return `${scores}${status}
@@ -279,6 +279,6 @@ export const battleship: GameDefinition<BattleshipState, BattleshipAction> = {
         <div><p class="g-eyebrow">Their waters</p>${grid('Their waters', enemy)}</div>
         <div><p class="g-eyebrow">Your fleet</p>${grid('Your fleet', own)}</div>
       </div>
-      ${state.phase === 'over' ? rematchButton(state.starter) : ''}`;
+      `;
   },
 };

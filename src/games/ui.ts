@@ -54,6 +54,7 @@ export function scoreboard(
   winner?: PlayerId | 'draw',
   pieces?: readonly [string, string],
 ): string {
+  const dormant = scores[0] === 0 && scores[1] === 0;
   const seat = (p: PlayerId) => {
     const turn =
       active === p
@@ -62,17 +63,20 @@ export function scoreboard(
     const piece = pieces ? `<span class="g-score__piece">${esc(pieces[p])}</span>` : '';
     const label = `<span class="g-score__label"><span class="g-score__name">${seatLabel(names, p, viewer)}</span>${piece}</span>`;
     const cls = `g-score g-score--p${p}${active === p ? ' is-active' : ''}${winner === p ? ` is-winner--p${p}` : ''}${viewer === p ? ' is-you' : ''}`;
-    return `<div class="${cls}">${turn}<div class="g-score__cluster">${playerSeatMark(p)}${label}</div><strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong></div>`;
+    const stat = dormant
+      ? `<strong class="is-dormant" data-key="0" aria-hidden="true"></strong>`
+      : `<strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong>`;
+    return `<div class="${cls}">${turn}<div class="g-score__cluster">${playerSeatMark(p)}${label}</div>${stat}</div>`;
   };
   return `<div class="g-scoreboard">${seat(0)}${seat(1)}</div>`;
 }
 
-/** Large whose-turn banner. Pass-and-play names the player; online says Your turn. */
+/** Rail hint for the active seat. Turn is shown on the score tile; this is the name plus move hint. */
 export function turnBanner(turn: PlayerId, viewer: Viewer, names: readonly [string, string], hint: string, waiting = 'Waiting for their move'): string {
   const mine = canAct(viewer, turn);
-  const title = mine ? (viewer === 'both' ? `${esc(names[turn])}'s turn` : 'Your turn') : `${seatLabel(names, turn, viewer)}'s turn`;
+  const who = viewer === 'both' ? esc(names[turn]) : mine ? 'You' : esc(names[turn]);
   const detail = mine ? esc(hint) : esc(waiting);
-  return `<div class="g-turn g-turn--p${turn}${mine ? ' is-yours' : ''}" role="status" aria-live="polite">${playerSeatMark(turn)}<strong>${title}</strong><span>${detail}</span></div>`;
+  return `<div class="g-turn g-turn--p${turn}${mine ? ' is-yours' : ''}" role="status" aria-live="polite">${playerSeatMark(turn)}<strong>${who}</strong><span>${detail}</span></div>`;
 }
 
 /** Which pieces belong to this device. Shared phones see both colors. */
@@ -96,10 +100,6 @@ export function turnStatus(
   }
   if (game.draw) return statusBar(esc(copy.draw), 'info');
   return turnBanner(game.turn, viewer, names, copy.hint);
-}
-
-export function rematchButton(as: PlayerId): string {
-  return `<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'rematch' }, as)}>Rematch</button></div>`;
 }
 
 export function other(player: PlayerId): PlayerId {
