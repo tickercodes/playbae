@@ -30,6 +30,7 @@ const fantasyDone = (s: FantasyState) => s.answers.every((a) => a.length === s.c
 export const sharedFantasies = (s: FantasyState): number[] => s.cards.map((_, i) => i).filter((i) => s.answers[0][i]! > 0 && s.answers[1][i]! > 0);
 
 export const fantasyMatch: GameDefinition<FantasyState, FantasyAction> = {
+  images: [maskArt],
   setup: (rng) => ({ cards: shuffledIndices(FANTASIES.length, rng).slice(0, FANTASY_ROUNDS), answers: [[], []] }),
 
   reduce(state, action, player, rng) {
@@ -80,6 +81,7 @@ export type MenuAction = { type: 'order'; course: number; dish: number } | { typ
 const menuDone = (s: MenuState) => s.orders.every((o) => o.length === COURSES.length);
 
 export const midnightMenu: GameDefinition<MenuState, MenuAction> = {
+  images: [menuArt],
   setup: (rng) => ({ menu: COURSES.map((c) => shuffledIndices(c.dishes.length, rng).slice(0, DISHES_PER_COURSE)), orders: [[], []] }),
 
   reduce(state, action, player, rng) {

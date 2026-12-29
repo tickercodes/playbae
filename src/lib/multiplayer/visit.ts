@@ -324,7 +324,7 @@ export async function hostVisit(slug: GameSlug, game: AnyGame, hostName: string,
       connected = false;
       voiceLink = null;
       waiting = true;
-      banner = `${partner} disconnected. They can rejoin with code ${code}.`;
+      banner = `${partner} disconnected. Rejoin with code ${code}.`;
       addChat('system', `${partner} left.`);
     },
     onChat(text) {

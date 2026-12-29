@@ -1,7 +1,7 @@
 import type { GameDefinition, PlayerId, Rng } from './types';
 import { shuffle } from '../lib/random';
 import { GIFTS } from '../data/keepsake/gifts';
-import { art } from './keepsake/art';
+import { art, artUrls } from './keepsake/art';
 import { act, canAct, esc, isInt, isRecord, other, scoreboard, seatSides, turnStatus } from './ui';
 
 const FACES = new Map<string, string>([
@@ -50,6 +50,7 @@ function deal(rng: Rng, starter: PlayerId, scores: [number, number]): MemoryStat
 const isMismatch = (s: MemoryState) => s.flipped.length === 2 && s.cards[s.flipped[0]!] !== s.cards[s.flipped[1]!];
 
 export const memoryMatch: GameDefinition<MemoryState, MemoryAction> = {
+  images: artUrls(SYMBOLS),
   setup: (rng) => deal(rng, 0, [0, 0]),
 
   reduce(state, action, player, rng) {

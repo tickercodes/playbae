@@ -2,7 +2,7 @@ import { TUNE_MOODS } from '../../data/keepsake/tunes';
 import { BASS_ROWS, BASS_STEPS, encodeTune, harmony, MELODY_ROWS, MELODY_STEPS, REST, type Tune } from '../../lib/music-box';
 import type { GameDefinition, PlayerId, Rng, Viewer } from '../types';
 import { act, esc, isInt, isRecord, other, statusBar } from '../ui';
-import { art, artUrl } from './art';
+import { art, artUrl, artUrls } from './art';
 import { actions, button, couple, handoff, needsHandoff, saveButton, seatFor, setAt, turnLine, waitLine, withPlayers, type Names, type Pair } from './shared';
 
 export type Part = 'melody' | 'bass';
@@ -104,6 +104,7 @@ function partHead(part: Part, owner: PlayerId, viewer: Viewer, names: Names): st
 }
 
 const musicGame: GameDefinition<MusicBoxState, MusicBoxAction> = {
+  images: artUrls(['music-box', ...TUNE_MOODS.map((mood) => `mood-${mood.id}`)]),
   setup: () => fresh(0),
 
   reduce(state, action, player, rng) {

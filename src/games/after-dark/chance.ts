@@ -29,6 +29,7 @@ export interface LoveDiceState {
 export type LoveDiceAction = { type: 'roll' } | { type: 'reroll'; die: number } | { type: 'done' } | { type: 'skip' } | { type: 'again' };
 
 export const loveDice: GameDefinition<LoveDiceState, LoveDiceAction> = {
+  images: [diceArt],
   setup: () => ({ turn: 0, dice: null, rerolled: false, throws: [0, 0, 0], scores: [0, 0], winner: null }),
 
   reduce(state, action, player, rng) {
@@ -98,6 +99,7 @@ export interface RouletteState {
 export type RouletteAction = { type: 'pull' } | { type: 'hold'; reel: number } | { type: 'offer' } | { type: 'answer'; yes: boolean } | { type: 'done' };
 
 export const roleplayRoulette: GameDefinition<RouletteState, RouletteAction> = {
+  images: [slotArt],
   setup: () => ({ turn: 0, phase: 'spin', reels: null, held: [false, false, false], pulls: 0, spins: [0, 0, 0] }),
 
   reduce(state, action, player, rng) {
@@ -172,6 +174,7 @@ export type ScratchAction = { type: 'scratch'; tile: number } | { type: 'done' }
 const scratchOver = (s: ScratchState) => s.pending === null && s.open.every(Boolean);
 
 export const scratchAndTease: GameDefinition<ScratchState, ScratchAction> = {
+  images: SYMBOLS,
   setup: (rng) => ({
     turn: 0,
     tiles: shuffle(SYMBOLS.flatMap((_, i) => Array<number>(SET_SIZE).fill(i)), rng),

@@ -1,7 +1,7 @@
 import { TEMPER_ENDINGS, UNIVERSES, type Chapter, type Temper } from '../../data/keepsake/universes';
 import type { GameDefinition, PlayerId, Rng } from '../types';
 import { act, esc, isInt, isRecord, statusBar } from '../ui';
-import { art, artUrl } from './art';
+import { art, artUrl, artUrls } from './art';
 import {
   actions,
   bothIn,
@@ -81,6 +81,7 @@ export function ending(state: AnotherUsState): { title: string; line: string; ma
 }
 
 const usGame: GameDefinition<AnotherUsState, AnotherUsAction> = {
+  images: artUrls(UNIVERSES.map((universe) => `universe-${universe.id}`)),
   setup: (rng) => fresh(randomUniverse(rng)),
 
   reduce(state, action, player, rng) {

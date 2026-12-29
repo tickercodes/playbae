@@ -113,6 +113,7 @@ let revealController: AbortController | null = null;
 let motionRoot: Element | null = null;
 const motionTimers = new Set<number>();
 const HOME_MOTION = '[data-expand], [data-cover], [data-curtain], [data-door], [data-slide], [data-fan]';
+const mobileStack = matchMedia('(max-width: 899px)');
 let expandBound = false;
 let expandFrame = 0;
 
@@ -180,7 +181,7 @@ function markFan(trio: HTMLElement): void {
 
 function markHomeCards(): void {
   clearHomeMarks();
-  if (!isHome()) return;
+  if (!isHome() || mobileStack.matches) return;
 
   const trios = [...document.querySelectorAll<HTMLElement>('.trio')];
   trios.forEach((trio) => markFan(trio));
@@ -229,7 +230,6 @@ function queueExpand(): void {
 }
 
 const STACK_SCENE = '.hero, .section, .page-hero, .article__header, .answer-card, .faq, .faq-tabs, .prose, .player, .page-prose, .chips, .play-start';
-const mobileStack = matchMedia('(max-width: 899px)');
 
 let stackObserver: ResizeObserver | null = null;
 
@@ -239,20 +239,16 @@ function clearStack(): void {
   document.querySelectorAll<HTMLElement>('.stack-card').forEach((card) => {
     card.classList.remove('stack-card');
     card.style.removeProperty('--stack-z');
-    card.style.removeProperty('top');
+    card.style.removeProperty('--stack-h');
   });
-}
-
-function stackViewHeight(): number {
-  return window.innerHeight - (Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--marquee-h')) || 60);
 }
 
 function layoutStackTops(): void {
   if (reduced || !mobileStack.matches || document.body.classList.contains('is-inner')) return;
-  const view = stackViewHeight();
-  document.querySelectorAll<HTMLElement>('.stack-card').forEach((scene) => {
-    const height = scene.getBoundingClientRect().height;
-    scene.style.top = scene.classList.contains('hero') ? '0px' : `${Math.min(0, view - height)}px`;
+  const scenes = [...document.querySelectorAll<HTMLElement>('.stack-card:not(.hero)')];
+  const heights = scenes.map((scene) => `${scene.getBoundingClientRect().height}px`);
+  scenes.forEach((scene, index) => {
+    if (scene.style.getPropertyValue('--stack-h') !== heights[index]) scene.style.setProperty('--stack-h', heights[index]!);
   });
 }
 
@@ -303,9 +299,15 @@ function bindExpand(): void {
   if (!reduced && !scrollDriven) paintExpand();
   if (expandBound) return;
   expandBound = true;
+  let layoutWidth = window.innerWidth;
+  let stacked = mobileStack.matches;
   window.addEventListener('resize', () => {
-    markHomeCards();
-    markStack();
+    if (window.innerWidth !== layoutWidth || mobileStack.matches !== stacked) {
+      layoutWidth = window.innerWidth;
+      stacked = mobileStack.matches;
+      markHomeCards();
+      markStack();
+    }
     if (!reduced && !CSS.supports('animation-timeline: view()')) queueExpand();
   });
   if (reduced || scrollDriven) return;

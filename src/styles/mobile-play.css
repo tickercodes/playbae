@@ -63,6 +63,12 @@
     white-space: normal;
   }
 
+  html.is-playing .g-stage > .bs-board ~ .g-actions .btn {
+    flex: 1 1 auto;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+
   html.is-playing .g-stage > .g-form {
     width: 100%;
     margin: 0;

@@ -34,6 +34,7 @@ export type StripAction = { type: 'guess'; higher: boolean } | { type: 'strip' }
 const stripOver = (s: StripState) => s.layers[0] === 0 || s.layers[1] === 0;
 
 export const stripHighLow: GameDefinition<StripState, StripAction> = {
+  images: [cardsArt],
   setup: (rng) => ({ turn: 0, card: roll(RANKS.length, rng), deals: 0, streak: 0, last: null, layers: [LAYERS, LAYERS], loser: null, dare: null, seen: [] }),
 
   reduce(state, action, player, rng) {
@@ -102,6 +103,7 @@ export interface RibbonState {
 export type RibbonAction = { type: 'pull'; ribbon: number } | { type: 'skip' } | { type: 'again' };
 
 export const ribbonPull: GameDefinition<RibbonState, RibbonAction> = {
+  images: [ribbonArt],
   setup: (rng) => ({ turn: 0, starter: 0, knot: roll(RIBBONS, rng), pulled: Array<boolean>(RIBBONS).fill(false), tease: null, loser: null, dare: null, scores: [0, 0], seenTeases: [], seenDares: [] }),
 
   reduce(state, action, player, rng) {
@@ -167,6 +169,7 @@ export type DirtyMindsAction = { type: 'answer'; option: number } | { type: 'nex
 const riddleClosed = (s: DirtyMindsState) => s.solver !== null || s.wrong.length === 2;
 
 export const dirtyMinds: GameDefinition<DirtyMindsState, DirtyMindsAction> = {
+  images: [cherryArt],
   setup: (rng) => ({ order: shuffledIndices(RIDDLES.length, rng).slice(0, RIDDLE_ROUNDS), round: 0, turn: 0, wrong: [], solver: null, scores: [0, 0] }),
 
   reduce(state, action, player, rng) {
@@ -230,6 +233,7 @@ export type StraightFaceAction = { type: 'start' } | { type: 'swap' } | { type: 
 const faceWinner = (s: StraightFaceState): PlayerId | null => (s.scores[0] >= FACE_GOAL ? 0 : s.scores[1] >= FACE_GOAL ? 1 : null);
 
 export const keepAStraightFace: GameDefinition<StraightFaceState, StraightFaceAction> = {
+  images: [featherArt],
   setup(rng) {
     const first = draw(STRAIGHT_FACE_TACTICS.length, [], rng);
     return { turn: 0, round: 0, phase: 'ready', tactic: first.card, seen: first.seen, cracked: false, scores: [0, 0] };

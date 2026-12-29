@@ -2,7 +2,7 @@ import { GIFTS } from '../../data/keepsake/gifts';
 import { seededRng, shuffledIndices } from '../../lib/random';
 import type { GameDefinition, PlayerId, Rng } from '../types';
 import { act, esc, isInt, isRecord, other, scoreboard, statusBar, winnerBanner } from '../ui';
-import { art, artUrl } from './art';
+import { art, artUrl, artUrls } from './art';
 import {
   actions,
   bothIn,
@@ -128,6 +128,7 @@ function startUnwrap(state: GiftMarketState): GiftMarketState {
 const toggle = (list: readonly number[], value: number): number[] => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
 const marketGame: GameDefinition<GiftMarketState, GiftMarketAction> = {
+  images: artUrls(['gift-box', 'heart-coin', ...GIFTS.map((gift) => `gift-${gift.id}`)]),
   setup: (rng) => fresh(rng),
 
   reduce(state, action, player, rng) {

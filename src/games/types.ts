@@ -28,6 +28,7 @@ export interface GameDefinition<S, A> {
   /** Runtime validation for actions arriving over the network. */
   isAction(value: unknown): value is A;
   view(state: S, ctx: ViewContext): string;
+  images?: readonly string[];
 }
 
 // The registry stores heterogeneous games; the session only passes values through.

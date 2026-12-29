@@ -89,7 +89,7 @@ const allFaq = faqGroups.flatMap((g) => g.items);
               src={t.image}
               alt=""
               width={324}
-              loading={i < 2 ? 'eager' : 'lazy'}
+              loading={i < ring.length ? 'eager' : 'lazy'}
               decoding="async"
               fetchpriority={i === 0 ? 'high' : undefined}
             />

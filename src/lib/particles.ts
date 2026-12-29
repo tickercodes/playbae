@@ -47,10 +47,12 @@ function mountField(host: HTMLElement): void {
   });
 
   const resize = () => {
-    const rect = host.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(1, Math.round(rect.width));
-    height = Math.max(1, Math.round(rect.height));
+    const nextWidth = Math.max(1, host.offsetWidth);
+    const nextHeight = Math.max(1, host.offsetHeight);
+    if (nextWidth === width && nextHeight === height) return;
+    width = nextWidth;
+    height = nextHeight;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = `${width}px`;
@@ -58,7 +60,7 @@ function mountField(host: HTMLElement): void {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const count = Math.round(Math.min(280, Math.max(110, (width * height) / 6200)));
     specks = Array.from({ length: count }, () => spawn(true));
-    if (reduced) draw();
+    draw();
   };
 
   const draw = () => {
@@ -71,9 +73,19 @@ function mountField(host: HTMLElement): void {
     }
   };
 
+  let hiddenBehind = false;
+  let ticks = 0;
+  const covered = () => {
+    if (ticks++ % 15 === 0) {
+      const next = host.closest('.stack-card')?.nextElementSibling;
+      hiddenBehind = next instanceof HTMLElement && next.getBoundingClientRect().top <= 0;
+    }
+    return hiddenBehind;
+  };
+
   const step = () => {
     if (!running) return;
-    if (visible) {
+    if (visible && !covered()) {
       for (const speck of specks) {
         speck.x += speck.vx;
         speck.y += speck.vy;

@@ -6,13 +6,15 @@ import { canRematch } from './rematch';
 import { cryptoRng } from '../random';
 import { layoutStage, paintStage, releaseStage, splitStageLayout } from './stage-layout';
 import { createGameSwitch } from './game-switch';
+import { createBanner } from './banner';
 import { createChatLog } from './chat-log';
 import { setLocalPlayLabel } from './local-play-label';
 import { fitPlayBoard, prepareMobileStage, zoneMobilePlay } from './mobile-play';
 import { bindWidgets, hydrateWidgets, stopWidgets } from './widgets';
 import { cleanText, MAX_CHAT, MAX_NAME } from '../multiplayer/protocol';
 import { parseRoomCode } from '../multiplayer/room-code';
-import { DEFAULT_PLAYER_NAMES } from '../../data/players';
+import { DEFAULT_PLAYER_NAMES, SEAT_AVATARS } from '../../data/players';
+import { preloadImages } from '../preload-images';
 import { createLocalSession, type GameSession } from '../multiplayer/session';
 import { RoomError } from '../multiplayer/transport';
 import {
@@ -238,11 +240,8 @@ function mount(root: HTMLElement): void {
     ui.error.textContent = kind ? (ERROR_COPY[kind] ?? ERROR_COPY.network!) : '';
   };
 
-  const setBanner = (text: string | null) => {
-    ui.banner.hidden = !text;
-    ui.banner.replaceChildren();
-    if (text) ui.banner.append(text);
-  };
+  const banner = createBanner(ui.banner);
+  const setBanner = banner.set;
 
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   const paintVoice = () => {
@@ -327,6 +326,7 @@ function mount(root: HTMLElement): void {
     try {
       const activeSlug = current.slug();
       if (renderedSlug !== activeSlug) {
+        preloadImages([...SEAT_AVATARS, ...(game.images ?? [])]);
         releaseStage(ui.stage);
         ui.stage.replaceChildren();
         renderedSlug = activeSlug;
@@ -668,9 +668,16 @@ function mount(root: HTMLElement): void {
   window.addEventListener('resize', onViewportChange);
 
   const joinCode = new URL(location.href).searchParams.get('join');
+  let warmTimer: ReturnType<typeof setTimeout> | undefined;
   void restoreVisit().then(() => {
     if (getVisit().role) void resume();
     else if (joinCode) void startGuest(joinCode);
+    else if (!isAdultGame(slug) && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+      warmTimer = setTimeout(() => {
+        if (!root.isConnected || session() || busy) return;
+        GAME_LOADERS[slug]().catch(() => undefined);
+      }, 600);
+    }
   });
 
   document.addEventListener('astro:before-swap', () => {
@@ -685,6 +692,8 @@ function mount(root: HTMLElement): void {
     ui.changeGame.destroy();
     chatLog.destroy();
     clearTimeout(noticeTimer);
+    clearTimeout(warmTimer);
+    banner.destroy();
   }, { once: true });
 }
 

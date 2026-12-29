@@ -1047,7 +1047,12 @@ main {
   animation: hero-ring 43.91s linear infinite;
 }
 
-.hero:has(.hero__cta .pill:hover) .hero__tiles,
+@media (hover: hover) {
+  .hero:has(.hero__cta .pill:hover) .hero__tiles {
+    scale: 0.92;
+  }
+}
+
 .hero:has(.hero__cta .pill:focus-visible) .hero__tiles {
   scale: 0.92;
 }
@@ -1350,6 +1355,30 @@ main {
 
   .panel.play-modes__extra {
     display: flex;
+  }
+
+  .hero__tiles {
+    animation: none;
+  }
+
+  .hero-tile {
+    animation: hero-orbit 43.91s linear infinite;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .hero__glow,
+  .stars {
+    animation: none;
+  }
+}
+
+@keyframes hero-orbit {
+  from {
+    transform: rotate(var(--a)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(calc(var(--a) + 360deg)) translateY(calc(var(--radius) * -1)) rotate(calc((var(--a) + 360deg) * -1));
   }
 }
 
@@ -4145,12 +4174,33 @@ tbody th {
 }
 
 .player__banner {
+  width: 100%;
+  min-width: 0;
   margin: 0 0 1rem;
   padding: 0.75rem 1.1rem;
+  overflow: hidden;
   border-radius: var(--r-inner);
   background: rgb(255 210 63 / 14%);
   color: #ffe9a3;
   font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.player__banner:not([hidden]):has(> .player__banner-name) {
+  display: flex;
+}
+
+.player__banner-name {
+  flex: 0 1 auto;
+  min-width: 2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player__banner-rest {
+  flex: none;
+  white-space: pre;
 }
 
 .player__layout {
@@ -6457,6 +6507,70 @@ tbody th {
     font-size: 0.86rem;
   }
 
+  html.is-playing {
+    --marquee-h: 36px;
+  }
+
+  html.is-playing .logo {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  html.is-playing .logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  html.is-playing .site-header {
+    padding: 6px 0;
+  }
+
+  html.is-playing .site-header::before {
+    height: 48px;
+  }
+
+  html.is-playing .site-header__inner {
+    height: 36px;
+  }
+
+  html.is-playing .site-header .pill--small {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
+  }
+
+  html.is-playing .nav-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  html.is-playing .nav-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+
+  html.is-playing .nav-drawer {
+    top: -4px;
+    padding-top: 4px;
+    clip-path: inset(4px 8px calc(100% - 40px) calc(100% - 44px) round 18px);
+  }
+
+  html.is-playing .nav-drawer__title {
+    line-height: 36px;
+  }
+
+  html.is-playing .marquee__group {
+    gap: 1.75rem;
+    padding-right: 1.75rem;
+    font-size: 12px;
+  }
+
+  html.is-playing .marquee__star {
+    font-size: 12px;
+  }
+
   .page-hero .lead,
   .lead {
     max-width: none;
@@ -6610,8 +6724,15 @@ tbody th {
   }
 
   .device .panel__thumb {
-    max-height: 42%;
+    width: min(100%, 430px);
+    max-height: none;
     padding: 0.4rem 0.3rem 0.2rem;
+  }
+
+  .device--macbook .panel__thumb {
+    flex: none;
+    width: auto;
+    height: 42%;
   }
 
   .how-steps li {
@@ -7472,6 +7593,8 @@ tbody th {
   html.is-playing .player__banner {
     flex: 0 0 auto;
     margin-bottom: 0.4rem;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.9rem;
   }
 
   html.is-playing .player__layout {

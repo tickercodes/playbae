@@ -2,7 +2,7 @@ import { CARE_ROUNDS, HATCHLINGS, TRAIT_LABELS, TRAITS, type Hatchling, type Tra
 import { shuffledIndices } from '../../lib/random';
 import type { GameDefinition, PlayerId } from '../types';
 import { act, esc, isInt, isRecord, statusBar } from '../ui';
-import { art, artUrl } from './art';
+import { art, artUrl, artUrls } from './art';
 import {
   actions,
   bothIn,
@@ -63,6 +63,13 @@ const topTrait = (counts: Record<Trait, number>): Trait => TRAITS.reduce((best, 
 const eggFor = (round: number) => (round === 0 ? 'egg' : round < 3 ? 'egg-cracked' : 'egg-hatching');
 
 const hatchGame: GameDefinition<HatchDayState, HatchDayAction> = {
+  images: artUrls([
+    'egg',
+    'egg-cracked',
+    'egg-hatching',
+    ...CARE_ROUNDS.flatMap((round) => round.options.map((care) => `care-${care.id}`)),
+    ...HATCHLINGS.map((pet) => `pet-${pet.id}`),
+  ]),
   setup: (rng) => ({
     phase: 'care',
     round: 0,

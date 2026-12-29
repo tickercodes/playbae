@@ -1,11 +1,11 @@
 import type { PlayerId } from '../games/types';
 
-import muffinArt from '../assets/3d/char-card.png?url';
-import strawberryArt from '../assets/3d/char-heart.png?url';
+import muffinArt from '../assets/avatars/muffin.webp?url';
+import strawberryArt from '../assets/avatars/strawberry.webp?url';
 
 export const DEFAULT_PLAYER_NAMES = ['Muffin', 'Strawberry'] as const;
 
-const SEAT_AVATARS = [muffinArt, strawberryArt] as const;
+export const SEAT_AVATARS = [muffinArt, strawberryArt] as const;
 const SEAT_LABELS = ['Muffin', 'Strawberry'] as const;
 
 export function playerSeatMark(player: PlayerId): string {

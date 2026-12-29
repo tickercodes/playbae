@@ -1,7 +1,9 @@
 import type { GameSlug } from '../data/game-slugs';
+import { SEAT_AVATARS } from '../data/players';
+import { preloadImages, releaseImages } from '../lib/preload-images';
 import type { AnyGame } from './types';
 
-export const GAME_LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
+const LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
   'tic-tac-toe': () => import('./tic-tac-toe').then((m) => m.ticTacToe),
   'dots-and-boxes': () => import('./dots-and-boxes').then((m) => m.dotsAndBoxes),
   'memory-match': () => import('./memory-match').then((m) => m.memoryMatch),
@@ -38,3 +40,16 @@ export const GAME_LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
   'hatch-day': () => import('./keepsake/hatch-day').then((m) => m.hatchDay),
   'music-box': () => import('./keepsake/music-box').then((m) => m.musicBox),
 };
+
+export const GAME_LOADERS = Object.fromEntries(
+  Object.entries(LOADERS).map(([slug, load]) => [
+    slug,
+    async () => {
+      const game = await load();
+      const images = [...SEAT_AVATARS, ...(game.images ?? [])];
+      releaseImages(images);
+      preloadImages(images);
+      return game;
+    },
+  ]),
+) as Record<GameSlug, () => Promise<AnyGame>>;

@@ -11,6 +11,8 @@ const ART = new Map(Object.entries(files).map(([path, url]) => [path.slice(path.
 
 export const artUrl = (name: string): string | undefined => ART.get(name);
 
+export const artUrls = (names: readonly string[]): string[] => [...new Set(names)].flatMap((name) => ART.get(name) ?? []);
+
 /** A new `key` replays the entrance animation. */
 export function art(name: string, className: string, key?: string | number): string {
   const url = ART.get(name);
