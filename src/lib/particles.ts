@@ -1,8 +1,3 @@
-/**
- * Flat night-sky specks, scoped to the hosts that ask for them.
- * Hero and the bottom space panel only. No halo and no bloom.
- */
-
 interface Speck {
   x: number;
   y: number;

@@ -5,7 +5,6 @@ export type Pair<T> = [T, T];
 
 export const roll = (sides: number, rng: Rng): number => Math.floor(rng() * sides);
 
-/** Draws an unseen index, starting the deck over once every card has been used. */
 export function draw(size: number, seen: readonly number[], rng: Rng): { card: number; seen: number[] } {
   const used = seen.length >= size ? [] : seen;
   const open = Array.from({ length: size }, (_, i) => i).filter((i) => !used.includes(i));
@@ -17,7 +16,7 @@ export function setAt<T>(pair: Readonly<Pair<T>>, player: PlayerId, value: T): P
   return player === 0 ? [value, pair[1]] : [pair[0], value];
 }
 
-/** Decorative game art. A new `key` replays the entrance animation. */
+/** A new `key` replays the entrance animation. */
 export function art(src: string, className: string, key?: string | number): string {
   return `<img class="ad-art ${className}" src="${esc(src)}" alt="" draggable="false"${key === undefined ? '' : ` data-key="${esc(key)}"`} />`;
 }

@@ -7,10 +7,10 @@ import { TOPICS, type TopicSlug } from '../../data/topics';
 import { GAME_BY_SLUG } from '../../data/games';
 import type { GameSlug } from '../../data/game-slugs';
 import { itemList } from '../../lib/seo/schema';
+import { pageKeywords } from '../../lib/seo/meta';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  // Only topics with content get a page, so there are no thin, empty hubs.
   return (Object.keys(TOPICS) as TopicSlug[])
     .map((topic) => ({ topic, posts: posts.filter((p) => p.data.topic === topic) }))
     .filter(({ posts }) => posts.length > 0)
@@ -25,11 +25,13 @@ const { topic, posts } = Astro.props;
 const info = TOPICS[topic];
 const sorted = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const games = [...new Set(sorted.flatMap((p) => p.data.relatedGames))].slice(0, 3) as GameSlug[];
+const subject = /couple/i.test(info.label) ? info.label : `${info.label} for Couples`;
 ---
 
 <BaseLayout
-  title={`${info.label} for Couples: Guides & Ideas`}
-  description={info.description}
+  title={`${subject}: Guides & Ideas`}
+  description={`${info.description} Plus free couple games to try together.`}
+  keywords={pageKeywords([subject, `${info.label} ideas`], ['couple games', 'games for couples'])}
   pageType="CollectionPage"
   breadcrumbs={[{ name: 'Topics', path: '/topics/' }, { name: info.label, path: `/topics/${topic}/` }]}
   schema={[itemList(`${info.label} articles`, sorted.map((p) => ({ name: p.data.title, path: `/blog/${p.id}/` })))]}

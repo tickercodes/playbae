@@ -1,8 +1,9 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
+import { tableWrapPlugins } from './src/lib/markdown/table-wrap.ts';
 const site = process.env.SITE_URL ?? 'https://playbae.online';
 
-// https://astro.build/config
 export default defineConfig({
   site,
   trailingSlash: 'ignore',
@@ -18,6 +19,7 @@ export default defineConfig({
     '/games/slow-burn/': '/games/love-dice/',
   },
   markdown: {
+    processor: satteri({ hastPlugins: tableWrapPlugins }),
     shikiConfig: { theme: 'github-light' },
   },
   vite: {

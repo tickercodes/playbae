@@ -4,8 +4,11 @@ import type { AnyGame, PlayerId } from '../../games/types';
 import { RESTART_ATTR, scoreboard } from '../../games/ui';
 import { canRematch } from './rematch';
 import { cryptoRng } from '../random';
-import { morph } from './morph';
-import { layoutStage, releaseStage, splitStageLayout } from './stage-layout';
+import { layoutStage, paintStage, releaseStage, splitStageLayout } from './stage-layout';
+import { createGameSwitch } from './game-switch';
+import { createChatLog } from './chat-log';
+import { setLocalPlayLabel } from './local-play-label';
+import { fitPlayBoard, prepareMobileStage, zoneMobilePlay } from './mobile-play';
 import { bindWidgets, hydrateWidgets, stopWidgets } from './widgets';
 import { cleanText, MAX_CHAT, MAX_NAME } from '../multiplayer/protocol';
 import { parseRoomCode } from '../multiplayer/room-code';
@@ -83,7 +86,7 @@ function mount(root: HTMLElement): void {
     partnerName: q<HTMLInputElement>(root, '[data-partner-name]'),
     joinForm: q<HTMLFormElement>(root, '[data-join-form]'),
     playAgain: q<HTMLButtonElement>(root, '[data-play-again]'),
-    changeGame: q<HTMLSelectElement>(root, '[data-change-game]'),
+    changeGame: createGameSwitch(q(root, '[data-game-switch]')),
     leaveCard: q<HTMLElement>(root, '[data-leave-card]'),
     leaveConfirm: q<HTMLButtonElement>(root, '[data-leave-confirm]'),
     leaveCancel: q<HTMLButtonElement>(root, '[data-leave-cancel]'),
@@ -165,10 +168,69 @@ function mount(root: HTMLElement): void {
     }
   };
 
+  const syncPlayShell = () => {
+    const mobile = matchMedia('(max-width: 1079px)').matches;
+    const active = !ui.area.hidden && mobile;
+    document.documentElement.classList.toggle('is-playing', active);
+    if (!active) {
+      document.documentElement.style.removeProperty('--play-top');
+      return;
+    }
+    const header = document.querySelector('.site-header');
+    const top = header instanceof HTMLElement ? Math.round(header.getBoundingClientRect().height) : 65;
+    document.documentElement.style.setProperty('--play-top', `${top}px`);
+    window.scrollTo(0, 0);
+  };
+
+  const fitMobileBoards = () => {
+    const squares = [...ui.stage.querySelectorAll<HTMLElement>('.ck-board, .ttt-board, .db-board, .mm-board, .tap-pad, .tap-start, .bs-board')];
+    for (const board of squares) {
+      board.style.removeProperty('width');
+      board.style.removeProperty('height');
+    }
+    if (!document.documentElement.classList.contains('is-playing')) return;
+    const stageBox = ui.stage.getBoundingClientRect();
+    if (stageBox.height < 80 || stageBox.width < 80) return;
+    const gap = 8;
+    let reserved = 0;
+    for (const child of ui.stage.children) {
+      if (!(child instanceof HTMLElement) || child.hidden) continue;
+      if (child.matches('.ck-board, .ttt-board, .db-board, .mm-board, .tap-pad, .tap-start, .bs-pair, .bs-board')) continue;
+      reserved += child.getBoundingClientRect().height + gap;
+    }
+    const size = Math.floor(Math.min(stageBox.width, Math.max(140, stageBox.height - reserved)));
+    const pair = ui.stage.querySelector<HTMLElement>('.bs-pair:not(.bs-pair--pass)');
+    if (pair) {
+      const boards = [...pair.querySelectorAll<HTMLElement>('.bs-board')];
+      const each = Math.floor(Math.min(stageBox.width, Math.max(120, (stageBox.height - reserved - gap) / Math.max(1, boards.length))));
+      for (const board of boards) {
+        board.style.width = `${Math.min(each, stageBox.width)}px`;
+        board.style.height = `${Math.min(each, stageBox.width)}px`;
+      }
+      return;
+    }
+    for (const board of squares) {
+      board.style.width = `${size}px`;
+      board.style.height = `${size}px`;
+    }
+  };
+
+  const fitPlaySurface = () => {
+    const on = document.documentElement.classList.contains('is-playing');
+    zoneMobilePlay(ui.stage, on);
+    fitMobileBoards();
+    fitPlayBoard(ui.stage, on);
+  };
+
+  const paint = (html: string) => paintStage(ui.stage, splitStageLayout() ? html : prepareMobileStage(html));
+
   const show = (panel: 'lobby' | 'invite' | 'area') => {
     ui.lobby.hidden = panel !== 'lobby';
     ui.invite.hidden = panel !== 'invite';
     ui.area.hidden = panel !== 'area';
+    setLocalPlayLabel(panel === 'area' && local ? ui.mode.textContent : null);
+    syncPlayShell();
+    fitPlaySurface();
   };
 
   const setError = (kind: string | null) => {
@@ -182,6 +244,7 @@ function mount(root: HTMLElement): void {
     if (text) ui.banner.append(text);
   };
 
+  let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   const paintVoice = () => {
     const voice = getVoice();
     const start = root.querySelector<HTMLButtonElement>('[data-voice-start]');
@@ -196,7 +259,20 @@ function mount(root: HTMLElement): void {
     decline.hidden = voice.phase !== 'incoming';
     mute.hidden = voice.phase !== 'live';
     end.hidden = voice.phase !== 'live' && voice.phase !== 'calling';
-    mute.textContent = voice.muted ? 'Unmute' : 'Mute';
+    const muteLabel = voice.muted ? 'Unmute' : 'Mute';
+    q<HTMLElement>(mute, '.chat__voice-label').textContent = muteLabel;
+    mute.title = muteLabel;
+    start.title = voice.phase === 'blocked' ? voice.detail : 'Start voice call';
+    end.title = voice.phase === 'calling' ? `${voice.detail} End call` : 'End call';
+    const box = q<HTMLElement>(root, '[data-voice]');
+    box.dataset.phase = voice.phase;
+    box.toggleAttribute('data-muted', voice.muted);
+    if (status.textContent !== voice.detail) {
+      clearTimeout(noticeTimer);
+      const notice = voice.phase === 'idle' && voice.detail !== '';
+      box.toggleAttribute('data-notice', notice);
+      if (notice) noticeTimer = setTimeout(() => box.removeAttribute('data-notice'), 4000);
+    }
     status.textContent = voice.detail;
   };
 
@@ -207,7 +283,16 @@ function mount(root: HTMLElement): void {
     ui.playAgain.classList.toggle('btn--primary', ready);
   };
 
+  const syncLeaveOrigin = () => {
+    const card = ui.leaveCard;
+    card.style.setProperty('--leave-w', `${ui.leave.offsetWidth}px`);
+    card.style.setProperty('--leave-h', `${ui.leave.offsetHeight}px`);
+    // Commit the button-sized start shape before the open transition begins.
+    void getComputedStyle(card).clipPath;
+  };
+
   const setLeaveOpen = (open: boolean) => {
+    if (open) syncLeaveOrigin();
     ui.leaveCard.classList.toggle('is-open', open);
     ui.leaveCard.setAttribute('aria-hidden', open ? 'false' : 'true');
     ui.leave.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -215,17 +300,8 @@ function mount(root: HTMLElement): void {
     else ui.leave.focus();
   };
 
-  const paintChat = () => {
-    ui.chatLog.replaceChildren(
-      ...getChat().map((line) => {
-        const li = document.createElement('li');
-        li.className = `chat__msg chat__msg--${line.from}`;
-        li.textContent = line.text;
-        return li;
-      }),
-    );
-    ui.chatLog.scrollTop = ui.chatLog.scrollHeight;
-  };
+  const chatLog = createChatLog(ui.chatLog);
+  const paintChat = () => chatLog.paint(getChat());
 
   const render = () => {
     const current = session();
@@ -234,35 +310,38 @@ function mount(root: HTMLElement): void {
     clearTimeout(autoTimer);
     // Checked on render, so it also covers a partner switching the room to an adult game.
     if (isAdultGame(current.slug()) && !adultConfirmed) {
-      releaseStage(ui.stage);
       const gateNames = current.names();
-      morph(ui.stage, `${scoreboard(gateNames, [0, 0], current.viewer)}${ADULT_GATE}`);
+      paint(`${scoreboard(gateNames, [0, 0], current.viewer)}${ADULT_GATE}`);
       renderedSlug = null;
-      layoutStage(ui.stage);
+      fitPlaySurface();
       return;
     }
     if (state === null) {
       releaseStage(ui.stage);
       ui.stage.innerHTML = '<p class="g-status g-status--wait">Syncing with your partner…</p>';
       layoutStage(ui.stage);
+      fitPlaySurface();
       return;
     }
 
     try {
-      releaseStage(ui.stage);
       const activeSlug = current.slug();
       if (renderedSlug !== activeSlug) {
+        releaseStage(ui.stage);
         ui.stage.replaceChildren();
         renderedSlug = activeSlug;
       }
-      morph(ui.stage, game.view(state, { viewer: current.viewer, names: current.names() }));
-      layoutStage(ui.stage);
-      hydrateWidgets(ui.stage, current);
+      paint(game.view(state, { viewer: current.viewer, names: current.names() }));
       syncBarControls();
+      // Canvases measure their box, so the surface is sized before widgets start.
+      fitPlaySurface();
+      hydrateWidgets(ui.stage, current);
     } catch (err) {
       console.error(err);
+      releaseStage(ui.stage);
       ui.stage.innerHTML = '<p class="g-status">Something went wrong displaying the game. Start a new game to continue.</p>';
       layoutStage(ui.stage);
+      fitPlaySurface();
       return;
     }
 
@@ -278,15 +357,12 @@ function mount(root: HTMLElement): void {
     ui.mode.textContent = modeLabel;
     ui.mode.classList.toggle('player__mode--local', !withChat);
     ui.chat.hidden = !withChat;
-    ui.leave.textContent = withChat ? 'Disconnect' : 'Leave';
+    ui.leave.textContent = withChat ? 'Disconnect' : 'Exit';
     ui.changeGame.value = session()?.slug() ?? slug;
     paintChat();
     setBanner(getVisit().banner);
     show('area');
     render();
-    if (matchMedia('(max-width: 760px)').matches) {
-      ui.area.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }
   };
 
   const syncFromVisit = () => {
@@ -466,7 +542,7 @@ function mount(root: HTMLElement): void {
     }
     current.restart();
   });
-  ui.changeGame.addEventListener('change', () => {
+  ui.changeGame.onChange(() => {
     const next = ui.changeGame.value as GameSlug;
     const current = session();
     if (!current || !GAME_SLUGS.includes(next) || next === current.slug()) {
@@ -527,6 +603,9 @@ function mount(root: HTMLElement): void {
   }
 
   bindWidgets(ui.stage, () => session());
+  if (slug === 'music-box' && location.hash.startsWith('#tune=')) {
+    void import('./keepsake').then((mod) => mod.mountSharedTune(root));
+  }
 
   ui.stage.addEventListener('click', (e) => {
     const target = e.target instanceof Element ? e.target : null;
@@ -542,6 +621,10 @@ function mount(root: HTMLElement): void {
     const el = target?.closest<HTMLElement>('[data-act]');
     if (!el || !session() || (el as HTMLButtonElement).disabled || el.hasAttribute('data-auto')) return;
     session()?.dispatch(JSON.parse(el.dataset.act!), el.dataset.as ? (Number(el.dataset.as) as PlayerId) : undefined);
+    // A shared phone reuses the same buttons for the next player. Leaving focus
+    // or a stuck hover on the tapped card would show what the first player picked.
+    const active = document.activeElement;
+    if (session()?.viewer === 'both' && active instanceof HTMLElement && ui.stage.contains(active)) active.blur();
   });
 
   ui.chatForm.addEventListener('submit', (e) => {
@@ -566,11 +649,23 @@ function mount(root: HTMLElement): void {
   root.querySelector('[data-voice-mute]')?.addEventListener('click', () => toggleMute());
   root.querySelector('[data-voice-end]')?.addEventListener('click', () => endVoice());
 
+  const onViewportChange = () => {
+    syncPlayShell();
+    const current = session();
+    if (!current) return;
+    fitPlaySurface();
+    hydrateWidgets(ui.stage, current);
+  };
   matchMedia('(min-width: 1080px)').addEventListener('change', () => {
+    syncPlayShell();
     if (!session()) return;
     releaseStage(ui.stage);
-    layoutStage(ui.stage, splitStageLayout());
+    ui.stage.replaceChildren();
+    stopWidgets();
+    render();
+    paintChat();
   });
+  window.addEventListener('resize', onViewportChange);
 
   const joinCode = new URL(location.href).searchParams.get('join');
   void restoreVisit().then(() => {
@@ -583,6 +678,13 @@ function mount(root: HTMLElement): void {
     stopWidgets();
     stopVisit?.();
     stopVoice();
+    setLocalPlayLabel(null);
+    document.documentElement.classList.remove('is-playing');
+    document.documentElement.style.removeProperty('--play-top');
+    window.removeEventListener('resize', onViewportChange);
+    ui.changeGame.destroy();
+    chatLog.destroy();
+    clearTimeout(noticeTimer);
   }, { once: true });
 }
 

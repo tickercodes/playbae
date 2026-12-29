@@ -24,8 +24,8 @@ export interface StripState {
   streak: number;
   last: 'right' | 'wrong' | null;
   layers: Pair<number>;
-  /** Who has to pay up, and the dare they chose instead of a layer. */
   loser: PlayerId | null;
+  /** Dare the loser chose instead of losing a layer. */
   dare: number | null;
   seen: number[];
 }
@@ -50,7 +50,6 @@ export const stripHighLow: GameDefinition<StripState, StripAction> = {
     }
     if (state.loser === null) return state;
     if (action.type === 'done' || action.type === 'skip') return state.dare === null ? state : { ...state, loser: null, dare: null, last: null };
-    // Only the player who lost decides how to pay.
     if (player !== state.loser || state.dare !== null) return state;
     if (action.type === 'strip') return { ...state, layers: setAt(state.layers, player, state.layers[player] - 1), loser: null, last: null };
     const picked = draw(BIG_DARES.length, state.seen, rng);

@@ -104,22 +104,33 @@ function answerLimit(kind: SenseKind): [number, number] {
 }
 
 function prompt(kind: SenseKind, round: SenseRound): string {
-  if (kind === 'dots') return 'Estimate the dots before they vanish.';
-  if (kind === 'land') return 'Watch the arc, then slide along the ground and release where it lands.';
+  if (kind === 'dots') return 'Estimate the balls before they vanish.';
+  if (kind === 'land') return 'Watch the arc, then slide the marker to where it lands.';
   if (kind === 'angle') return `Turn the arm to ${round.angle}°.`;
   if (kind === 'beat') return 'Listen to the beat, then keep tapping it.';
-  return `Slide to mark ${round.label} of the way along the line, then release.`;
+  return `Slide the marker ${round.label} of the way along the line.`;
+}
+
+function slider(label: string, lock: string, live: boolean, value: number): string {
+  const off = live ? '' : 'disabled';
+  return `<div class="sense-controls">
+    <input class="sense-slider" type="range" min="0" max="1000" step="1" value="${value}" data-sense-slider aria-label="${label}" ${off} />
+    ${live ? `<button type="button" class="btn btn--primary sense-lock" data-sense-lock>${lock}</button>` : ''}
+  </div>`;
 }
 
 function board(state: SenseState, live: boolean, seat: PlayerId): string {
   const round = state.rounds[state.round]!;
   const as = ` data-as="${seat}"`;
   const on = live ? '1' : '0';
+  // The live flag is part of the key so a locked board is rebuilt with its saved answer.
+  const key = `${state.kind}-${state.round}-${seat}-${on}`;
+  const shown = Math.max(0, state.answers[seat] ?? 500);
   if (state.kind === 'dots') {
     const dots = esc(JSON.stringify(round.dots ?? []));
-    return `<div class="sense-board" data-dots data-key="dots-${state.round}-${seat}" data-spots="${dots}" data-live="${on}"${as}>
+    return `<div class="sense-board sense-board--dots" data-dots data-key="${key}" data-spots="${dots}" data-live="${on}"${as}>
       <div class="sense-dots-stage">
-        <canvas class="sense-canvas" width="800" height="500" aria-label="Dot field"></canvas>
+        <canvas class="sense-canvas" width="800" height="500" aria-label="Ball field"></canvas>
         <p class="sense-countdown" data-dots-countdown aria-live="polite"></p>
         <div class="sense-progress" data-dots-progress aria-hidden="true"><span></span></div>
       </div>
@@ -132,34 +143,42 @@ function board(state: SenseState, live: boolean, seat: PlayerId): string {
   if (state.kind === 'land') {
     const flight = esc(JSON.stringify(round.flight));
     const x0 = round.flight?.x0 ?? 72;
-    return `<button type="button" class="sense-board sense-land" data-land data-key="land-${state.round}-${seat}" data-flight="${flight}" data-live="${on}"${as} ${live ? '' : 'disabled'}>
-      <span class="sense-sky" data-land-sky>
-        <span class="sense-launch" style="left:${(x0 / 1000) * 100}%"></span>
-      </span>
-      <span class="sense-ground"></span>
-      <span class="sense-marker" data-land-marker hidden></span>
-      <span class="sense-hint" data-land-hint>Slide along the ground, release to lock in</span>
-    </button>`;
+    return `<div class="sense-board sense-board--land" data-land data-key="${key}" data-flight="${flight}" data-live="${on}"${as}>
+      <div class="sense-land" data-sense-field>
+        <span class="sense-sky" data-land-sky>
+          <span class="sense-launch" style="left:${(x0 / 1000) * 100}%"></span>
+          <span class="sense-ball" style="left:${(x0 / 1000) * 100}%;bottom:0"></span>
+        </span>
+        <span class="sense-ground"></span>
+        <span class="sense-marker" data-sense-marker style="left:${shown / 10}%"></span>
+        <span class="sense-hint" data-land-hint>${live ? 'Watch the ball…' : 'Locked in'}</span>
+      </div>
+      ${slider('Landing spot', 'Lock landing', live, shown)}
+    </div>`;
   }
   if (state.kind === 'angle') {
-    return `<div class="sense-board sense-board--angle" data-angle data-key="angle-${state.round}-${seat}" data-target="${round.angle}" data-live="${on}"${as}>
+    return `<div class="sense-board sense-board--angle" data-angle data-key="${key}" data-target="${round.angle}" data-value="${state.answers[seat] ?? 0}" data-live="${on}"${as}>
       <div class="sense-dial" data-angle-dial>
         <span class="sense-base"></span>
         <span class="sense-arm" data-angle-arm></span>
       </div>
-      <button type="button" class="btn btn--primary" data-angle-lock ${live ? '' : 'disabled'}>Lock angle</button>
+      ${live ? '<button type="button" class="btn btn--primary sense-lock" data-angle-lock>Lock angle</button>' : ''}
     </div>`;
   }
   if (state.kind === 'beat') {
-    return `<button type="button" class="sense-board tap-pad" data-beat data-key="beat-${state.round}-${seat}" data-gap="${round.gap}" data-live="${on}"${as} ${live ? '' : 'disabled'}>
+    return `<button type="button" class="sense-board tap-pad" data-beat data-key="${key}" data-gap="${round.gap}" data-live="${on}"${as} ${live ? '' : 'disabled'}>
       <strong data-beat-label>Listen</strong>
       <span data-beat-count>0 / 6</span>
     </button>`;
   }
-  return `<button type="button" class="sense-board sense-split" data-split data-key="split-${state.round}-${seat}" data-live="${on}"${as} ${live ? '' : 'disabled'}>
-    <span class="sense-track"><span class="sense-mark" data-split-mark hidden></span></span>
-    <span class="sense-hint">Slide to ${esc(round.label ?? '')}, release to lock in</span>
-  </button>`;
+  return `<div class="sense-board sense-split" data-split data-key="${key}" data-live="${on}"${as}>
+    <div class="sense-split__field" data-sense-field>
+      <strong class="sense-fraction">${esc(round.label ?? '')}</strong>
+      <span class="sense-hint">of the way along the line</span>
+      <span class="sense-track" style="--at:${shown / 10}%"><span class="sense-mark" data-sense-marker style="left:${shown / 10}%"></span></span>
+    </div>
+    ${slider('Marker position', 'Lock split', live, shown)}
+  </div>`;
 }
 
 function makeGame(kind: SenseKind): GameDefinition<SenseState, SenseAction> {
@@ -210,7 +229,7 @@ function makeGame(kind: SenseKind): GameDefinition<SenseState, SenseAction> {
         return `${scoreboard(names, state.scores, viewer, undefined, 'rounds', state.roundWinner === 'draw' ? undefined : state.roundWinner)}
           ${roundWinBanner(state.roundWinner, viewer, names)}
           ${matchLine}
-          <p class="g-muted">Round ${state.round + 1} of ${ROUNDS}</p>
+          <p class="g-progress">Round ${state.round + 1} of ${ROUNDS}</p>
           ${board(state, false, seat)}
           ${actions}`;
       }
@@ -230,7 +249,7 @@ function makeGame(kind: SenseKind): GameDefinition<SenseState, SenseAction> {
         : '';
       return `${scoreboard(names, state.scores, viewer, waiting ? undefined : seat, 'rounds')}
         ${status}${pass}
-        <p class="g-muted">Round ${state.round + 1} of ${ROUNDS}</p>
+        <p class="g-progress">Round ${state.round + 1} of ${ROUNDS}</p>
         ${board(state, live, seat)}`;
     },
   };

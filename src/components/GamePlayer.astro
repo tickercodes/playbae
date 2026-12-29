@@ -1,12 +1,18 @@
 ---
 import '../styles/after-dark.css';
-import { GAMES, type GameInfo } from '../data/games';
-import { isAdultGame } from '../data/game-slugs';
+import '../styles/keepsake.css';
+import '../styles/mobile-play.css';
+import { CATEGORY_LABELS, GAMES, type GameCategory, type GameInfo } from '../data/games';
 
 interface Props {
   game: GameInfo;
 }
 const { game } = Astro.props;
+const REACTIONS = ['❤️', '😂', '😮', '🔥', '🥺', '😘', '😭', '😡', '👍', '🎉', '🤔', '😎'];
+const PHONE = 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z';
+const groups = (Object.keys(CATEGORY_LABELS) as GameCategory[])
+  .map((category) => ({ category, label: CATEGORY_LABELS[category], games: GAMES.filter((option) => option.category === category) }))
+  .filter((group) => group.games.length > 0);
 ---
 
 <section class="player" data-player data-game={game.slug} data-title={game.title} aria-label={`Play ${game.title}`}>
@@ -71,52 +77,99 @@ const { game } = Astro.props;
       <span class="player__mode" data-mode></span>
       <span class="player__bar-actions">
         <button type="button" class="btn btn--small" data-play-again>Play again</button>
-        <label class="player__switch">
-          <span class="visually-hidden">Change game</span>
-          <select data-change-game aria-label="Change game">
-            {GAMES.map((option) => (
-              <option value={option.slug} selected={option.slug === game.slug}>{option.title}{isAdultGame(option.slug) ? ' (18+)' : ''}</option>
-            ))}
-          </select>
-        </label>
+        <div class="player__switch" data-game-switch data-value={game.slug}>
+          <button type="button" class="game-switch__toggle" data-switch-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls={`switch-${game.slug}`}>
+            <span class="visually-hidden">Change game: </span>
+            <span class="game-switch__label" data-switch-label>{game.title}</span>
+            <svg class="game-switch__chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.2 1.4 6 6.2 10.8 1.4" /></svg>
+          </button>
+          <div class="game-switch__menu" id={`switch-${game.slug}`} data-switch-menu inert>
+            <div class="game-switch__head">
+              <button type="button" class="game-switch__current" data-switch-close aria-label="Close game menu">
+                <span class="game-switch__label" data-switch-current>{game.title}</span>
+                <svg class="game-switch__chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.2 1.4 6 6.2 10.8 1.4" /></svg>
+              </button>
+              <div class="game-switch__search" data-switch-searchbox>
+                <input class="game-switch__query" type="search" data-switch-query aria-label="Search games" placeholder="Search games…" autocomplete="off" spellcheck="false" enterkeyhint="go" tabindex="-1" />
+                <button type="button" class="game-switch__search-btn" data-switch-search aria-label="Search games" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+                </button>
+              </div>
+            </div>
+            <p class="game-switch__empty" data-switch-empty role="status" hidden>No games found</p>
+            <div class="game-switch__list" role="listbox" aria-label="Change game" data-switch-list>
+              {groups.map((group, i) => (
+                <div class="game-switch__group" role="group" aria-labelledby={`switch-${game.slug}-${group.category}`} style={`--i:${i}`}>
+                  <p class="game-switch__heading" id={`switch-${game.slug}-${group.category}`}>{group.label}</p>
+                  {group.games.map((option) => (
+                    <button type="button" class="game-switch__option" role="option" tabindex="-1" data-switch-option={option.slug} aria-selected={option.slug === game.slug ? 'true' : 'false'}>
+                      {option.title}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
         <span class="player__leave-anchor">
           <button type="button" class="btn btn--small btn--danger" data-leave aria-expanded="false" aria-controls={`leave-${game.slug}`}>Disconnect</button>
           <div class="player-leave-card" id={`leave-${game.slug}`} data-leave-card role="dialog" aria-modal="true" aria-labelledby={`leave-title-${game.slug}`} aria-hidden="true">
-            <p class="player-leave-card__title" id={`leave-title-${game.slug}`}>Leave this game?</p>
+            <p class="player-leave-card__title" id={`leave-title-${game.slug}`}>Exit this game?</p>
             <p class="player-leave-card__copy muted">You will need a new code to play together again.</p>
             <div class="player-leave-card__actions">
               <button type="button" class="btn btn--small" data-leave-cancel>Stay</button>
-              <button type="button" class="btn btn--small btn--danger" data-leave-confirm>Leave</button>
+              <button type="button" class="btn btn--small btn--danger" data-leave-confirm>Exit</button>
             </div>
           </div>
         </span>
       </span>
     </div>
     <p class="player__banner" data-banner role="alert" hidden></p>
-    <div class="player__layout">
+    <div class="player__layout" style={`--react-count:${REACTIONS.length}`}>
       <div class="g-stage" data-stage></div>
       <aside class="chat" data-chat hidden aria-label="Chat with your partner">
         <header class="chat__head">
           <strong>Chat</strong>
           <span>Never saved</span>
         </header>
-        <div class="chat__voice" data-voice>
-          <button type="button" class="btn btn--small" data-voice-start>Voice</button>
-          <button type="button" class="btn btn--small btn--primary" data-voice-accept hidden>Accept</button>
-          <button type="button" class="btn btn--small btn--ghost" data-voice-decline hidden>Decline</button>
-          <button type="button" class="btn btn--small" data-voice-mute hidden>Mute</button>
-          <button type="button" class="btn btn--small btn--ghost" data-voice-end hidden>End</button>
-          <span class="chat__voice-status" data-voice-status role="status"></span>
-        </div>
         <ol class="chat__log" data-chat-log aria-live="polite"></ol>
         <div class="chat__reactions">
-          {['❤️', '😂', '😮', '🔥', '🥺', '😘', '😭', '😡', '👍', '🎉', '🤔', '😎'].map((r) => <button type="button" data-react={r} aria-label={`Send ${r}`}>{r}</button>)}
+          {REACTIONS.map((r) => <button type="button" data-react={r} aria-label={`Send ${r}`}>{r}</button>)}
         </div>
-        <form class="chat__form" data-chat-form>
-          <label class="visually-hidden" for={`chat-${game.slug}`}>Message</label>
-          <input id={`chat-${game.slug}`} type="text" maxlength="400" autocomplete="off" placeholder="Message…" />
-          <button type="submit" class="btn btn--small">Send</button>
-        </form>
+        <span class="chat__voice-status" data-voice-status role="status"></span>
+        <div class="chat__composer">
+          <div class="chat__voice" data-voice data-phase="idle">
+            <button type="button" class="btn btn--small" data-voice-start title="Start voice call">
+              <svg class="chat__voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PHONE} /></svg>
+              <span class="chat__voice-label visually-hidden">Voice</span>
+            </button>
+            <button type="button" class="btn btn--small btn--primary" data-voice-accept title="Accept call" hidden>
+              <svg class="chat__voice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PHONE} /></svg>
+              <span class="chat__voice-label visually-hidden">Accept</span>
+            </button>
+            <button type="button" class="btn btn--small btn--ghost" data-voice-decline title="Decline call" hidden>
+              <svg class="chat__voice-icon chat__voice-icon--hangup" viewBox="0 0 24 24" aria-hidden="true"><path d={PHONE} /></svg>
+              <span class="chat__voice-label visually-hidden">Decline</span>
+            </button>
+            <button type="button" class="btn btn--small" data-voice-mute title="Mute" hidden>
+              <svg class="chat__voice-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4" />
+                <path class="chat__voice-slash" d="M3 3l18 18" />
+              </svg>
+              <span class="chat__voice-label visually-hidden">Mute</span>
+            </button>
+            <button type="button" class="btn btn--small btn--ghost" data-voice-end title="End call" hidden>
+              <svg class="chat__voice-icon chat__voice-icon--hangup" viewBox="0 0 24 24" aria-hidden="true"><path d={PHONE} /></svg>
+              <span class="chat__voice-label visually-hidden">End</span>
+            </button>
+          </div>
+          <form class="chat__form" data-chat-form>
+            <label class="visually-hidden" for={`chat-${game.slug}`}>Message</label>
+            <input id={`chat-${game.slug}`} type="text" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Message…" />
+            <button type="submit" class="btn btn--small">Send</button>
+          </form>
+        </div>
       </aside>
     </div>
   </div>

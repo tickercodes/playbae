@@ -40,7 +40,6 @@ function boxClosed(h: Owner[], v: Owner[], r: number, c: number): boolean {
   return h[r * N + c] !== null && h[(r + 1) * N + c] !== null && v[r * (N + 1) + c] !== null && v[r * (N + 1) + c + 1] !== null;
 }
 
-/** Boxes that touch the given edge. */
 function adjacentBoxes(dir: 'h' | 'v', index: number): Array<[number, number]> {
   if (dir === 'h') {
     const r = Math.floor(index / N);
@@ -97,7 +96,6 @@ export const dotsAndBoxes: GameDefinition<DotsState, DotsAction> = {
       points,
       winner,
       draw: finished && winner === null,
-      // Completing a box earns another move.
       turn: claimed > 0 || finished ? player : other(player),
       scores,
     };

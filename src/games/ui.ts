@@ -18,7 +18,6 @@ export function act(action: unknown, as?: PlayerId): string {
 
 export const RESTART_ATTR = 'data-restart';
 
-/** True when this viewer may act for `player`. */
 export function canAct(viewer: Viewer, player: PlayerId): boolean {
   return viewer === 'both' || viewer === player;
 }
@@ -55,6 +54,25 @@ export function scoreboard(
   pieces?: readonly [string, string],
 ): string {
   const dormant = scores[0] === 0 && scores[1] === 0;
+  const stat = (p: PlayerId) =>
+    dormant
+      ? `<strong class="is-dormant" data-key="0" aria-hidden="true"></strong>`
+      : `<strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong>`;
+  return seatCards(names, viewer, stat, active, winner, pieces);
+}
+
+export function playerCards(names: readonly [string, string], viewer: Viewer, active?: PlayerId): string {
+  return seatCards(names, viewer, () => '', active);
+}
+
+function seatCards(
+  names: readonly [string, string],
+  viewer: Viewer,
+  stat: (p: PlayerId) => string,
+  active?: PlayerId,
+  winner?: PlayerId | 'draw',
+  pieces?: readonly [string, string],
+): string {
   const seat = (p: PlayerId) => {
     const turn =
       active === p
@@ -63,15 +81,11 @@ export function scoreboard(
     const piece = pieces ? `<span class="g-score__piece">${esc(pieces[p])}</span>` : '';
     const label = `<span class="g-score__label"><span class="g-score__name">${seatLabel(names, p, viewer)}</span>${piece}</span>`;
     const cls = `g-score g-score--p${p}${active === p ? ' is-active' : ''}${winner === p ? ` is-winner--p${p}` : ''}${viewer === p ? ' is-you' : ''}`;
-    const stat = dormant
-      ? `<strong class="is-dormant" data-key="0" aria-hidden="true"></strong>`
-      : `<strong data-key="${scores[p]}" aria-label="${scores[p]} ${unit}">${scores[p]}</strong>`;
-    return `<div class="${cls}">${turn}<div class="g-score__cluster">${playerSeatMark(p)}${label}</div>${stat}</div>`;
+    return `<div class="${cls}">${turn}<div class="g-score__cluster">${playerSeatMark(p)}${label}</div>${stat(p)}</div>`;
   };
   return `<div class="g-scoreboard">${seat(0)}${seat(1)}</div>`;
 }
 
-/** Rail hint for the active seat. Turn is shown on the score tile; this is the name plus move hint. */
 export function turnBanner(turn: PlayerId, viewer: Viewer, names: readonly [string, string], hint: string, waiting = 'Waiting for their move'): string {
   const mine = canAct(viewer, turn);
   const who = viewer === 'both' ? esc(names[turn]) : mine ? 'You' : esc(names[turn]);
@@ -79,7 +93,6 @@ export function turnBanner(turn: PlayerId, viewer: Viewer, names: readonly [stri
   return `<div class="g-turn g-turn--p${turn}${mine ? ' is-yours' : ''}" role="status" aria-live="polite">${playerSeatMark(turn)}<strong>${who}</strong><span>${detail}</span></div>`;
 }
 
-/** Which pieces belong to this device. Shared phones see both colors. */
 export function seatSides(viewer: Viewer, names: readonly [string, string], pieces: readonly [string, string]): string {
   if (viewer === 'both') {
     return `<p class="g-sides"><span>${playerSeatMark(0)}${esc(names[0])} · ${esc(pieces[0])}</span><span>${playerSeatMark(1)}${esc(names[1])} · ${esc(pieces[1])}</span></p>`;
@@ -88,7 +101,6 @@ export function seatSides(viewer: Viewer, names: readonly [string, string], piec
   return `<p class="g-sides"><span>${playerSeatMark(viewer)}You · ${esc(pieces[viewer])}</span><span>${playerSeatMark(foe)}${seatLabel(names, foe, viewer)} · ${esc(pieces[foe])}</span></p>`;
 }
 
-/** Status line for alternating-turn games that end in a win or a draw. */
 export function turnStatus(
   game: { winner: PlayerId | null; draw: boolean; turn: PlayerId },
   viewer: Viewer,

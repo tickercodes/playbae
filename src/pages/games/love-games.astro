@@ -5,8 +5,12 @@ import Faq from '../../components/Faq.astro';
 import { GAME_BY_SLUG } from '../../data/games';
 import type { GameSlug } from '../../data/game-slugs';
 import { faqPage, itemList } from '../../lib/seo/schema';
+import TableWrap from '../../components/TableWrap.astro';
 
 const picks: Array<{ slug: GameSlug; vibe: string; why: string }> = [
+  { slug: 'another-us', vibe: 'A lifetime together', why: 'Live a whimsical life in another universe and keep the story you made.' },
+  { slug: 'hatch-day', vibe: 'Cute and quick', why: 'Raise one mystery egg together and meet the creature you shaped.' },
+  { slug: 'music-box', vibe: 'Make something sweet', why: 'Write half a song each and hear your duet for the first time together.' },
   { slug: '36-questions', vibe: 'Deep connection', why: 'The classic three sets of questions that build closeness, turn by turn.' },
   { slug: 'love-language-quiz', vibe: 'Learn how you love', why: 'Compare love language results and talk about what each score means for you.' },
   { slug: 'would-you-rather', vibe: 'Playful choices', why: 'Secret picks and a match percentage spark easy, flirty conversation.' },
@@ -74,7 +78,7 @@ const keywords = ['love games', 'love games for couples', 'romantic games for co
 
     <section class="section prose">
       <h2>Which love game fits your night?</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <thead>
             <tr><th>Game</th><th>Vibe</th><th>Why couples love it</th></tr>
@@ -93,7 +97,7 @@ const keywords = ['love games', 'love games for couples', 'romantic games for co
             }
           </tbody>
         </table>
-      </div>
+      </TableWrap>
     </section>
 
     <section class="section">

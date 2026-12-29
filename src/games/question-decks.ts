@@ -3,7 +3,7 @@ import { thirtySixQuestions } from '../data/decks/thirty-six-questions';
 import { deepQuestions } from '../data/decks/deep-questions';
 import { flirtyQuestions } from '../data/decks/flirty-questions';
 import { shuffledIndices } from '../lib/random';
-import { act, esc, isRecord, other, scoreboard, seatLabel } from './ui';
+import { act, esc, isRecord, other, playerCards, seatLabel } from './ui';
 
 export interface DeckState {
   order: number[];
@@ -44,14 +44,12 @@ export function createQuestionDeck(config: DeckConfig): GameDefinition<DeckState
     isAction: (v): v is DeckAction => isRecord(v) && (v.type === 'next' || v.type === 'prev' || v.type === 'shuffle'),
 
     view(state, { viewer, names }) {
-      const cardsSeen: [number, number] = [state.index, state.index];
       if (state.index >= total) {
-        return `${scoreboard(names, [total, total], viewer, undefined, 'cards')}<div class="g-result"><h3>You finished the deck</h3><p>${esc(config.closing)}</p></div>
+        return `${playerCards(names, viewer)}<div class="g-result"><h3>You finished the deck</h3><p>${esc(config.closing)}</p></div>
           <div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'shuffle' })}>Start over</button></div>`;
       }
       const card = config.cards[state.order[state.index]!]!;
-      const pct = Math.round((state.index / total) * 100);
-      return `${scoreboard(names, cardsSeen, viewer, state.first, 'cards')}<div class="g-meter" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${state.index}" aria-label="Deck progress"><span style="width:${pct}%"></span></div>
+      return `${playerCards(names, viewer, state.first)}
         <p class="g-progress">Card ${state.index + 1} of ${total}</p>
         <article class="deck-card" data-key="${state.order[state.index]}" aria-live="polite">
           ${card.eyebrow ? `<span class="deck-card__tag">${esc(card.eyebrow)}</span>` : ''}

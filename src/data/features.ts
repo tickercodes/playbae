@@ -15,7 +15,7 @@ export const FEATURES: Feature[] = [
   {
     slug: 'private-game-rooms',
     title: 'Private game rooms',
-    seoTitle: 'Private Game Rooms for Couples: Play With a Code, Nothing Stored',
+    seoTitle: 'Private Game Rooms for Couples: Play With a Code',
     description:
       'Create a private room, share a 6 character code and play live with your partner. Peer to peer connection, no accounts, no game data stored on any server.',
     intro:
@@ -71,7 +71,7 @@ export const FEATURES: Feature[] = [
   {
     slug: 'no-signup',
     title: 'No signup, no tracking',
-    seoTitle: 'Couple Games With No Signup: Free, Private, Nothing Stored',
+    seoTitle: 'Couple Games With No Signup: Free and Private',
     description:
       'PlayBae has no accounts, no cookies for tracking and no stored game history. Open a game and play; your relationship stays your business.',
     intro:
@@ -105,7 +105,7 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'browser-games-vs-couple-apps',
     title: 'Browser couple games vs couple apps',
-    seoTitle: 'Browser Couple Games vs Couple Apps: Which Should You Use?',
+    seoTitle: 'Browser Couple Games vs Couple Apps: Which to Use?',
     description:
       'Should you download a couple app or play couple games in the browser? An honest comparison of setup, privacy, cost and features.',
     verdict:

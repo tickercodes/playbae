@@ -1,34 +1,83 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <style>
+      @font-face {
+        font-family: 'Archivo';
+        src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+      @font-face {
+        font-family: 'Figtree';
+        src: url('../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
+        font-weight: 300 900;
+      }
       html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
       body {
-        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 72px;
+        font-family: 'Figtree', sans-serif;
+        color: #f4f7ec;
         background:
-          radial-gradient(60% 80% at 90% 10%, #ffd0e1 0%, transparent 60%),
-          radial-gradient(55% 75% at 5% 95%, #ddd9ff 0%, transparent 60%),
-          #fff8fa;
-        color: #1f1724;
-        display: flex; flex-direction: column; justify-content: center; padding: 0 90px; box-sizing: border-box;
+          radial-gradient(40% 60% at 82% 40%, rgb(92 124 255 / 34%), transparent 70%),
+          radial-gradient(34% 50% at 92% 92%, rgb(255 79 99 / 26%), transparent 70%),
+          radial-gradient(40% 50% at 10% 10%, rgb(207 253 81 / 8%), transparent 70%),
+          #0c1202;
       }
-      .logo { display: flex; align-items: center; gap: 18px; font-size: 46px; }
-      .logo b { color: #e11d63; }
-      .mark { width: 72px; height: 72px; border-radius: 20px; background: #e11d63; display: grid; place-items: center; }
-      h1 { font-size: 78px; line-height: 1.05; margin: 36px 0 24px; letter-spacing: -0.02em; max-width: 900px; }
-      h1 span { color: #e11d63; }
-      p { font-size: 32px; color: #6b5c70; margin: 0; }
-      .emoji { position: absolute; right: 80px; top: 70px; font-size: 72px; letter-spacing: 10px; }
+      .logo { display: flex; align-items: center; gap: 14px; font-size: 42px; font-weight: 800; letter-spacing: -0.02em; }
+      h1 {
+        max-width: 640px;
+        margin: 34px 0 30px;
+        font-family: 'Archivo', sans-serif;
+        font-size: 104px;
+        font-weight: 900;
+        font-stretch: 72%;
+        line-height: 0.94;
+        text-transform: uppercase;
+      }
+      h1 span { color: #cffd51; }
+      .pill {
+        align-self: flex-start;
+        padding: 16px 28px;
+        border-radius: 999px;
+        background: linear-gradient(0deg, #cffd51 0%, #fdf651 100%);
+        color: #000;
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .tile {
+        position: absolute;
+        overflow: hidden;
+        border-radius: 28%;
+        box-shadow: 0 30px 60px -20px rgb(0 0 0 / 70%), 0 0 0 1px rgb(255 255 255 / 18%);
+      }
+      .tile img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 10%; box-sizing: border-box; }
+      .t1 { left: 760px; top: 58px; width: 230px; height: 230px; transform: rotate(-10deg); background: linear-gradient(160deg, #ff9ad8 0%, #ff3d9c 100%); }
+      .t2 { left: 950px; top: 190px; width: 210px; height: 210px; transform: rotate(9deg); background: linear-gradient(160deg, #4de1ff 0%, #3d6bff 100%); }
+      .t3 { left: 730px; top: 320px; width: 250px; height: 250px; transform: rotate(5deg); background: linear-gradient(160deg, #fff06a 0%, #ffb020 100%); }
     </style>
   </head>
   <body>
     <div class="logo">
-      <div class="mark"><svg width="44" height="44" viewBox="16 16 32 36"><path fill="#fff" d="M32 50s-16-9.6-16-21.3C16 22.5 20.7 18 26.2 18c2.6 0 4.6 1.2 5.8 3 1.2-1.8 3.2-3 5.8-3C43.3 18 48 22.5 48 28.7 48 40.4 32 50 32 50z"/></svg></div>
-      <div>Play<b>Bae</b></div>
+      <svg width="60" height="60" viewBox="4 10 56 44">
+        <rect x="7" y="13" width="24" height="38" rx="10" fill="#cffd51"/>
+        <rect x="33" y="13" width="24" height="38" rx="10" fill="#cffd51"/>
+        <circle cx="19" cy="28" r="3.2" fill="#0c1202"/>
+        <circle cx="45" cy="28" r="3.2" fill="#0c1202"/>
+        <path fill="#0c1202" d="M32 46.2c-1.2-1.1-6.4-4.4-6.4-8.1 0-2.2 1.6-3.8 3.7-3.8 1.2 0 2.2.6 2.7 1.5.5-.9 1.5-1.5 2.7-1.5 2.1 0 3.7 1.6 3.7 3.8 0 3.7-5.2 7-6.4 8.1z"/>
+      </svg>
+      PlayBae
     </div>
-    <h1>Games for couples. <span>Together, anywhere.</span></h1>
-    <p>Free · One phone or two · No signup · Nothing stored</p>
-    <div class="emoji">🔴🎯💞</div>
+    <h1>Free couple games. <span>Play together.</span></h1>
+    <div class="pill">One phone or two · No signup</div>
+    <div class="tile t1"><img src="../../src/assets/3d/char-heart.png" alt="" /></div>
+    <div class="tile t2"><img src="../../src/assets/3d/char-controller.png" alt="" /></div>
+    <div class="tile t3"><img src="../../src/assets/3d/char-card.png" alt="" /></div>
   </body>
 </html>

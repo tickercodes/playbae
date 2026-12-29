@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { layoutStage, releaseStage } from '../src/lib/player/stage-layout';
+import { layoutStage, paintStage, releaseStage } from '../src/lib/player/stage-layout';
 
 describe('layoutStage', () => {
   it('keeps the board in the center column and sends scores and turn to the side', () => {
@@ -52,6 +52,17 @@ describe('layoutStage', () => {
     expect(stage.querySelector('.g-rail .g-scoreboard')).not.toBeNull();
     expect(stage.querySelector('.g-play .g-form')).not.toBeNull();
     expect(stage.querySelector('.g-rail .g-status')).not.toBeNull();
+  });
+
+  it('updates a split board in place so a click does not rebuild it', () => {
+    const stage = document.createElement('div');
+    stage.innerHTML = '<div class="g-scoreboard">scores</div><div class="ck-board">one</div>';
+    layoutStage(stage, true);
+    const board = stage.querySelector('.ck-board');
+    paintStage(stage, '<div class="g-scoreboard">scores</div><div class="ck-board">two</div>', true);
+    expect(stage.querySelector('.ck-board')).toBe(board);
+    expect(board?.textContent).toBe('two');
+    expect(stage.querySelector(':scope > .g-play > .ck-board')).toBe(board);
   });
 
   it('keeps the board above later actions on a narrow screen', () => {

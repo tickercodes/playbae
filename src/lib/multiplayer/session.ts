@@ -12,7 +12,6 @@ export interface GameSession {
   current(): unknown | null;
   dispatch(action: unknown, as?: PlayerId): void;
   restart(): void;
-  /** Current game. Changes when either player switches without leaving the room. */
   slug(): GameSlug;
   switchGame(slug: GameSlug, game?: AnyGame): void;
   subscribe(listener: () => void): () => void;

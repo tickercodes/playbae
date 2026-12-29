@@ -60,7 +60,6 @@ describe('protocol validation', () => {
   });
 });
 
-/** Two in-memory channel ends that JSON round-trip messages like a real data channel. */
 function channelPair(): [Channel, Channel & { destroy(): void }] {
   type End = { handlers: Array<(m: unknown) => void>; close: Array<() => void> };
   const a: End = { handlers: [], close: [] };
@@ -119,7 +118,6 @@ describe('host-authoritative sessions', () => {
 
     host.dispatch({ type: 'pick', option: 1 });
     expect((guest.current() as PairedState).picks[0]).toBe(HIDDEN);
-    // Nothing on the wire may contain the real pick before the reveal.
     expect(JSON.stringify(seen)).not.toContain('"picks":[1');
 
     guest.dispatch({ type: 'pick', option: 0 });

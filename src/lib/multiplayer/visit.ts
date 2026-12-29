@@ -436,7 +436,6 @@ async function reconnectGuest(): Promise<void> {
   }
 }
 
-/** Rebuild the room saved for this tab after a refresh. */
 export function restoreVisit(): Promise<void> {
   if (!restoreTask) restoreTask = runRestore();
   return restoreTask;

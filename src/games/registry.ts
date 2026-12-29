@@ -1,7 +1,6 @@
 import type { GameSlug } from '../data/game-slugs';
 import type { AnyGame } from './types';
 
-/** Lazy loaders so each page only downloads the code for its own game. */
 export const GAME_LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
   'tic-tac-toe': () => import('./tic-tac-toe').then((m) => m.ticTacToe),
   'dots-and-boxes': () => import('./dots-and-boxes').then((m) => m.dotsAndBoxes),
@@ -34,4 +33,8 @@ export const GAME_LOADERS: Record<GameSlug, () => Promise<AnyGame>> = {
   'ball-landing': () => import('./perception').then((m) => m.ballLanding),
   'set-the-angle': () => import('./perception').then((m) => m.setTheAngle),
   'split-the-line': () => import('./perception').then((m) => m.splitTheLine),
+  'another-us': () => import('./keepsake/another-us').then((m) => m.anotherUs),
+  'gift-market': () => import('./keepsake/gift-market').then((m) => m.giftMarket),
+  'hatch-day': () => import('./keepsake/hatch-day').then((m) => m.hatchDay),
+  'music-box': () => import('./keepsake/music-box').then((m) => m.musicBox),
 };

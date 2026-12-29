@@ -34,11 +34,14 @@ export const GAME_SLUGS = [
   'ball-landing',
   'set-the-angle',
   'split-the-line',
+  'another-us',
+  'gift-market',
+  'hatch-day',
+  'music-box',
 ] as const;
 
 export type GameSlug = (typeof GAME_SLUGS)[number];
 
-/** Games that ask both players to confirm they are 18 or older before the first round. */
 const ADULT_GAMES: ReadonlySet<GameSlug> = new Set<GameSlug>([
   'love-dice',
   'strip-high-low',

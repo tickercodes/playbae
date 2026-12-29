@@ -1,9 +1,3 @@
-/**
- * Content types shared by the playable games and the crawlable question lists
- * rendered on each game page. Every deck is plain data so it can be reviewed,
- * tested and translated without touching game logic.
- */
-
 export type Level = 'sweet' | 'fun' | 'deep' | 'flirty';
 
 export interface PromptCard {

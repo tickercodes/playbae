@@ -4,6 +4,7 @@ import GameCard from '../../components/GameCard.astro';
 import Faq from '../../components/Faq.astro';
 import { CATEGORY_LABELS, GAMES, type GameCategory } from '../../data/games';
 import { faqPage, itemList } from '../../lib/seo/schema';
+import TableWrap from '../../components/TableWrap.astro';
 
 const starters = ['tic-tac-toe', 'would-you-rather', 'truth-or-dare', 'couple-quiz', '36-questions', 'battleship'] as const;
 const starterGames = starters.map((slug) => GAMES.find((g) => g.slug === slug)!);
@@ -28,10 +29,18 @@ const faq = [
     answer:
       'Love games usually mean romantic quizzes and question decks. Couple games is the wider category and includes board games and party games too. PlayBae has both; see our love games hub for romantic picks.',
   },
+  {
+    question: 'Can we play couple games on one phone?',
+    answer: 'Yes. Every PlayBae game has a one phone mode. Pass the phone back and forth, and secret answer games keep each pick hidden until you have both chosen.',
+  },
+  {
+    question: 'Do we need to download an app to play couple games?',
+    answer: 'No. PlayBae couple games run in any modern mobile or desktop browser, with no download and no account.',
+  },
 ];
 
-const description = `Free couple games online: ${GAMES.length} two player games for partners—board games, quizzes, Truth or Dare, love games and more. One phone or two. No signup.`;
-const keywords = ['couple games', 'couple games online', 'free couple games', 'games for couples', 'two player games for couples'] as const;
+const description = `Find the right couple games for tonight: ${GAMES.length} free two player games sorted by type, from board games and quizzes to Truth or Dare. No signup.`;
+const keywords = ['couple games', 'couple games online', 'free couple games', 'games for couples', 'two player games for couples', 'best couple games'] as const;
 
 const categoryRows = (Object.keys(CATEGORY_LABELS) as GameCategory[]).map((cat) => ({
   cat,
@@ -41,7 +50,7 @@ const categoryRows = (Object.keys(CATEGORY_LABELS) as GameCategory[]).map((cat) 
 ---
 
 <BaseLayout
-  title={`Couple Games Online Free: ${GAMES.length} Games for Two`}
+  title="Best Couple Games Online by Type"
   {description}
   {keywords}
   pageType="CollectionPage"
@@ -65,7 +74,7 @@ const categoryRows = (Object.keys(CATEGORY_LABELS) as GameCategory[]).map((cat) 
 
     <section class="section prose">
       <h2>Types of couple games on PlayBae</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <thead>
             <tr><th>Type</th><th>Games</th><th>Good for</th></tr>
@@ -75,10 +84,11 @@ const categoryRows = (Object.keys(CATEGORY_LABELS) as GameCategory[]).map((cat) 
               categoryRows.map(({ cat, label, count }) => (
                 <tr>
                   <td>
-                    <a href="/games/">{label}</a>
+                    <a href={`/games/#category-${cat}`}>{label}</a>
                   </td>
                   <td>{count}</td>
                   <td>
+                    {cat === 'keepsake' && 'Making something together to keep'}
                     {cat === 'board' && 'Quick competition and rematches'}
                     {cat === 'cards' && 'Prompts and laughs from the sofa'}
                     {cat === 'questions' && 'Conversation and getting closer'}
@@ -91,10 +101,10 @@ const categoryRows = (Object.keys(CATEGORY_LABELS) as GameCategory[]).map((cat) 
             }
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>
         Want romantic quizzes and question decks only? See <a href="/games/love-games/">love games for couples</a> and our guide to
-        <a href="/blog/date-night-games/">date night games</a>. Apart right now? Try <a href="/games/long-distance-games/">long distance games</a>.
+        <a href="/blog/date-night-games/">date night games</a> and <a href="/blog/online-games-for-couples/">online games for couples</a>. Apart right now? Try <a href="/games/long-distance-games/">long distance games</a>.
       </p>
     </section>
 

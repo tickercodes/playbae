@@ -3,13 +3,24 @@ import { COMPARISONS, FEATURES } from '../data/features';
 import { GAMES } from '../data/games';
 import { TOPIC_SLUGS } from '../data/topics';
 
+export interface SitemapEntry {
+  path: string;
+  lastmod?: Date;
+}
+
+const latest = (dates: Date[]): Date | undefined =>
+  dates.length ? new Date(Math.max(...dates.map((d) => d.valueOf()))) : undefined;
+
 /** Every indexable URL path (trailing slash), kept in sync with static build output. */
-export async function allSitemapPaths(): Promise<string[]> {
+export async function allSitemapEntries(): Promise<SitemapEntry[]> {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  const paths = new Set<string>([
+  const modified = (post: (typeof posts)[number]) => post.data.updatedDate ?? post.data.pubDate;
+  const entries = new Map<string, Date | undefined>();
+  const add = (path: string, lastmod?: Date) => entries.set(path, lastmod);
+
+  for (const path of [
     '/',
     '/about/',
-    '/blog/',
     '/games/',
     '/games/couple-games/',
     '/games/love-games/',
@@ -18,15 +29,22 @@ export async function allSitemapPaths(): Promise<string[]> {
     '/privacy/',
     '/support/',
     '/terms/',
-    '/topics/',
     '/features/',
-    '/compare/browser-games-vs-couple-apps/',
-    '/compare/online-vs-board-games-for-couples/',
-  ]);
-  for (const topic of TOPIC_SLUGS) paths.add(`/topics/${topic}/`);
-  for (const game of GAMES) paths.add(`/games/${game.slug}/`);
-  for (const feature of FEATURES) paths.add(`/features/${feature.slug}/`);
-  for (const compare of COMPARISONS) paths.add(`/compare/${compare.slug}/`);
-  for (const post of posts) paths.add(`/blog/${post.id}/`);
-  return [...paths].sort();
+  ]) add(path);
+
+  const newest = latest(posts.map(modified));
+  add('/blog/', newest);
+  add('/topics/', newest);
+  for (const topic of TOPIC_SLUGS) {
+    const inTopic = posts.filter((p) => p.data.topic === topic);
+    if (inTopic.length) add(`/topics/${topic}/`, latest(inTopic.map(modified)));
+  }
+  for (const game of GAMES) add(`/games/${game.slug}/`);
+  for (const feature of FEATURES) add(`/features/${feature.slug}/`);
+  for (const compare of COMPARISONS) add(`/compare/${compare.slug}/`);
+  for (const post of posts) add(`/blog/${post.id}/`, modified(post));
+
+  return [...entries]
+    .map(([path, lastmod]) => ({ path, lastmod }))
+    .sort((a, b) => a.path.localeCompare(b.path));
 }

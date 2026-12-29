@@ -151,7 +151,6 @@ export const checkers: GameDefinition<CheckersState, CheckersAction> = {
     const myTurn = state.winner === null && canAct(viewer, state.turn);
     const focus = state.selected ?? state.chain;
     const targets = new Set(focus !== null && myTurn ? legalSteps(state, focus).map((s) => s.to) : []);
-    // Online, player 1 sees the board from their side: their pieces sit at the bottom.
     const flip = viewer === 1;
     const squares = Array.from({ length: SIZE * SIZE }, (_, display) => {
       const i = flip ? SIZE * SIZE - 1 - display : display;

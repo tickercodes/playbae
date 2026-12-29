@@ -310,11 +310,6 @@
   [data-motion='clip'] { animation-name: motion-clip; }
   [data-motion='settle'] { animation-name: motion-settle; }
 
-  /* Home cards: the second blue card rises and expands, the first blue card
-     grows to fill the screen, FAQ wipes up like a curtain, pairs open like
-     doors, and both trios fan with a larger center card that stays clear
-     of the heading above. */
-
   body:not(.is-inner) {
     overflow-x: clip;
   }
@@ -489,20 +484,24 @@
   }
 }
 
-/* Fallback when the browser cannot drive animation from view progress. */
 @supports not (animation-timeline: view()) {
+  /* :where() keeps this at the same weight as the rules below, so .is-in
+     and the home-card recipes can override it. */
   .motion-ready [data-reveal],
-  .motion-ready [data-motion]:not(.hero [data-motion]) {
+  .motion-ready [data-motion]:not(:where(.hero [data-motion])) {
     opacity: 0;
     transition:
       opacity var(--dur-panel) var(--ease-enter),
       transform var(--dur-panel) var(--ease-enter),
-      clip-path var(--dur-panel) var(--ease-enter);
+      clip-path var(--dur-panel) var(--ease-enter),
+      translate var(--dur-hover) var(--ease-enter),
+      scale var(--dur-hover) var(--ease-enter),
+      background-color var(--dur-hover) ease;
   }
 
   .motion-ready [data-reveal],
   .motion-ready [data-motion='rise'],
-  .motion-ready [data-motion='settle'] {
+  .motion-ready [data-motion='settle']:not(:where(.hero [data-motion])) {
     transform: translateY(16px);
   }
 
@@ -519,7 +518,15 @@
   .motion-ready [data-motion].is-in {
     opacity: 1;
     transform: none;
+  }
+
+  .motion-ready [data-motion='clip'].is-in {
     clip-path: inset(0 0 0 0);
+  }
+
+  .motion-ready .category-card .game-card[data-motion] {
+    opacity: 1;
+    transform: none;
   }
 
   .motion-ready [data-expand],
@@ -636,8 +643,7 @@
   }
 }
 
-/* Micro-interactions: hover, press, focus stay short and interruptible.
-   Use translate/scale so they still work while a view() animation holds transform. */
+/* Use translate/scale so these still work while a view() animation holds transform. */
 @media (hover: hover) {
   .game-card,
   .mood-card,
@@ -734,7 +740,6 @@
   }
 }
 
-/* FAQ entrance is its own cascade on every screen, separate from card motion. */
 @keyframes faq-rise {
   from {
     opacity: 0;
@@ -763,7 +768,6 @@
 [data-faq-reveal] .faq-item:nth-of-type(n + 4) { animation-delay: 180ms; }
 
 @media (max-width: 899px) {
-  /* Sticky stacked sections on the home page. */
   .stack-card {
     position: sticky;
     top: 0;
@@ -861,6 +865,7 @@
   .stack-card [data-expand],
   .stack-card [data-cover],
   .stack-card [data-door],
+  .stack-card [data-slide],
   .stack-card [data-fan],
   .stack-card [data-curtain] {
     animation: none !important;

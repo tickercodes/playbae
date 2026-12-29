@@ -6,7 +6,6 @@ export const cryptoRng: Rng = () => {
   return buf[0]! / 2 ** 32;
 };
 
-/** Deterministic generator for tests (mulberry32). */
 export function seededRng(seed: number): Rng {
   let a = seed >>> 0;
   return () => {
@@ -27,7 +26,6 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
   return out;
 }
 
-/** Shuffled indices into a deck, so state carries numbers instead of copies of text. */
 export function shuffledIndices(length: number, rng: Rng): number[] {
   return shuffle(
     Array.from({ length }, (_, i) => i),

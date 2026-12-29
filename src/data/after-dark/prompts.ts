@@ -19,7 +19,6 @@ export const BOTTLE_THEMES: ReadonlyArray<{ name: string; prompts: readonly stri
   { name: 'Wild', prompts: ['Your partner is in charge for two minutes.', 'Pick any theme on the wheel and make up your own.', 'Lights off for the next three turns.', 'Move this game to a different room. Any room.'] },
 ];
 
-/** Used whenever someone loses a round. */
 export const BIG_DARES = [
   'Hands behind your back. Your partner has one minute.',
   'Give a slow massage, wherever they ask, for three minutes.',

@@ -1,0 +1,899 @@
+/*
+ * Full-screen phone play. `lib/player/mobile-play.ts` marks the content that
+ * floats in the middle with data-zone, so pagination stays at the top and
+ * controls rest at the bottom. --fit shrinks a board that would overflow.
+ */
+@media (max-width: 1079px) {
+  html.is-playing .g-stage > * {
+    flex: 0 0 auto;
+  }
+
+  html.is-playing .g-stage [data-zone='start'],
+  html.is-playing .g-stage [data-zone='both'] {
+    margin-top: auto;
+  }
+
+  html.is-playing .g-stage [data-zone='end'],
+  html.is-playing .g-stage [data-zone='both'] {
+    margin-bottom: auto;
+  }
+
+  html.is-playing .g-stage > :is(.ks-board, .ad-board, .ad-gate, .draw-board, .deck-card, .g-list, .sense-board:not(.tap-pad), .mv-board, .num-board, .pc-reveal) {
+    flex: 1 1 0;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    max-height: none;
+  }
+
+  html.is-playing .g-stage > .g-result {
+    width: 100%;
+    padding: 1rem;
+  }
+
+  html.is-playing .g-stage > .g-result h3 {
+    font-size: clamp(1.8rem, 8vw, 2.6rem) !important;
+  }
+
+  html.is-playing .g-stage > .table-wrap {
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 0;
+    margin-block: 0;
+  }
+
+  html.is-playing .g-stage > .g-status {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+
+  html.is-playing .g-stage > .g-actions {
+    flex-wrap: wrap;
+    width: 100%;
+    padding-top: 0.15rem;
+  }
+
+  html.is-playing .g-stage > .g-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 46px;
+    padding-inline: 0.6rem;
+    font-size: 0.9rem;
+    white-space: normal;
+  }
+
+  html.is-playing .g-stage > .g-form {
+    width: 100%;
+    margin: 0;
+  }
+
+  html.is-playing .g-stage .g-form label {
+    gap: 0.3rem;
+  }
+
+  html.is-playing .g-stage > .chips {
+    margin: 0;
+  }
+
+  html.is-playing .g-stage > :is(.ck-board, .ttt-board, .db-board, .mm-board, .tap-pad, .tap-start),
+  html.is-playing .bs-board {
+    flex: 0 0 auto;
+    max-width: 100%;
+    max-height: 100%;
+    margin-inline: auto;
+  }
+
+  html.is-playing .g-stage > .bs-pair {
+    flex: 1 1 0;
+    align-content: center;
+    width: 100%;
+    min-height: 0;
+  }
+
+  html.is-playing .mm-board {
+    gap: 4px;
+  }
+
+  html.is-playing .g-pager {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  html.is-playing .g-pager .g-progress {
+    max-width: none;
+    color: rgb(255 255 255 / 78%);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  html.is-playing .g-stage > .g-progress {
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  html.is-playing .g-stage > .deck-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1.1rem 1.2rem;
+    overflow-y: auto;
+  }
+
+  html.is-playing .deck-card > .g-pager + * {
+    margin-top: auto;
+  }
+
+  html.is-playing .deck-card:has(> .g-pager) > :last-child {
+    margin-bottom: auto;
+  }
+
+  html.is-playing .deck-card p {
+    font-size: clamp(1.3rem, 6vw, 1.8rem);
+  }
+
+  html.is-playing .g-stage > .pc-prompt {
+    width: 100%;
+    max-width: none;
+    padding: 0.6rem 0.8rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 4%);
+  }
+
+  html.is-playing .pc-prompt > .g-pager {
+    margin-bottom: 0.45rem;
+  }
+
+  html.is-playing .pc-prompt h3 {
+    font-size: clamp(1.2rem, 5.4vw, 1.6rem);
+    line-height: 1.15;
+  }
+
+  html.is-playing .g-stage > .pc-reveal {
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  html.is-playing .g-stage > .pc-options {
+    flex: 0 0 auto;
+    grid-auto-rows: auto;
+    gap: 0.55rem;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+  }
+
+  html.is-playing .pc-option {
+    min-height: 0;
+    padding-block: clamp(0.7rem, 2.4dvh, 1.3rem);
+  }
+
+  html.is-playing .g-stage > .tod-choices {
+    flex: 1 1 0;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 0.55rem;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+  }
+
+  html.is-playing .tod-pick {
+    min-height: 0;
+    height: 100%;
+  }
+
+  html.is-playing .g-stage:has(> .pc-options) > .pc-prompt {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  html.is-playing .g-stage:has(> .pc-options) > .pc-prompt > * {
+    flex: 0 0 auto;
+  }
+
+  html.is-playing .g-stage:has(> .pc-options) > .pc-prompt > .g-pager + * {
+    margin-top: auto;
+  }
+
+  html.is-playing .g-stage:has(> .pc-options) > .pc-prompt:has(> .g-pager) > :last-child {
+    margin-bottom: auto;
+  }
+
+  html.is-playing .g-stage > .draw-prompt {
+    width: 100%;
+  }
+
+  html.is-playing .pc-option {
+    font-size: clamp(1rem, 4.4vw, 1.2rem);
+  }
+
+  html.is-playing .pc-answer {
+    align-content: center;
+  }
+
+  html.is-playing .pc-answer strong {
+    font-size: 1.2rem;
+  }
+
+  /* Draw, movie and number */
+  html.is-playing .draw-board > .draw-pad {
+    flex: 1 1 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  html.is-playing .g-stage > :is(.mv-board, .num-board) {
+    justify-content: flex-start;
+    padding: 0.7rem;
+    overflow: hidden;
+  }
+
+  html.is-playing .mv-hint {
+    font-size: 1.05rem;
+  }
+
+  html.is-playing .mv-key {
+    min-height: clamp(34px, 5.4dvh, 46px);
+  }
+
+  html.is-playing .num-board .g-list {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  /* Perception */
+  html.is-playing .g-stage > .sense-board:not(.tap-pad) {
+    gap: 0.6rem;
+    padding: 0.2rem 0.3rem 0;
+  }
+
+  html.is-playing .sense-board > :is(.sense-dots-stage, .sense-land, .sense-split__field) {
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  html.is-playing .sense-board > .g-form {
+    width: 100%;
+    margin: 0;
+  }
+
+  html.is-playing .g-stage > .sense-split {
+    padding-inline: 0.9rem;
+  }
+
+  html.is-playing .g-stage > .sense-board--angle {
+    container-type: size;
+  }
+
+  html.is-playing .sense-board--angle > .sense-dial {
+    width: min(92cqw, calc(100cqh - 100px), 340px);
+  }
+
+  html.is-playing .sense-board .sense-lock {
+    min-height: 46px;
+    font-size: 0.95rem;
+  }
+
+  /* Keepsake */
+  html.is-playing .g-stage > .ks-board {
+    --ks-fit: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: calc(0.6rem * var(--ks-fit));
+    padding: calc(0.75rem * var(--ks-fit)) calc(0.7rem * var(--ks-fit));
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  html.is-playing .g-stage > .ks-board.is-scroll {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  html.is-playing .ks-board > * {
+    flex: 0 0 auto;
+  }
+
+  html.is-playing .ks-board.is-scroll > .ks-actions:last-child {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-top: 0.4rem;
+    background: var(--ks-b);
+    box-shadow: 0 0 0 0.4rem var(--ks-b);
+  }
+
+  html.is-playing .g-stage .ks-board h3 {
+    font-size: calc(1.5rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-copy,
+  html.is-playing .ks-hint {
+    font-size: calc(0.95rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-prompt {
+    font-size: calc(1.2rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-story {
+    padding: calc(1rem * var(--ks-fit));
+    font-size: calc(1.15rem * var(--ks-fit));
+  }
+
+  html.is-playing .g-stage > .ks-board--us:has(> .ks-frame) {
+    --us-pad: calc(0.7rem * var(--ks-fit));
+    padding: 0 var(--us-pad) calc(0.75rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-board--us > .ks-frame {
+    position: relative;
+    display: block;
+    flex: 1 1 0;
+    align-self: stretch;
+    width: auto;
+    max-width: none;
+    min-height: calc(150px * var(--ks-fit));
+    margin: 0 calc(var(--us-pad) * -1) -1.6rem;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
+  }
+
+  html.is-playing .ks-frame > .ks-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  html.is-playing .ks-frame > .ks-scene--blur {
+    display: block;
+    filter: blur(9px) saturate(1.1);
+    transform: scale(1.05);
+    -webkit-mask-image: linear-gradient(180deg, transparent 58%, #000 90%);
+    mask-image: linear-gradient(180deg, transparent 58%, #000 90%);
+  }
+
+  html.is-playing .ks-board--us:has(> .ks-frame) > :not(.ks-frame) {
+    position: relative;
+    z-index: 1;
+  }
+
+  html.is-playing .ks-board--us:has(> .ks-frame) > .ks-steps {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 0.65rem 0.8rem 1.4rem;
+    background: linear-gradient(180deg, rgb(0 0 0 / 55%), transparent);
+    color: #fff;
+  }
+
+  html.is-playing .ks-board--us.is-scroll > .ks-actions:last-child {
+    position: sticky;
+    z-index: 2;
+  }
+
+  html.is-playing .ks-lot {
+    width: 100%;
+  }
+
+  html.is-playing .ks-hero,
+  html.is-playing .ks-lot__art {
+    width: min(70%, calc(210px * var(--ks-fit)));
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  html.is-playing .ks-result .ks-hero {
+    width: min(50%, calc(150px * var(--ks-fit)));
+  }
+
+  html.is-playing .ks-egg {
+    width: min(48%, calc(150px * var(--ks-fit)));
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  html.is-playing .ks-board--market .ks-gifts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  html.is-playing .ks-gift__art {
+    width: calc(72px * var(--ks-fit));
+    height: calc(72px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-gifts--two .ks-gift__art {
+    width: calc(96px * var(--ks-fit));
+    height: calc(96px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-mood__art {
+    width: calc(110px * var(--ks-fit));
+    height: calc(110px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-gift,
+  html.is-playing .ks-mood {
+    min-height: 0;
+    padding: calc(0.5rem * var(--ks-fit)) calc(0.35rem * var(--ks-fit));
+    font-size: calc(0.82rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-choice {
+    min-height: calc(52px * var(--ks-fit));
+    padding: calc(0.6rem * var(--ks-fit)) 0.8rem;
+    font-size: calc(1rem * var(--ks-fit));
+  }
+
+  html.is-playing :is(.ks-gifts, .ks-moods, .ks-choices, .ks-picks) {
+    gap: calc(0.45rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-pick {
+    gap: calc(0.3rem * var(--ks-fit));
+    padding: calc(0.55rem * var(--ks-fit)) 0.8rem;
+  }
+
+  html.is-playing .ks-pick__body {
+    font-size: calc(1rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-pick__body span {
+    font-size: calc(0.85rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-mini {
+    width: calc(40px * var(--ks-fit));
+    height: calc(40px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-lot {
+    gap: calc(0.4rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-step {
+    width: calc(52px * var(--ks-fit));
+    height: calc(52px * var(--ks-fit));
+    font-size: calc(1.6rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-bid__value strong {
+    font-size: calc(2.6rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-chip {
+    min-height: calc(40px * var(--ks-fit));
+    padding-block: calc(0.35rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-tag {
+    font-size: calc(0.82rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-note {
+    height: calc(40px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-grid--bass .ks-note {
+    height: calc(34px * var(--ks-fit));
+  }
+
+  html.is-playing [data-key='together'] .ks-note {
+    height: calc(28px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-result .ks-note {
+    height: calc(12px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-boxes {
+    gap: calc(0.5rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-box {
+    gap: calc(0.4rem * var(--ks-fit));
+    padding: calc(0.7rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-box h4 {
+    font-size: calc(1rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-box ul {
+    gap: calc(0.3rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-box li {
+    padding: calc(0.25rem * var(--ks-fit)) 0.5rem;
+    font-size: calc(0.9rem * var(--ks-fit));
+    line-height: 1.25;
+  }
+
+  html.is-playing .ks-box .ks-mini {
+    width: calc(32px * var(--ks-fit));
+    height: calc(32px * var(--ks-fit));
+  }
+
+  html.is-playing .ks-facts div {
+    padding: calc(0.5rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-facts dd {
+    font-size: calc(0.88rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-trait {
+    font-size: calc(0.85rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-timeline li {
+    padding: calc(0.5rem * var(--ks-fit)) 0.7rem;
+    font-size: calc(0.9rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-actions .btn,
+  html.is-playing .ks-handoff > .btn {
+    min-height: max(36px, calc(46px * var(--ks-fit)));
+    padding-block: calc(0.35rem * var(--ks-fit));
+  }
+
+  html.is-playing .ks-handoff > .btn {
+    width: 100%;
+  }
+
+  html.is-playing .ks-handoff > .g-avatar {
+    width: 128px;
+    height: 128px;
+  }
+
+  /* After dark */
+  html.is-playing .g-stage > :is(.ad-board, .ad-gate) {
+    --fit: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: calc(0.85rem * var(--fit));
+    padding: calc(0.8rem * var(--fit)) 0.8rem;
+    overflow: hidden;
+    border-radius: 22px;
+  }
+
+  html.is-playing .g-stage > .ad-board.is-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  html.is-playing .ad-board > *,
+  html.is-playing .ad-gate > * {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  html.is-playing .ad-art--hero {
+    width: min(80%, calc(260px * var(--fit)));
+  }
+
+  html.is-playing .ad-art--medium {
+    width: min(60%, calc(180px * var(--fit)));
+  }
+
+  html.is-playing .ad-art--small {
+    width: calc(120px * var(--fit));
+  }
+
+  html.is-playing .ad-big {
+    font-size: calc(1.5rem * var(--fit));
+  }
+
+  html.is-playing .ad-hint {
+    font-size: calc(1rem * var(--fit));
+  }
+
+  html.is-playing .ad-prompt {
+    gap: calc(0.6rem * var(--fit));
+    padding: calc(1.1rem * var(--fit)) 1rem;
+  }
+
+  html.is-playing .ad-prompt p {
+    font-size: calc(1.35rem * var(--fit));
+  }
+
+  html.is-playing .ad-reels {
+    gap: calc(0.65rem * var(--fit));
+  }
+
+  html.is-playing .ad-reel {
+    min-height: calc(88px * var(--fit));
+    padding-block: calc(0.6rem * var(--fit));
+  }
+
+  html.is-playing .ad-reel strong {
+    font-size: calc(1.15rem * var(--fit));
+  }
+
+  html.is-playing .ad-die {
+    min-height: calc(140px * var(--fit));
+  }
+
+  html.is-playing .ad-die strong {
+    font-size: calc(1.1rem * var(--fit));
+  }
+
+  html.is-playing .ad-wheel {
+    --wheel: min(100%, calc(320px * var(--fit)));
+  }
+
+  html.is-playing .ad-scratches {
+    width: min(100%, calc(380px * var(--fit)));
+  }
+
+  html.is-playing .ad-spots {
+    width: min(100%, calc(340px * var(--fit)));
+  }
+
+  html.is-playing .ad-spot {
+    min-height: 0;
+  }
+
+  html.is-playing .ad-options {
+    gap: calc(0.6rem * var(--fit));
+  }
+
+  html.is-playing .ad-option {
+    min-height: calc(70px * var(--fit));
+    padding-block: calc(0.7rem * var(--fit));
+    font-size: calc(1.05rem * var(--fit));
+  }
+
+  html.is-playing .ad-playing-card {
+    width: calc(180px * var(--fit));
+  }
+
+  html.is-playing .ad-playing-card .ad-art {
+    width: calc(116px * var(--fit));
+  }
+
+  html.is-playing .ad-candle {
+    width: min(70%, calc(230px * var(--fit)));
+  }
+
+  html.is-playing .ad-ribbons {
+    width: min(100%, calc(400px * var(--fit)));
+    gap: 0.4rem;
+  }
+
+  html.is-playing .ad-ribbon {
+    aspect-ratio: 2 / 3;
+    padding: 4%;
+  }
+
+  html.is-playing .ad-ribbon .ad-art {
+    width: 100%;
+  }
+
+  html.is-playing .ad-board > :is(.ad-list, .ad-menu, .ad-legend) {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  html.is-playing .ad-gate > .btn {
+    width: 100%;
+  }
+
+  html.is-playing .chat {
+    --chat-row: 44px;
+    --chat-lift: calc(100% + 0.5rem);
+    --chat-shadow: 0 0 1px #000, 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000, 0 1px 4px rgb(0 0 0 / 90%);
+    z-index: 5;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+  }
+
+  html.is-playing .chat::after,
+  html.is-playing .chat__head,
+  html.is-playing .chat__reactions {
+    display: none;
+  }
+
+  html.is-playing .chat__composer {
+    width: 100%;
+    gap: 0.4rem;
+  }
+
+  html.is-playing .chat:has(.chat__voice[data-phase='live']) .chat__voice-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  html.is-playing .chat__voice-status {
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: var(--chat-lift);
+    color: #fff;
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: var(--chat-shadow);
+    pointer-events: none;
+  }
+
+  html.is-playing .chat__log {
+    position: absolute;
+    left: 0.5rem;
+    bottom: var(--chat-lift);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    width: min(82%, 420px);
+    height: auto;
+    max-height: min(28dvh, 220px);
+    padding: 0;
+    overflow: hidden;
+    font-size: 0.92rem;
+    line-height: 1.3;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.5rem);
+    mask-image: linear-gradient(180deg, transparent, #000 1.5rem);
+  }
+
+  html.is-playing .chat:has(.chat__voice:is([data-phase='calling'], [data-phase='incoming'], [data-phase='blocked'], [data-notice])) .chat__log {
+    bottom: calc(var(--chat-lift) + 1.4rem);
+  }
+
+  /* Room for the top fade so a short stack stays fully visible. */
+  html.is-playing .chat__log:not(:empty) {
+    padding-top: 1.5rem;
+  }
+
+  html.is-playing .chat__msg {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    text-shadow: var(--chat-shadow);
+    transition: opacity 0.6s ease;
+  }
+
+  html.is-playing .chat__msg--me {
+    color: var(--lime);
+  }
+
+  html.is-playing .chat__msg--system {
+    color: rgb(255 255 255 / 85%);
+    font-size: 0.8rem;
+  }
+
+  html.is-playing .chat__msg:nth-last-child(n + 6) {
+    display: none;
+  }
+
+  html.is-playing .chat:not(:has(.chat__form input:focus)) .chat__msg.is-stale {
+    opacity: 0;
+  }
+
+  html.is-playing .chat__form {
+    gap: 0.4rem;
+  }
+
+  html.is-playing .chat__form input {
+    height: var(--chat-row);
+    min-height: var(--chat-row);
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    font-size: 16px;
+  }
+
+  html.is-playing .chat__form .btn {
+    height: var(--chat-row);
+    min-height: var(--chat-row);
+    padding-inline: 0.9rem;
+  }
+}
+
+@media (max-width: 1079px) and (max-height: 720px) {
+  html.is-playing .ks-pick {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  html.is-playing .ks-pick__body {
+    justify-items: start;
+    text-align: left;
+  }
+
+  html.is-playing .ks-pick__body:has(> .ks-mini) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  html.is-playing .ks-pick__body > .ks-mini {
+    grid-row: span 2;
+  }
+
+  html.is-playing .ks-board--music.ks-result .ks-hero {
+    display: none;
+  }
+
+  html.is-playing .ks-actions {
+    gap: 0.35rem;
+  }
+
+  html.is-playing .ks-actions .btn {
+    padding-inline: 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  html.is-playing .pc-prompt h3 {
+    font-size: 1.1rem;
+  }
+
+  html.is-playing .pc-prompt p:not(.g-progress) {
+    font-size: 0.85rem;
+  }
+
+  html.is-playing .pc-option {
+    padding-block: 0.6rem;
+  }
+
+  html.is-playing .sense-fraction {
+    font-size: 2.2rem;
+  }
+
+  html.is-playing .sense-track {
+    margin-top: 1.2rem;
+  }
+}

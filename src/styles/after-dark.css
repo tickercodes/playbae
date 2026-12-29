@@ -1,4 +1,3 @@
-/* After dark games: ruby and gold on the site's dark card. All motion lives here. */
 .ad-board,
 .ad-gate {
   --ruby: #d3123f;
@@ -628,7 +627,6 @@
   animation: ad-deal 0.45s var(--ease-out) both;
 }
 
-/* Midnight Menu: serve results in a row on wide screens */
 @media (min-width: 760px) {
   .ad-menu--row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -718,7 +716,6 @@
 .ad-menu .is-special { border-color: var(--gold); background: rgb(240 192 105 / 16%); }
 .ad-course { margin: 0; animation: ad-deal 0.4s var(--ease-out) both; }
 
-/* Art motion */
 .ad-float { animation: ad-float 3.6s ease-in-out infinite; }
 .ad-tumble { animation: ad-tumble 0.75s var(--ease-out); }
 .ad-win { animation: ad-pop 0.6s var(--ease-out); }

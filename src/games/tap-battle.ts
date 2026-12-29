@@ -62,7 +62,7 @@ export const tapBattle: GameDefinition<TapBattleState, TapBattleAction> = {
       const a = state.taps[0] ?? 0;
       const b = state.taps[1] ?? 0;
       const line = state.winner === 'draw' ? `Tie, ${a} taps each.` : `${seatLabel(names, state.winner ?? 0, viewer)} wins, ${Math.max(a, b)} to ${Math.min(a, b)}.`;
-      return `${scores}${statusBar()}`;
+      return `${scores}${statusBar(line, 'win')}`;
     }
     const seat: PlayerId = viewer === 'both' ? state.seat : viewer;
     if (state.taps[seat] === null && !state.armed[seat]) {

@@ -130,4 +130,6 @@ the 10 translated locales (see follow-ups).
 - Self-hosted signaling + TURN before launch traffic.
 - Playwright e2e for the two-tab flow (currently a manual CDP smoke test).
 
-Brand images are rendered from `scripts/brand/*.html` with headless Chrome.
+Run `npm run brand` to regenerate the favicons, app icons and share image in
+`public/`. Icons come from `public/favicon.svg`; the share image is
+`scripts/brand/og.html` captured with headless Chrome.

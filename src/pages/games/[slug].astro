@@ -8,9 +8,11 @@ import DeckContent from '../../components/DeckContent.astro';
 import Faq from '../../components/Faq.astro';
 import GameCard from '../../components/GameCard.astro';
 import PostCard from '../../components/PostCard.astro';
-import { GAMES, GAME_BY_SLUG, type GameInfo } from '../../data/games';
+import { CATEGORY_LABELS, GAMES, GAME_BY_SLUG, type GameInfo } from '../../data/games';
 import { isAdultGame } from '../../data/game-slugs';
 import { faqPage, gameSchema } from '../../lib/seo/schema';
+import { pageKeywords } from '../../lib/seo/meta';
+import TableWrap from '../../components/TableWrap.astro';
 
 export function getStaticPaths() {
   return GAMES.map((game) => ({ params: { slug: game.slug }, props: { game } }));
@@ -31,6 +33,7 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
 <BaseLayout
   title={game.seoTitle}
   description={game.description}
+  keywords={pageKeywords([`${game.title} for couples`, `${game.title} online`, `${game.title} two player`])}
   adult={isAdultGame(game.slug)}
   multiplayer
   breadcrumbs={[{ name: 'Games', path: '/games/' }, { name: game.title, path }]}
@@ -47,10 +50,11 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
 
     <section class="prose">
       <h2>{game.title} at a glance</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <tbody>
             <tr><th scope="row">Players</th><td>2</td></tr>
+            <tr><th scope="row">Type</th><td><a href={`/games/#category-${game.category}`}>{CATEGORY_LABELS[game.category]}</a></td></tr>
             <tr><th scope="row">Time per game</th><td>{game.minutes}</td></tr>
             <tr><th scope="row">Best for</th><td>{game.bestFor}</td></tr>
             <tr><th scope="row">Ways to play</th><td>One phone (pass &amp; play) or two phones with a private code</td></tr>
@@ -58,7 +62,7 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
             <tr><th scope="row">Data stored</th><td>None</td></tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
 
       <h2>How to play {game.title} as a couple</h2>
       <ol class="steps">{game.howTo.map((step) => <li>{step}</li>)}</ol>

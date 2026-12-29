@@ -1,4 +1,3 @@
-/** Loose match for guesses: case, punctuation and a leading "the" do not matter. */
 export function normalizeGuess(value: string): string {
   return value
     .toLowerCase()

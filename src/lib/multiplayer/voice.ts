@@ -1,7 +1,3 @@
-/**
- * Partner voice over the same peer connection as the game.
- * Audio stays between the two browsers and is never recorded or stored.
- */
 import type { MediaConnection } from 'peerjs';
 import { getVisit, getVoiceLink, subscribeVisit } from './visit';
 

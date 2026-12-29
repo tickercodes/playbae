@@ -31,5 +31,4 @@ export interface GameDefinition<S, A> {
 }
 
 // The registry stores heterogeneous games; the session only passes values through.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyGame = GameDefinition<any, any>;

@@ -45,7 +45,7 @@ const faqGroups = [
       { question: 'Which game should we start with?', answer: 'For a quick laugh, Battleship or Tic Tac Toe. To get talking, Would You Rather or the couple quiz. For a slow night in, the 36 Questions.' },
       {
         question: 'What are the best free couple games online?',
-        answer: `PlayBae has ${GAMES.length} free couple games in one place: board games like Battleship and Dots and Boxes, love games like the 36 Questions and Would You Rather, and party games for two. Browse them all under Games or the couple games hub at ${SITE.url}/games/couple-games/.`,
+        answer: `PlayBae has ${GAMES.length} free couple games in one place: board games like Battleship and Dots and Boxes, love games like the 36 Questions and Would You Rather, and party games for two. Browse them all on the Games page or in the couple games guide.`,
       },
       {
         question: 'What love games can couples play together?',
@@ -73,14 +73,13 @@ const allFaq = faqGroups.flatMap((g) => g.items);
 ---
 
 <BaseLayout
-  title={`${SITE.name}: Free Couple Games & Love Games Online`}
+  title={`Free Couple Games Online: Love Games for Two | ${SITE.name}`}
   description={SITE.description}
   pageType="WebPage"
   transitions={false}
   schema={[itemList('Free couple games and love games online', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))), faqPage(allFaq)]}
 >
   <section class="hero" data-particles>
-    <h1 class="visually-hidden">Free couple games and love games for two players online</h1>
     <div class="hero__glow" aria-hidden="true"></div>
     <div class="hero__tiles" aria-hidden="true">
       {
@@ -102,7 +101,7 @@ const allFaq = faqGroups.flatMap((g) => g.items);
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__content">
       <p class="badge" data-motion="settle">Built for two</p>
-      <SplitText as="h1" class="display display--hero" text={'Play together.\nAnywhere.'} cycle={['Play together.\nAnywhere.', 'One phone.\nOr two.']} />
+      <SplitText as="h1" class="display display--hero" prefix="Free couple games and love games online:" text={'Play together.\nAnywhere.'} cycle={['Play together.\nAnywhere.', 'One phone.\nOr two.']} />
       <p class="hero__sub" data-motion="settle">
         {GAMES.length} free couple games and love games online. Pass one phone across the sofa, or send a code and play live across the country.
       </p>

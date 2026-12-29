@@ -26,7 +26,6 @@ describe('After dark catalog', () => {
   });
 });
 
-/** Presses random buttons the way a shared phone would, so every screen gets rendered. */
 describe.each(adult)('%s', (slug) => {
   it('never dead-ends or renders a broken screen', async () => {
     const game = await GAME_LOADERS[slug]();

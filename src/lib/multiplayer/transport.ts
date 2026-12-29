@@ -1,13 +1,9 @@
 import type { DataConnection, MediaConnection, Peer, PeerOptions } from 'peerjs';
 
 /**
- * Peer-to-peer transport over WebRTC data channels.
- *
  * The PeerJS signaling server only brokers the initial handshake (exchanging
  * connection offers between the two browsers). Game state and chat then flow
  * directly between the partners and are never sent to or stored on a server.
- * Self-host the signaling server and add a TURN relay with the PUBLIC_PEER_*
- * and PUBLIC_ICE_SERVERS env vars (see README).
  */
 
 export interface Channel {

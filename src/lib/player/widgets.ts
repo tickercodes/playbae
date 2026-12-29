@@ -21,9 +21,26 @@ let senseTimer = 0;
 let senseFrame = 0;
 let beatTimes: number[] = [];
 let angleValue = 0;
+let slideValue = 500;
 let beatCtx: AudioContext | null = null;
+let keepsake: Promise<typeof import('./keepsake')> | null = null;
+const keepsakeStages = new WeakSet<HTMLElement>();
+
+const loadKeepsake = () => (keepsake ??= import('./keepsake'));
+
+function hydrateKeepsake(stage: HTMLElement): void {
+  if (!keepsake && !stage.querySelector('.ks-board')) return;
+  void loadKeepsake().then((mod) => {
+    if (!keepsakeStages.has(stage)) {
+      keepsakeStages.add(stage);
+      mod.bindKeepsake(stage);
+    }
+    mod.hydrateKeepsake(stage);
+  });
+}
 
 export function stopWidgets(): void {
+  void keepsake?.then((mod) => mod.stopKeepsake());
   window.clearInterval(tapTimer);
   tapTimer = 0;
   drawing = false;
@@ -48,6 +65,7 @@ export function hydrateWidgets(stage: HTMLElement, session: GameSession): void {
     tapTimer = 0;
   }
   hydrateSense(stage, session);
+  hydrateKeepsake(stage);
 }
 
 const DOT_PALETTE = ['#ff5c5c', '#5cadff', '#58e87a', '#ffd24a', '#c77dff', '#ff9f43'];
@@ -127,8 +145,21 @@ export function bindWidgets(stage: HTMLElement, getSession: () => GameSession | 
       return;
     }
 
+    const slideLock = target.closest<HTMLButtonElement>('[data-sense-lock]');
+    const slideBoard = slideLock?.closest<HTMLElement>('[data-land], [data-split]');
+    if (slideLock && slideBoard && slideBoard.dataset.live === '1' && !slideLock.disabled) {
+      session.dispatch({ type: 'answer', value: slideValue }, seatOf(slideBoard));
+      return;
+    }
+
     const beat = target.closest<HTMLButtonElement>('[data-beat]');
     if (beat && beat.dataset.live === '1' && beat.dataset.ready === '1') tapBeat(beat, session);
+  });
+
+  stage.addEventListener('input', (e) => {
+    const input = e.target instanceof HTMLInputElement && e.target.matches('[data-sense-slider]') ? e.target : null;
+    const board = input?.closest<HTMLElement>('[data-land], [data-split]');
+    if (input && board && board.dataset.live === '1') setSlide(board, Number(input.value));
   });
 
   stage.addEventListener('submit', (e) => {
@@ -172,30 +203,11 @@ export function bindWidgets(stage: HTMLElement, getSession: () => GameSession | 
       return;
     }
 
-    const land = target.closest<HTMLButtonElement>('[data-land]');
-    if (
-      land &&
-      land.dataset.live === '1' &&
-      land.dataset.ready === '1' &&
-      land.dataset.locked !== '1'
-    ) {
+    const field = target.closest<HTMLElement>('[data-sense-field]');
+    const slideBoard = field?.closest<HTMLElement>('[data-land], [data-split]');
+    if (field && slideBoard && slideBoard.dataset.live === '1') {
       e.preventDefault();
-      bindHorizontalSlide(e, land, land, land.querySelector<HTMLElement>('[data-land-marker]'), land.querySelector<HTMLElement>('[data-land-hint]'), (value) => {
-        land.dataset.locked = '1';
-        land.dataset.ready = '0';
-        session.dispatch({ type: 'answer', value }, seatOf(land));
-      });
-      return;
-    }
-
-    const split = target.closest<HTMLButtonElement>('[data-split]');
-    const splitTrack = split?.querySelector<HTMLElement>('.sense-track');
-    if (split && splitTrack && split.dataset.live === '1' && split.dataset.locked !== '1') {
-      e.preventDefault();
-      bindHorizontalSlide(e, split, splitTrack, split.querySelector<HTMLElement>('[data-split-mark]'), split.querySelector<HTMLElement>('.sense-hint'), (value) => {
-        split.dataset.locked = '1';
-        session.dispatch({ type: 'answer', value }, seatOf(split));
-      });
+      bindHorizontalSlide(e, field, field.querySelector<HTMLElement>('.sense-track') ?? field, slideBoard);
       return;
     }
 
@@ -266,42 +278,31 @@ function xAlong(el: HTMLElement, clientX: number): number {
   return Math.max(0, Math.min(1000, Math.round(((clientX - rect.left) / Math.max(1, rect.width)) * 1000)));
 }
 
-function placeMark(marker: HTMLElement | null, value: number): void {
-  if (!marker) return;
-  marker.hidden = false;
-  marker.style.left = `${(value / 1000) * 100}%`;
+function setSlide(board: HTMLElement, value: number): void {
+  slideValue = Math.max(0, Math.min(1000, Math.round(value)));
+  const at = `${slideValue / 10}%`;
+  const marker = board.querySelector<HTMLElement>('[data-sense-marker]');
+  if (marker) marker.style.left = at;
+  board.querySelector<HTMLElement>('.sense-track')?.style.setProperty('--at', at);
+  const input = board.querySelector<HTMLInputElement>('[data-sense-slider]');
+  if (input) input.value = String(slideValue);
 }
 
-function bindHorizontalSlide(
-  start: PointerEvent,
-  captureEl: HTMLElement,
-  measureEl: HTMLElement,
-  marker: HTMLElement | null,
-  hint: HTMLElement | null,
-  onCommit: (value: number) => void,
-): void {
-  let value = 500;
-  const paint = (clientX: number) => {
-    value = xAlong(measureEl, clientX);
-    placeMark(marker, value);
-    if (hint) hint.textContent = 'Release to lock in';
-  };
+function bindHorizontalSlide(start: PointerEvent, field: HTMLElement, measureEl: HTMLElement, board: HTMLElement): void {
+  const move = (ev: PointerEvent) => setSlide(board, xAlong(measureEl, ev.clientX));
   const end = (ev: PointerEvent) => {
-    captureEl.removeEventListener('pointermove', move);
-    captureEl.removeEventListener('pointerup', end);
-    captureEl.removeEventListener('pointercancel', end);
+    field.removeEventListener('pointermove', move);
+    field.removeEventListener('pointerup', end);
+    field.removeEventListener('pointercancel', end);
     try {
-      captureEl.releasePointerCapture(ev.pointerId);
+      field.releasePointerCapture(ev.pointerId);
     } catch {}
-    if (hint) hint.textContent = 'Locked in';
-    onCommit(value);
   };
-  const move = (ev: PointerEvent) => paint(ev.clientX);
-  captureEl.setPointerCapture(start.pointerId);
-  paint(start.clientX);
-  captureEl.addEventListener('pointermove', move);
-  captureEl.addEventListener('pointerup', end);
-  captureEl.addEventListener('pointercancel', end);
+  field.setPointerCapture(start.pointerId);
+  move(start);
+  field.addEventListener('pointermove', move);
+  field.addEventListener('pointerup', end);
+  field.addEventListener('pointercancel', end);
 }
 
 function bumpTap(pad: HTMLButtonElement, session: GameSession): void {
@@ -336,18 +337,24 @@ function hydrateSense(stage: HTMLElement, session: GameSession): void {
   const land = stage.querySelector<HTMLElement>('[data-land]');
   const angle = stage.querySelector<HTMLElement>('[data-angle]');
   const beat = stage.querySelector<HTMLElement>('[data-beat]');
-  const key = dots?.dataset.key || land?.dataset.key || angle?.dataset.key || beat?.dataset.key || '';
+  const split = stage.querySelector<HTMLElement>('[data-split]');
+  const key = dots?.dataset.key || land?.dataset.key || angle?.dataset.key || beat?.dataset.key || split?.dataset.key || '';
   if (!key) {
     senseKey = '';
     return;
   }
-  if (key === senseKey) return;
+  if (key === senseKey) {
+    const slider = land ?? split;
+    if (slider?.dataset.live === '1') setSlide(slider, slideValue);
+    return;
+  }
   senseKey = key;
   window.clearTimeout(senseTimer);
   cancelAnimationFrame(senseFrame);
   beatTimes = [];
   if (dots) runDots(dots);
   if (land) runLand(land);
+  if (split?.dataset.live === '1') setSlide(split, 500);
   if (angle) runAngle(angle);
   if (beat) runBeat(beat, session);
 }
@@ -355,16 +362,68 @@ function hydrateSense(stage: HTMLElement, session: GameSession): void {
 function paintDotField(canvas: HTMLCanvasElement, spots: Array<[number, number, number]>): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const w = canvas.width;
-  const h = canvas.height;
+  const box = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.round(box.width) || 800);
+  const h = Math.max(1, Math.round(box.height) || 500);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#12160c';
   ctx.fillRect(0, 0, w, h);
-  for (const [x, y, ci] of spots) {
-    ctx.fillStyle = DOT_PALETTE[ci % DOT_PALETTE.length]!;
+  if (!spots.length) return;
+
+  const r = Math.max(5, Math.min(14, Math.sqrt((w * h) / (spots.length * 12))));
+  const pad = r + 4;
+  const balls = spots.map(([x, y, ci]) => ({
+    x: pad + ((x - 48) / 904) * (w - pad * 2),
+    y: pad + ((y - 48) / 904) * (h - pad * 2),
+    color: DOT_PALETTE[ci % DOT_PALETTE.length]!,
+  }));
+  const gap = r * 2.15;
+  for (let pass = 0; pass < 12; pass++) {
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i]!;
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j]!;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d >= gap) continue;
+        const push = (gap - d) / 2;
+        a.x -= (dx / d) * push;
+        a.y -= (dy / d) * push;
+        b.x += (dx / d) * push;
+        b.y += (dy / d) * push;
+      }
+      a.x = Math.max(pad, Math.min(w - pad, a.x));
+      a.y = Math.max(pad, Math.min(h - pad, a.y));
+    }
+  }
+  for (const { x, y, color } of balls) {
+    const shade = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
+    shade.addColorStop(0, '#ffffff');
+    shade.addColorStop(0.28, color);
+    shade.addColorStop(1, color);
+    ctx.fillStyle = 'rgb(0 0 0 / 35%)';
     ctx.beginPath();
-    ctx.arc((x / 1000) * w, (y / 1000) * h, 6, 0, Math.PI * 2);
+    ctx.arc(x + r * 0.12, y + r * 0.18, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    const rim = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.4, x, y, r);
+    rim.addColorStop(0, 'rgb(0 0 0 / 0%)');
+    rim.addColorStop(1, 'rgb(0 0 0 / 38%)');
+    ctx.fillStyle = rim;
     ctx.fill();
   }
+}
+
+function holdAnswer(form: HTMLFormElement, held: boolean): void {
+  form.classList.toggle('is-held', held);
+  form.inert = held;
 }
 
 function runDots(board: HTMLElement): void {
@@ -380,15 +439,15 @@ function runDots(board: HTMLElement): void {
   } catch {
     spots = [];
   }
-  form.hidden = true;
   if (progress) progress.hidden = true;
   if (countdown) countdown.textContent = '';
   paintDotField(canvas, []);
   if (board.dataset.live !== '1') {
     paintDotField(canvas, spots);
-    form.hidden = false;
+    form.hidden = true;
     return;
   }
+  holdAnswer(form, true);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const flashMs = reduceMotion ? 1200 : DOT_FLASH_MS;
   const countdownMs = reduceMotion ? 0 : DOT_COUNTDOWN_MS;
@@ -408,8 +467,8 @@ function runDots(board: HTMLElement): void {
     senseTimer = window.setTimeout(() => {
       paintDotField(canvas, []);
       if (progress) progress.hidden = true;
-      form.hidden = false;
-      form.querySelector('input')?.focus();
+      holdAnswer(form, false);
+      if (window.matchMedia('(hover: hover)').matches) form.querySelector('input')?.focus();
     }, flashMs);
   };
 
@@ -430,37 +489,35 @@ function runDots(board: HTMLElement): void {
 
 function runLand(board: HTMLElement): void {
   const sky = board.querySelector<HTMLElement>('[data-land-sky]');
-  const marker = board.querySelector<HTMLElement>('[data-land-marker]');
   const hint = board.querySelector<HTMLElement>('[data-land-hint]');
-  if (!sky) return;
+  const lock = board.querySelector<HTMLButtonElement>('[data-sense-lock]');
+  const ball = sky?.querySelector<HTMLElement>('.sense-ball');
+  if (!sky || !ball) return;
   let flight: TrackFlight = generateTrackFlight(Math.random);
   try {
     flight = JSON.parse(board.dataset.flight || '') as TrackFlight;
   } catch {}
-  board.dataset.ready = '0';
-  if (marker) marker.hidden = true;
-  if (hint) hint.textContent = 'Slide along the ground, release to lock in';
-  let ball = sky.querySelector<HTMLElement>('.sense-ball');
-  if (!ball) {
-    ball = document.createElement('span');
-    ball.className = 'sense-ball';
-    sky.appendChild(ball);
-  }
   ball.hidden = false;
   ball.style.left = `${(flight.x0 / 1000) * 100}%`;
   ball.style.bottom = '0%';
   ball.style.top = 'auto';
   if (board.dataset.live !== '1') return;
+  setSlide(board, 500);
+  if (lock) lock.disabled = true;
   const started = performance.now();
   const tick = (now: number) => {
     const tSec = (now - started) / 1000;
     const { x, y } = positionAt(flight, tSec);
-    const lift = flight.peakY > 0 ? (y / flight.peakY) * 92 : 0;
-    ball!.style.left = `${(x / 1000) * 100}%`;
-    ball!.style.bottom = `${lift}%`;
-    ball!.hidden = tSec >= flight.hideAt;
-    if (tSec < flight.tLand + 0.2) senseFrame = requestAnimationFrame(tick);
-    else board.dataset.ready = '1';
+    const lift = flight.peakY > 0 ? (y / flight.peakY) * 88 : 0;
+    ball.style.left = `${(x / 1000) * 100}%`;
+    ball.style.bottom = `${lift}%`;
+    ball.hidden = tSec >= flight.hideAt;
+    if (tSec < flight.tLand + 0.2) {
+      senseFrame = requestAnimationFrame(tick);
+      return;
+    }
+    if (lock) lock.disabled = false;
+    if (hint) hint.textContent = 'Slide the marker to where it lands';
   };
   senseFrame = requestAnimationFrame(tick);
 }
@@ -470,7 +527,7 @@ function runAngle(board: HTMLElement): void {
   const arm = board.querySelector<HTMLElement>('[data-angle-arm]');
   if (!dial || !arm) return;
   angleValue = 0;
-  arm.style.transform = 'rotate(0deg)';
+  arm.style.transform = `rotate(${-Math.max(0, Number(board.dataset.value) || 0)}deg)`;
   if (board.dataset.live !== '1') return;
   const setFrom = (ev: PointerEvent) => {
     const rect = dial.getBoundingClientRect();

@@ -2,7 +2,6 @@ import type { TruthOrDareDeck } from './types';
 
 export const truthOrDare: TruthOrDareDeck = {
   truths: [
-    // sweet
     { text: "What was the exact moment you realized you liked me more than a friend?", level: 'sweet' },
     { text: "Which photo of us is your secret favorite, and why?", level: 'sweet' },
     { text: "What tiny habit of mine makes you smile every time?", level: 'sweet' },
@@ -18,7 +17,6 @@ export const truthOrDare: TruthOrDareDeck = {
     { text: "What is your favorite way I say goodnight?", level: 'sweet' },
     { text: "If our relationship had a theme song, what would it be?", level: 'sweet' },
     { text: "What is a small promise you would like us to make to each other?", level: 'sweet' },
-    // fun
     { text: "What is the most embarrassing thing you have googled this month?", level: 'fun' },
     { text: "Which of my outfits do you secretly dislike?", level: 'fun' },
     { text: "What is the weirdest food combination you genuinely enjoy?", level: 'fun' },
@@ -34,7 +32,6 @@ export const truthOrDare: TruthOrDareDeck = {
     { text: "What is the strangest dream you have had about me?", level: 'fun' },
     { text: "If you had to rename me after a snack, what would you pick?", level: 'fun' },
     { text: "What is the worst cooking disaster you have ever caused?", level: 'fun' },
-    // deep
     { text: "What is a fear about our future you have not said out loud yet?", level: 'deep' },
     { text: "When have you felt most misunderstood by me?", level: 'deep' },
     { text: "What part of your past still shapes how you love today?", level: 'deep' },
@@ -50,7 +47,6 @@ export const truthOrDare: TruthOrDareDeck = {
     { text: "What does home mean to you, and do I feel like part of it?", level: 'deep' },
     { text: "What is a compliment you find hard to believe about yourself?", level: 'deep' },
     { text: "What is one thing you wish you had asked for sooner in our relationship?", level: 'deep' },
-    // flirty
     { text: "What was the moment you first wanted to kiss me?", level: 'flirty' },
     { text: "Which of my looks makes you forget what you were saying?", level: 'flirty' },
     { text: "What is the most romantic daydream you have had about us?", level: 'flirty' },
@@ -68,7 +64,6 @@ export const truthOrDare: TruthOrDareDeck = {
     { text: "What is one way I could flirt with you that you would never see coming?", level: 'flirty' },
   ],
   dares: [
-    // sweet
     { text: "Write a three line poem about me and read it aloud.", level: 'sweet' },
     { text: "Give me a genuine compliment for each letter of my first name.", level: 'sweet' },
     { text: "Hold my hand and tell me your favorite memory of us.", level: 'sweet' },
@@ -85,7 +80,6 @@ export const truthOrDare: TruthOrDareDeck = {
     { text: "Read me a sweet message from early in our relationship.", level: 'sweet' },
     { text: "Wrap me in a blanket like a burrito and say something kind.", level: 'sweet' },
     { text: "Send me a voice note saying why today is better with me in it.", level: 'sweet' },
-    // fun
     { text: "Talk in a dramatic movie trailer voice until your next turn.", level: 'fun' },
     { text: "Do your best impression of me getting ready in the morning.", level: 'fun' },
     { text: "Let me style your hair however I want for the rest of the game.", level: 'fun' },
@@ -102,7 +96,6 @@ export const truthOrDare: TruthOrDareDeck = {
     { text: "Rap a 4 line verse about what we ate today.", level: 'fun' },
     { text: "Show me your best dance move for 15 seconds.", level: 'fun' },
     { text: "Pretend to be a game show host and introduce me as today's contestant.", level: 'fun' },
-    // deep
     { text: "Look me in the eyes for 60 seconds without talking.", level: 'deep' },
     { text: "Tell me one thing you have been meaning to thank me for.", level: 'deep' },
     { text: "Tell me about a moment you felt truly understood by me.", level: 'deep' },
@@ -110,7 +103,6 @@ export const truthOrDare: TruthOrDareDeck = {
     { text: "Share something you are proud of that you rarely talk about.", level: 'deep' },
     { text: "Tell me what you would say to the younger you who had not met me yet.", level: 'deep' },
     { text: "Describe what you hope we will be like in ten years.", level: 'deep' },
-    // flirty
     { text: "Give me your best smoldering look for ten seconds without laughing.", level: 'flirty' },
     { text: "Whisper something sweet in my ear, or close to the mic.", level: 'flirty' },
     { text: "Slow dance with me to the next song that plays.", level: 'flirty' },

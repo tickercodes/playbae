@@ -1,7 +1,6 @@
 import type { DateIdea } from './types';
 
 export const dateIdeas: DateIdea[] = [
-  // at-home
   { title: "Blanket fort movie marathon", detail: "Build a fort from pillows and sheets, then watch a trilogy with homemade popcorn.", category: 'at-home', cost: 'free' },
   { title: "Cook a dish from a new country", detail: "Pick a cuisine neither of you has cooked before and make a full meal together.", category: 'at-home', cost: '$' },
   { title: "Living room dance class", detail: "Follow a free online salsa or swing tutorial and practice until you nail one routine.", category: 'at-home', cost: 'free' },
@@ -17,7 +16,6 @@ export const dateIdeas: DateIdea[] = [
   { title: "Bake a layer cake from scratch", detail: "Pick an ambitious recipe and decorate the cake with a message only you two understand.", category: 'at-home', cost: '$' },
   { title: "Karaoke night for two", detail: "Queue up karaoke videos online and perform duets with a hairbrush microphone.", category: 'at-home', cost: 'free' },
   { title: "Hire a private chef for the night", detail: "Book a local chef to cook and serve a special tasting menu in your own kitchen.", category: 'at-home', cost: '$$$' },
-  // out
   { title: "Try a cooking class", detail: "Book a beginner class for a cuisine you both love and bring the recipe home.", category: 'out', cost: '$$' },
   { title: "Museum scavenger hunt", detail: "Make a list of odd things to spot in a museum and race to find them all.", category: 'out', cost: '$' },
   { title: "Thrift store outfit challenge", detail: "Give each other a small budget to pick a full outfit, then wear them to dinner.", category: 'out', cost: '$' },
@@ -33,7 +31,6 @@ export const dateIdeas: DateIdea[] = [
   { title: "Free gallery opening", detail: "Look up a local art gallery opening night and chat about which piece you would take home.", category: 'out', cost: 'free' },
   { title: "Weekend getaway to a nearby town", detail: "Book a cozy inn somewhere neither of you has explored and wander without a plan.", category: 'out', cost: '$$$' },
   { title: "Ice skating or roller skating", detail: "Rent skates and hold hands for balance, whether or not you need it.", category: 'out', cost: '$' },
-  // long-distance
   { title: "Synced movie night", detail: "Press play at the same moment over a video call and react together in real time.", category: 'long-distance', cost: 'free' },
   { title: "Cook the same recipe on video", detail: "Pick one recipe, shop separately and cook side by side over a video call.", category: 'long-distance', cost: '$' },
   { title: "Virtual museum tour", detail: "Explore an online museum collection together and pick a favorite piece each.", category: 'long-distance', cost: 'free' },
@@ -49,7 +46,6 @@ export const dateIdeas: DateIdea[] = [
   { title: "Online class together", detail: "Sign up for the same short online course and do the lessons side by side on video.", category: 'long-distance', cost: '$$' },
   { title: "Book the flight to visit", detail: "Choose dates together and book the ticket on the call so the countdown starts now.", category: 'long-distance', cost: '$$$' },
   { title: "Virtual walk and talk", detail: "Go for a walk in your own neighborhoods on a call and show each other the sights.", category: 'long-distance', cost: 'free' },
-  // outdoors
   { title: "Sunrise picnic", detail: "Pack a thermos and pastries and watch the sun come up from a hill or beach.", category: 'outdoors', cost: '$' },
   { title: "Explore a new hiking trail", detail: "Pick a trail neither of you has walked and take a photo at the top.", category: 'outdoors', cost: 'free' },
   { title: "Stargazing night", detail: "Drive away from city lights with blankets and an app that names the constellations.", category: 'outdoors', cost: 'free' },

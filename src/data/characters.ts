@@ -30,7 +30,13 @@ export const CHARACTERS = {
   question: { image: question, alt: 'A yellow monster waving and giving a thumbs up' },
 } satisfies Record<string, Character>;
 
-/** Which 3D character fronts each game. */
+const keepsakeCovers = import.meta.glob<ImageMetadata>('../assets/3d/keepsake/cover-*.webp', { import: 'default', eager: true });
+
+function keepsakeCover(slug: string, alt: string, fallback: Character): Character {
+  const image = keepsakeCovers[`../assets/3d/keepsake/cover-${slug}.webp`];
+  return image ? { image, alt } : fallback;
+}
+
 export const GAME_CHARACTER: Record<GameSlug, Character> = {
   'tic-tac-toe': CHARACTERS.xo,
   'dots-and-boxes': CHARACTERS.controller,
@@ -54,6 +60,10 @@ export const GAME_CHARACTER: Record<GameSlug, Character> = {
   'ball-landing': CHARACTERS.xo,
   'set-the-angle': CHARACTERS.disc,
   'split-the-line': CHARACTERS.question,
+  'another-us': keepsakeCover('another-us', 'A red monster and a blue monster sitting together on a crescent moon', CHARACTERS.xo),
+  'gift-market': keepsakeCover('gift-market', 'A red monster and a blue monster swapping wrapped gifts', CHARACTERS.heart),
+  'hatch-day': keepsakeCover('hatch-day', 'A red monster and a blue monster hugging a hatching egg', CHARACTERS.card),
+  'music-box': keepsakeCover('music-box', 'A red monster and a blue monster listening to a music box', CHARACTERS.controller),
   'love-dice': { image: loveDice, alt: 'Two ruby glass dice with gold heart, lips and flame' },
   'strip-high-low': { image: stripHighLow, alt: 'Red playing cards wrapped in a black satin bow tie' },
   'fantasy-match': { image: fantasyMatch, alt: 'A red satin and black lace mask with a gold heart lock' },

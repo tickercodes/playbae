@@ -30,7 +30,6 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Games',
     ...GAMES.map((g) => `- [${g.title}](${url(`/games/${g.slug}/`)}): ${g.description}`),
-    `- [Long distance games](${url('/games/long-distance-games/')}): The best PlayBae games for couples who are apart.`,
     '',
     '## Guides (couple games, love games, questions)',
     `- [Date night games](${url('/blog/date-night-games/')}): Home date night games trend + 18 picks.`,

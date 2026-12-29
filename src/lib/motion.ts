@@ -31,9 +31,15 @@ function fillSplit(el: HTMLElement, text: string): void {
     accent.add((word.textContent ?? '').toLowerCase());
   });
   let index = 0;
-  const nodes: Node[] = [];
+  const prefix = el.querySelector('[data-split-prefix]');
+  const nodes: Node[] = prefix ? [prefix] : [];
   text.split('\n').forEach((line, lineIndex) => {
-    if (lineIndex > 0) nodes.push(document.createElement('br'));
+    if (lineIndex > 0) {
+      const gap = document.createElement('span');
+      gap.className = 'split__gap';
+      gap.textContent = ' ';
+      nodes.push(gap, document.createElement('br'));
+    }
     line.split(' ').forEach((word, wordIndex) => {
       if (wordIndex > 0) nodes.push(document.createTextNode(' '));
       const wrap = document.createElement('span');
@@ -103,6 +109,7 @@ function cycleHeading(el: HTMLElement): void {
 }
 
 let motionObserver: IntersectionObserver | null = null;
+let revealController: AbortController | null = null;
 let motionRoot: Element | null = null;
 const motionTimers = new Set<number>();
 const HOME_MOTION = '[data-expand], [data-cover], [data-curtain], [data-door], [data-slide], [data-fan]';
@@ -188,13 +195,27 @@ function markHomeCards(): void {
   }
 }
 
+/** Viewport top of the untransformed layout box, so the card's own transform cannot feed back. */
+function layoutTop(el: HTMLElement): number {
+  let top = 0;
+  for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) {
+    top += node.offsetTop;
+  }
+  return top - window.scrollY;
+}
+
+function atPageEnd(): boolean {
+  return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+}
+
 function paintExpand(): void {
   const view = window.innerHeight;
+  const ended = atPageEnd();
   document.querySelectorAll<HTMLElement>(HOME_MOTION).forEach((card) => {
-    const top = card.getBoundingClientRect().top;
+    const top = layoutTop(card);
     const start = view * 0.98;
     const end = view * 0.28;
-    const progress = Math.min(1, Math.max(0, (start - top) / (start - end)));
+    const progress = ended ? 1 : Math.min(1, Math.max(0, (start - top) / (start - end)));
     card.style.setProperty('--expand', progress.toFixed(3));
   });
 }
@@ -296,6 +317,8 @@ export function initMotion(): void {
   if (motionRoot === root) return;
   motionRoot = root;
   motionObserver?.disconnect();
+  revealController?.abort();
+  revealController = null;
   motionTimers.forEach((id) => {
     window.clearTimeout(id);
     window.clearInterval(id);
@@ -319,20 +342,57 @@ export function initMotion(): void {
     return;
   }
 
+  const pending = new Set<HTMLElement>(targets);
+  const reveal = (el: HTMLElement) => {
+    if (!pending.delete(el)) return;
+    el.classList.add('is-in');
+    if (el.dataset.cycle) scramble(el, el.dataset.phrase ?? el.getAttribute('aria-label') ?? el.textContent ?? '');
+    if (el.dataset.count) countUp(el);
+    io.unobserve(el);
+    if (el.dataset.cycle) later(() => cycleHeading(el), 30000);
+  };
+
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
         const el = entry.target as HTMLElement;
-        el.classList.add('is-in');
-        if (el.dataset.cycle) scramble(el, el.dataset.phrase ?? el.getAttribute('aria-label') ?? el.textContent ?? '');
-        if (el.dataset.count) countUp(el);
-        io.unobserve(el);
-        if (el.dataset.cycle) later(() => cycleHeading(el), 30000);
+        const box = entry.boundingClientRect;
+        // Content already scrolled past (anchor jumps, restored scroll) still has to show.
+        const passed = box.height > 0 && box.bottom <= 0;
+        if (!entry.isIntersecting && !passed) continue;
+        if (entry.isIntersecting && !scrollDriven && entry.intersectionRatio < 0.15) {
+          // Very tall sections can never reach 15%, so accept a visible slice instead.
+          const shown = entry.intersectionRect.height;
+          if (shown < Math.min(box.height * 0.15, window.innerHeight * 0.15)) continue;
+        }
+        reveal(el);
       }
     },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.15 },
+    { rootMargin: '0px 0px -12% 0px', threshold: scrollDriven ? 0.15 : [0, 0.02, 0.05, 0.1, 0.15] },
   );
   targets.forEach((el) => io.observe(el));
   motionObserver = io;
+
+  revealController = new AbortController();
+  const { signal } = revealController;
+  // The bottom margin leaves the last items of a page outside the observer root.
+  const revealTail = () => {
+    if (!pending.size || !atPageEnd()) return;
+    pending.forEach((el) => {
+      const box = el.getBoundingClientRect();
+      if (box.height > 0 && box.top < window.innerHeight) reveal(el);
+    });
+  };
+  window.addEventListener('scroll', revealTail, { passive: true, signal });
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      if (!(event.target instanceof Element)) return;
+      for (let el: Element | null = event.target; el; el = el.parentElement) {
+        if (el instanceof HTMLElement && pending.has(el)) reveal(el);
+      }
+    },
+    { signal },
+  );
+  later(revealTail, 400);
 }

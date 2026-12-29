@@ -11,8 +11,11 @@ import moodVersus from '../../assets/3d/moods/mood-versus.webp';
 import moodTogether from '../../assets/3d/moods/mood-together.webp';
 import moodKnow from '../../assets/3d/moods/mood-know.webp';
 import moodHeat from '../../assets/3d/moods/mood-heat.webp';
+import TableWrap from '../../components/TableWrap.astro';
 
-const categories = Object.keys(CATEGORY_LABELS) as GameCategory[];
+const keepsakes = GAMES.filter((g) => g.category === 'keepsake');
+const categories = (Object.keys(CATEGORY_LABELS) as GameCategory[]).filter((cat) => cat !== 'keepsake');
+type ListedCategory = Exclude<GameCategory, 'keepsake'>;
 const categoryArt = {
   board: CHARACTERS.disc,
   cards: CHARACTERS.card,
@@ -27,7 +30,7 @@ const moodArt = {
   know: { image: moodKnow, alt: 'A mint heart monster listening while a yellow monster asks a question' },
   heat: { image: moodHeat, alt: 'A pink heart monster and a lilac monster sitting close by candlelight' },
 } as const;
-const categoryBlurbs: Record<GameCategory, string> = {
+const categoryBlurbs: Record<ListedCategory, string> = {
   board: 'Quick turns and a clear winner.',
   cards: 'Prompts you can play from the sofa.',
   questions: 'Decks that get you talking.',
@@ -41,11 +44,11 @@ const faq = [
   { question: 'Which game should we start with?', answer: 'For a quick laugh, try Battleship or Tic Tac Toe. To get talking, start with Would You Rather or the couple quiz. For a deep night in, try the 36 Questions.' },
   { question: 'Do the games work for long distance couples?', answer: 'Yes. Every game works over two phones in different places, and you can keep a video call open at the same time.' },
 ];
-const description = `Free couple games and love games online: Battleship, Dots and Boxes, Truth or Dare, Would You Rather, 36 Questions, love language quiz and more. ${GAMES.length} games for two on one phone or two. No signup.`;
+const description = `Play ${GAMES.length} free couple games online: Truth or Dare, Would You Rather, couple quizzes, board games and love games. One phone or two, no signup.`;
 ---
 
 <BaseLayout
-  title={`Couple Games Online: ${GAMES.length} Free Love Games & Board Games for Two`}
+  title={`${GAMES.length} Free Couple Games to Play Online`}
   {description}
   pageType="CollectionPage"
   breadcrumbs={[{ name: 'Games', path: '/games/' }]}
@@ -94,6 +97,11 @@ const description = `Free couple games and love games online: Battleship, Dots a
       <p class="mood-pause__lead">Each mood above starts one game from that group. Finish the round, then come back and tap again.</p>
     </section>
 
+    <section class="section" id="category-keepsake" aria-labelledby="keepsake-title">
+      <h2 id="keepsake-title" data-motion="rise">New: {CATEGORY_LABELS.keepsake.toLowerCase()}</h2>
+      <div class="grid grid--4 keepsake-grid">{keepsakes.map((g) => <GameCard game={g} />)}</div>
+    </section>
+
     <section class="section category-board" aria-labelledby="categories-title" data-scene="categories">
       <h2 id="categories-title" data-motion="rise">Pick a category</h2>
       <div class="category-grid">
@@ -102,7 +110,7 @@ const description = `Free couple games and love games online: Battleship, Dots a
             const games = GAMES.filter((g) => g.category === cat);
             const art = categoryArt[cat];
             return (
-              <details class="category-card" data-motion="from-start">
+              <details class="category-card" id={`category-${cat}`} data-motion="from-start">
                 <summary class="category-card__face">
                   <span class="category-card__art">
                     <Image src={art.image} alt="" width={280} height={280} loading="lazy" />
@@ -131,12 +139,12 @@ const description = `Free couple games and love games online: Battleship, Dots a
       <details class="game-index">
         <summary>See every game</summary>
         <h2>Which couple game fits your mood?</h2>
-        <div class="table-wrap">
+        <TableWrap>
           <table>
             <thead><tr><th>Game</th><th>Time</th><th>Best for</th></tr></thead>
             <tbody>{GAMES.map((g) => <tr><td><a href={`/games/${g.slug}/`}>{g.title}</a></td><td>{g.minutes}</td><td>{g.bestFor}</td></tr>)}</tbody>
           </table>
-        </div>
+        </TableWrap>
         <p>Apart right now? See our <a href="/games/long-distance-games/">long distance games</a> picks.</p>
       </details>
     </section>
@@ -178,6 +186,9 @@ const description = `Free couple games and love games online: Battleship, Dots a
         card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       });
     });
+    // Links such as /games/#category-board open that category.
+    const linked = cards.find((card) => `#${card.id}` === location.hash);
+    if (linked) linked.open = true;
   };
 
   bootMoods();

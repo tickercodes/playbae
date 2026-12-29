@@ -1,10 +1,9 @@
 import type { GameSlug } from '../../data/game-slugs';
 import { GAME_SLUGS } from '../../data/game-slugs';
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 4;
 export const MAX_NAME = 24;
 export const MAX_CHAT = 400;
-/** Used when someone joins without typing a name. */
 import { DEFAULT_PLAYER_NAMES } from '../../data/players';
 
 export const FALLBACK_NAME: string = DEFAULT_PLAYER_NAMES[0];
@@ -28,7 +27,6 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 /** Trims, strips control characters and caps length. Rendering still escapes. */
 export function cleanText(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
-  // eslint-disable-next-line no-control-regex
   const text = value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
   return text.length > 0 ? text : null;
 }

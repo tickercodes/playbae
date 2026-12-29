@@ -46,7 +46,6 @@ export const deepQuestions: PromptCard[] = [
   { text: "How do you want us to get through the hardest seasons?", level: 'deep' },
   { text: "What do you think makes love last?", level: 'deep' },
   { text: "Is there something from our past you would like to talk about again?", level: 'deep' },
-  // sweet
   { text: "What is your favorite memory of us so far?", level: 'sweet' },
   { text: "What made you want to keep seeing me after our first few dates?", level: 'sweet' },
   { text: "What is a small moment with me that meant more than I realized?", level: 'sweet' },

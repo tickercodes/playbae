@@ -5,6 +5,7 @@ import Faq from '../../components/Faq.astro';
 import { FEATURES, type Feature } from '../../data/features';
 import { GAME_BY_SLUG } from '../../data/games';
 import { faqPage } from '../../lib/seo/schema';
+import { pageKeywords } from '../../lib/seo/meta';
 
 export function getStaticPaths() {
   return FEATURES.map((feature) => ({ params: { slug: feature.slug }, props: { feature } }));
@@ -19,6 +20,7 @@ const { feature } = Astro.props;
 <BaseLayout
   title={feature.seoTitle}
   description={feature.description}
+  keywords={pageKeywords([feature.title])}
   breadcrumbs={[{ name: 'Features', path: '/features/' }, { name: feature.title, path: `/features/${feature.slug}/` }]}
   schema={[faqPage(feature.faq)]}
 >

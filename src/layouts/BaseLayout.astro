@@ -12,6 +12,7 @@ import Footer from '../components/Footer.astro';
 import Marquee from '../components/Marquee.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { breadcrumbs as breadcrumbSchema, graph, webPage } from '../lib/seo/schema';
+import { canonicalPath, metaDescription, pageTitle } from '../lib/seo/meta';
 
 interface Crumb {
   name: string;
@@ -33,7 +34,6 @@ interface Props {
   adult?: boolean;
   article?: { published: Date; modified?: Date; section: string; tags: string[] };
   keywords?: readonly string[];
-  /** Load voice chat and multiplayer session helpers (game pages only). */
   multiplayer?: boolean;
   /** Astro view transitions / client router (off on homepage for faster first paint). */
   transitions?: boolean;
@@ -55,12 +55,15 @@ const {
   transitions = true,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
+const path = canonicalPath(Astro.url.pathname);
+const canonical = new URL(path, Astro.site ?? SITE.url).toString();
 const ogImage = new URL(image, Astro.site ?? SITE.url).toString();
-const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const ogImageAlt = image === SITE.ogImage ? SITE.ogImageAlt : title;
+const fullTitle = pageTitle(title);
+const snippet = metaDescription(description);
 const crumbs = breadcrumbs ? [{ name: 'Home', path: '/' }, ...breadcrumbs] : null;
 const jsonLd = graph([
-  webPage({ path: Astro.url.pathname, title: fullTitle, description, type: pageType, keywords }),
+  webPage({ path, title: fullTitle, description: snippet, type: pageType, keywords, image }),
   ...(crumbs ? [breadcrumbSchema(crumbs)] : []),
   ...schema,
 ]);
@@ -72,20 +75,31 @@ const jsonLd = graph([
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={canonical} />
-    <link rel="alternate" hreflang="x-default" href={canonical} />
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max image preview:large, max snippet:-1'} />
+    <meta name="description" content={snippet} />
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="en" href={canonical} />
+          <link rel="alternate" hreflang="x-default" href={canonical} />
+        </>
+      )
+    }
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <meta name="keywords" content={keywords.join(', ')} />
+    <meta name="author" content={SITE.author} />
+    <meta name="application-name" content={SITE.name} />
+    <meta name="apple-mobile-web-app-title" content={SITE.name} />
     {adult && <meta name="rating" content="adult" />}
     <meta name="theme-color" content={SITE.themeColor} />
     <meta name="generator" content={Astro.generator} />
 
     <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} blog`} href="/rss.xml" />
     <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />
@@ -96,12 +110,14 @@ const jsonLd = graph([
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={snippet} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    {image.endsWith('.png') && <meta property="og:image:type" content="image/png" />}
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     {
       article && (
         <>
@@ -116,8 +132,9 @@ const jsonLd = graph([
     }
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={snippet} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <script type="application/ld+json" set:html={jsonLd} />
     <style is:inline>
@@ -168,8 +185,14 @@ const jsonLd = graph([
       bindClickSounds();
 
       const bootHeavy = () => {
+        try {
+          initMotion();
+        } catch (error) {
+          // Never leave content hidden behind an unfinished reveal.
+          document.documentElement.classList.remove('motion-ready');
+          console.error(error);
+        }
         initParticles();
-        initMotion();
       };
       const boot = () => {
         if ('requestIdleCallback' in window) {

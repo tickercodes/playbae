@@ -46,7 +46,6 @@ export const flirtyQuestions: PromptCard[] = [
   { text: "When do you think I look the most confident?", level: 'flirty' },
   { text: "What could I do on our next date to sweep you off your feet?", level: 'flirty' },
   { text: "What is one pickup line you secretly want me to try on you?", level: 'flirty' },
-  // fun
   { text: "If we were a famous duo, who would we be?", level: 'fun' },
   { text: "What is the most ridiculous date idea you would actually enjoy?", level: 'fun' },
   { text: "If our relationship were a TV show, what would the title be?", level: 'fun' },

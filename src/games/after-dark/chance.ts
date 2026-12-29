@@ -7,7 +7,7 @@ import cherryArt from '../../assets/3d/after-dark/dirty-minds.webp?url';
 import maskArt from '../../assets/3d/after-dark/fantasy-match.webp?url';
 import { DICE_ACTIONS, DICE_PLACES, DICE_TIMES, FAVORS, SCENE_TWIST, SCENE_WHERE, SCENE_WHO } from '../../data/after-dark/prompts';
 import { shuffle, shuffledIndices } from '../../lib/random';
-import { act, canAct, esc, isInt, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner } from '../ui';
+import { act, canAct, esc, isInt, isRecord, other, playerCards, scoreboard, seatLabel, statusBar, turnBanner } from '../ui';
 import { again, art, button, doneOrSkip, draw, type Pair, promptCard, roll, setAt } from './shared';
 
 type Triple<T> = [T, T, T];
@@ -94,19 +94,18 @@ export interface RouletteState {
   pulls: number;
   /** Spins per reel, so held reels stay still. */
   spins: Triple<number>;
-  scores: Pair<number>;
 }
 export type RouletteAction = { type: 'pull' } | { type: 'hold'; reel: number } | { type: 'offer' } | { type: 'answer'; yes: boolean } | { type: 'done' };
 
 export const roleplayRoulette: GameDefinition<RouletteState, RouletteAction> = {
-  setup: () => ({ turn: 0, phase: 'spin', reels: null, held: [false, false, false], pulls: 0, spins: [0, 0, 0], scores: [0, 0] }),
+  setup: () => ({ turn: 0, phase: 'spin', reels: null, held: [false, false, false], pulls: 0, spins: [0, 0, 0] }),
 
   reduce(state, action, player, rng) {
     const fresh = { phase: 'spin' as const, reels: null, held: [false, false, false] as Triple<boolean>, pulls: 0, turn: other(state.turn) };
     if (action.type === 'answer') {
       // Only the partner can accept a scene, never the player who offered it.
       if (state.phase !== 'offer' || player === state.turn) return state;
-      return action.yes ? { ...state, phase: 'scene', scores: setAt(state.scores, state.turn, state.scores[state.turn] + 1) } : { ...state, ...fresh };
+      return action.yes ? { ...state, phase: 'scene' } : { ...state, ...fresh };
     }
     if (action.type === 'done') return state.phase === 'scene' ? { ...state, ...fresh } : state;
     if (state.phase !== 'spin' || player !== state.turn) return state;
@@ -147,7 +146,7 @@ export const roleplayRoulette: GameDefinition<RouletteState, RouletteAction> = {
       const canPull = state.pulls < MAX_PULLS && !state.held.every(Boolean);
       actions = `<div class="g-actions">${canPull ? button(state.reels ? 'Pull again' : 'Pull the lever', { type: 'pull' }, { as: state.turn, primary: !state.reels }) : ''}${state.reels ? button('Offer this scene', { type: 'offer' }, { as: state.turn, primary: true }) : ''}</div>`;
     }
-    return `${scoreboard(names, state.scores, viewer, state.phase === 'scene' ? undefined : state.turn, 'scenes')}${status}
+    return `${playerCards(names, viewer, state.phase === 'scene' ? undefined : state.turn)}${status}
       <div class="ad-board">${art(slotArt, 'ad-art--medium ad-jolt', state.pulls + ':' + state.turn)}<div class="ad-reels">${reels}</div></div>${actions}`;
   },
 };

@@ -1,7 +1,6 @@
 import type { DilemmaCard } from './types';
 
 export const wouldYouRather: DilemmaCard[] = [
-  // sweet
   { a: "Get a handwritten love letter", b: "Get a surprise voice note", level: 'sweet' },
   { a: "Relive our first date", b: "Skip ahead to see us in ten years", level: 'sweet' },
   { a: "Have breakfast in bed every Sunday", b: "Have a picnic every Saturday", level: 'sweet' },
@@ -22,7 +21,6 @@ export const wouldYouRather: DilemmaCard[] = [
   { a: "Get a framed photo of our first trip", b: "Get a scrapbook of our first year", level: 'sweet' },
   { a: "Hold hands everywhere we go", b: "Link arms everywhere we go", level: 'sweet' },
   { a: "Have a secret word that means 'I love you'", b: "Have a secret gesture that means it", level: 'sweet' },
-  // fun
   { a: "Cook dinner together every night", b: "Eat out every night", level: 'fun' },
   { a: "Only communicate in song lyrics for a day", b: "Only communicate in emojis for a day", level: 'fun' },
   { a: "Go on a road trip with no map", b: "Go on a flight to a random destination", level: 'fun' },
@@ -43,7 +41,6 @@ export const wouldYouRather: DilemmaCard[] = [
   { a: "Be able to teleport but only to places we have been", b: "Be able to fly but only at walking speed", level: 'fun' },
   { a: "Lose the TV remote forever", b: "Lose the phone charger forever", level: 'fun' },
   { a: "Compete against each other in a cooking show", b: "Team up on a quiz show", level: 'fun' },
-  // deep
   { a: "Know the date of our biggest fight in advance", b: "Know the date of our happiest day in advance", level: 'deep' },
   { a: "Have one partner who knows all your secrets", b: "Have one partner who never judges any of them", level: 'deep' },
   { a: "Talk through every problem immediately", b: "Take a night to cool off before talking", level: 'deep' },
@@ -64,7 +61,6 @@ export const wouldYouRather: DilemmaCard[] = [
   { a: "Spend a year living abroad together", b: "Spend a year building a home together", level: 'deep' },
   { a: "Have a big circle of couple friends", b: "Have a tiny circle of close friends", level: 'deep' },
   { a: "Know what your partner truly thinks of you", b: "Know what you truly think of yourself", level: 'deep' },
-  // flirty
   { a: "Get a surprise kiss on the cheek", b: "Get a surprise hug from behind", level: 'flirty' },
   { a: "Go on a candlelit dinner date", b: "Go on a midnight drive date", level: 'flirty' },
   { a: "Receive a flirty text in the middle of a busy day", b: "Receive a love note hidden in your bag", level: 'flirty' },

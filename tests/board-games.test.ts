@@ -56,6 +56,14 @@ describe('Dots and Boxes', () => {
 describe('Memory Match', () => {
   const pairOf = (s: MemoryState, i: number) => s.cards.findIndex((c, j) => j !== i && c === s.cards[i]);
 
+  it('deals 18 picture pairs', () => {
+    const s = memoryMatch.setup(rng);
+    expect(s.cards).toHaveLength(36);
+    expect(new Set(s.cards).size).toBe(18);
+    const flipped = memoryMatch.reduce(s, { type: 'flip', card: 0 }, 0, rng);
+    expect(memoryMatch.view(flipped, { viewer: 'both', names: ['Ada', 'Bea'] })).toContain('mm-card__art');
+  });
+
   it('keeps the turn after a match', () => {
     let s = memoryMatch.setup(rng);
     const b = pairOf(s, 0);

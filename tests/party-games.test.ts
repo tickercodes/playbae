@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { battleship, SEA } from '../src/games/battleship';
 import { checkers, legalSteps, type CheckersState } from '../src/games/checkers';
 import { guessNumber } from '../src/games/guess-number';
-import { guessMovie } from '../src/games/guess-movie';
+import { guessMovie, lettersOf } from '../src/games/guess-movie';
 import { tapBattle, TAP_CAP } from '../src/games/tap-battle';
 import { drawGuess } from '../src/games/draw-guess';
+import { wouldYouRatherGame } from '../src/games/paired-games';
 import { dotCount } from '../src/games/perception';
 import { DRAW_WORDS } from '../src/data/draw-words';
 import { MOVIES } from '../src/data/movies';
 import { seededRng } from '../src/lib/random';
+import { canRematch } from '../src/lib/player/rematch';
 
 const rng = seededRng(7);
 
@@ -102,15 +104,28 @@ describe('Guess the number', () => {
 });
 
 describe('Guess the movie', () => {
-  it('reveals another hint after a wrong guess', () => {
+  it('shows some letters and is solved by guessing the rest', () => {
     let state = guessMovie.setup(rng);
-    const title = MOVIES[state.order[0]!]!.title;
-    state = guessMovie.reduce(state, { type: 'guess', text: 'Nope' }, 0, rng);
+    const letters = lettersOf(MOVIES[state.order[0]!]!.title);
+    expect(state.given.length).toBeGreaterThan(0);
+    expect(state.given.length).toBeLessThan(letters.length);
+    const wrong = [...'ZQXJKVWY'].find((l) => !letters.includes(l))!;
+    state = guessMovie.reduce(state, { type: 'letter', letter: wrong }, 0, rng);
     expect(state.misses).toBe(1);
+    expect(guessMovie.reduce(state, { type: 'letter', letter: wrong }, 0, rng)).toBe(state);
     expect(state.solved).toBe(false);
-    state = guessMovie.reduce(state, { type: 'guess', text: title }, 0, rng);
+    for (const letter of letters) state = guessMovie.reduce(state, { type: 'letter', letter }, 0, rng);
     expect(state.solved).toBe(true);
     expect(state.scores[0]).toBeGreaterThan(0);
+    state = guessMovie.reduce(state, { type: 'next' }, 0, rng);
+    expect(state.tried).toEqual([]);
+    expect(state.given.every((l) => lettersOf(MOVIES[state.order[1]!]!.title).includes(l))).toBe(true);
+  });
+
+  it('only accepts single capital letters', () => {
+    expect(guessMovie.isAction({ type: 'letter', letter: 'A' })).toBe(true);
+    expect(guessMovie.isAction({ type: 'letter', letter: 'AB' })).toBe(false);
+    expect(guessMovie.isAction({ type: 'letter', letter: 'a' })).toBe(false);
   });
 });
 
@@ -128,7 +143,7 @@ describe('Tap battle', () => {
 });
 
 describe('Draw and guess', () => {
-  it('hides the word from the guesser and scores a correct guess', () => {
+  it('hides the word from the guesser and solves on a correct guess', () => {
     let state = drawGuess.setup(rng);
     const word = DRAW_WORDS[state.words[0]!]!;
     expect(drawGuess.redact(state, 1).words[0]).toBe(-1);
@@ -136,7 +151,19 @@ describe('Draw and guess', () => {
     expect(state.strokes).toHaveLength(1);
     state = drawGuess.reduce(state, { type: 'guess', text: word }, 1, rng);
     expect(state.solved).toBe(true);
-    expect(state.scores).toEqual([1, 1]);
+  });
+
+  it('ends cooperatively after the last word and allows a rematch', () => {
+    let state = drawGuess.setup(rng);
+    for (let i = 0; i < state.words.length; i++) {
+      const guesser = state.drawer === 0 ? 1 : 0;
+      state = drawGuess.reduce(state, { type: 'guess', text: DRAW_WORDS[state.words[i]!]! }, guesser, rng);
+      state = drawGuess.reduce(state, { type: 'next' }, 0, rng);
+    }
+    expect(state.phase).toBe('over');
+    expect(canRematch(state)).toBe(true);
+    expect(drawGuess.view(state, { viewer: 0, names: ['Sam', 'Alex'] })).toContain('together');
+    expect(drawGuess.reduce(state, { type: 'rematch' }, 0, rng).phase).toBe('play');
   });
 
   it('hides the word on one phone until the drawer passes the device', () => {
@@ -172,5 +199,16 @@ describe('Dot count', () => {
     expect(state.scores).toEqual([1, 0]);
     state = dotCount.reduce(state, { type: 'continue' }, 0, rng);
     expect(state.round).toBe(1);
+  });
+});
+
+describe('Would You Rather', () => {
+  it('does not mark the first pass-and-play pick on the next player screen', () => {
+    let state = wouldYouRatherGame.setup(rng);
+    state = wouldYouRatherGame.reduce(state, { type: 'pick', option: 0 }, 0, rng);
+    const html = wouldYouRatherGame.view(state, { viewer: 'both', names: ['Ada', 'Bea'] });
+    expect(html).toContain('Bea, pick your answer');
+    expect(html).not.toContain('is-picked');
+    expect(html).not.toContain('aria-pressed="true"');
   });
 });

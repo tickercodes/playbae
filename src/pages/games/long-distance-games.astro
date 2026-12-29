@@ -5,6 +5,7 @@ import Faq from '../../components/Faq.astro';
 import { GAME_BY_SLUG } from '../../data/games';
 import type { GameSlug } from '../../data/game-slugs';
 import { faqPage, itemList } from '../../lib/seo/schema';
+import TableWrap from '../../components/TableWrap.astro';
 
 const picks: Array<{ slug: GameSlug; when: string; why: string }> = [
   { slug: 'would-you-rather', when: 'Short call, any time zone', why: 'Secret picks make it fair over distance, and the recap gives you something to talk about.' },
@@ -15,6 +16,7 @@ const picks: Array<{ slug: GameSlug; when: string; why: string }> = [
   { slug: 'date-night-ideas', when: 'Planning the next visit', why: 'Swipe on ideas and get a shortlist you both like.' },
   { slug: '36-questions', when: 'Anniversary or milestone', why: 'An hour long ritual that builds closeness.' },
   { slug: 'memory-match', when: 'Low energy night', why: 'Easy, playful and quick to learn.' },
+  { slug: 'music-box', when: 'Wanting a keepsake', why: 'Compose a song together from anywhere and keep the audio.' },
 ];
 
 const faq = [
@@ -26,8 +28,9 @@ const description = 'The best free long distance relationship games: play live o
 ---
 
 <BaseLayout
-  title="Long Distance Games for Couples: Play Live on Two Phones"
+  title="Long Distance Couple Games: Play Live on Two Phones"
   {description}
+  keywords={['long distance couple games', 'long distance relationship games', 'games for long distance couples', 'online games for couples', 'couple games']}
   pageType="CollectionPage"
   breadcrumbs={[{ name: 'Games', path: '/games/' }, { name: 'Long distance games', path: '/games/long-distance-games/' }]}
   schema={[itemList('Long distance games for couples', picks.map((p) => ({ name: GAME_BY_SLUG[p.slug].title, path: `/games/${p.slug}/` }))), faqPage(faq)]}
@@ -43,12 +46,12 @@ const description = 'The best free long distance relationship games: play live o
 
     <section class="section prose">
       <h2>Which long distance game should you play tonight?</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th>Game</th><th>Best moment</th><th>Why it works apart</th></tr></thead>
           <tbody>{picks.map((p) => <tr><td><a href={`/games/${p.slug}/`}>{GAME_BY_SLUG[p.slug].title}</a></td><td>{p.when}</td><td>{p.why}</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
     </section>
 
     <section class="section">

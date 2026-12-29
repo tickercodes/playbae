@@ -1,8 +1,19 @@
 import type { GameDefinition, PlayerId, Rng } from './types';
 import { shuffle } from '../lib/random';
+import { GIFTS } from '../data/keepsake/gifts';
+import { art } from './keepsake/art';
 import { act, canAct, esc, isInt, isRecord, other, scoreboard, seatSides, turnStatus } from './ui';
 
-const SYMBOLS = 'ABCDEFGHIJKLMNOPQR'.split('');
+const FACES = new Map<string, string>([
+  ...GIFTS.map((gift): [string, string] => [`gift-${gift.id}`, gift.name]),
+  ['care-balloon', 'Hot air balloon'],
+  ['care-drum', 'Drum'],
+  ['care-kite', 'Kite'],
+  ['care-map', 'Treasure map'],
+  ['care-nightlight', 'Star nightlight'],
+  ['care-picnic', 'Picnic basket'],
+]);
+const SYMBOLS = [...FACES.keys()];
 const PAIRS = 18;
 const CARD_COUNT = PAIRS * 2;
 
@@ -70,7 +81,6 @@ export const memoryMatch: GameDefinition<MemoryState, MemoryAction> = {
     const winner = finished && points[0] !== points[1] ? (points[0] > points[1] ? 0 : 1) : null;
     const scores: [number, number] = [...state.scores];
     if (winner !== null) scores[winner] += 1;
-    // A match keeps the turn.
     return { ...state, matched, flipped: [], points, winner, draw: finished && winner === null, scores };
   },
 
@@ -92,7 +102,9 @@ export const memoryMatch: GameDefinition<MemoryState, MemoryAction> = {
         const up = owner !== null || state.flipped.includes(i);
         const playable = myTurn && !up && !mismatch;
         const cls = `mm-card${up ? ' is-up' : ''}${owner !== null && owner !== undefined ? ` is-p${owner}` : ''}`;
-        return `<button type="button" class="${cls}" ${playable ? act({ type: 'flip', card: i }, state.turn) : 'disabled'} aria-label="${up ? esc(face) : `Hidden card ${i + 1}`}"><span class="mm-card__inner" aria-hidden="true"><span class="mm-card__back"></span><span class="mm-card__face">${up ? esc(face) : ''}</span></span></button>`;
+        const name = FACES.get(face) ?? face;
+        const picture = up ? art(face, 'mm-card__art') || esc(name) : '';
+        return `<button type="button" class="${cls}" ${playable ? act({ type: 'flip', card: i }, state.turn) : 'disabled'} aria-label="${up ? esc(name) : `Hidden card ${i + 1}`}"><span class="mm-card__inner" aria-hidden="true"><span class="mm-card__back"></span><span class="mm-card__face">${picture}</span></span></button>`;
       })
       .join('');
 

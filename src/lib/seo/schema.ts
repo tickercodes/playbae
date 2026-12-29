@@ -1,5 +1,5 @@
 import { SITE } from '../../config/site';
-import type { GameInfo } from '../../data/games';
+import { CATEGORY_LABELS, type GameInfo } from '../../data/games';
 
 type Json = Record<string, unknown>;
 
@@ -7,6 +7,15 @@ export const abs = (path: string) => new URL(path, SITE.url).toString();
 
 const ORG_ID = abs('/#organization');
 const SITE_ID = abs('/#website');
+const LOGO_ID = abs('/#logo');
+
+const shareImage = (path: string = SITE.ogImage): Json => ({
+  '@type': 'ImageObject',
+  url: abs(path),
+  contentUrl: abs(path),
+  width: 1200,
+  height: 630,
+});
 
 export function baseGraph(): Json[] {
   return [
@@ -15,21 +24,27 @@ export function baseGraph(): Json[] {
       '@id': ORG_ID,
       name: SITE.name,
       url: abs('/'),
-      logo: { '@type': 'ImageObject', url: abs('/icon-512.png'), width: 512, height: 512 },
+      description: SITE.description,
+      logo: { '@type': 'ImageObject', '@id': LOGO_ID, url: abs('/icon-512.png'), contentUrl: abs('/icon-512.png'), width: 512, height: 512, caption: SITE.name },
+      image: { '@id': LOGO_ID },
       email: SITE.email,
+      knowsAbout: ['Couple games', 'Love games', 'Long distance relationships', 'Date night ideas'],
     },
     {
       '@type': 'WebSite',
       '@id': SITE_ID,
       name: SITE.name,
-      alternateName: ['PlayBae couple games', 'PlayBae love games'],
+      alternateName: 'Play Bae',
       url: abs('/'),
       description: SITE.description,
       inLanguage: SITE.lang,
+      keywords: SITE.keywords.join(', '),
       publisher: { '@id': ORG_ID },
       about: [
         { '@type': 'Thing', name: 'Couple games' },
         { '@type': 'Thing', name: 'Love games for couples' },
+        { '@type': 'Thing', name: 'Online games for couples' },
+        { '@type': 'Thing', name: 'Long distance relationship games' },
       ],
     },
   ];
@@ -49,7 +64,7 @@ export function faqPage(faq: Array<{ question: string; answer: string }>): Json 
   };
 }
 
-export function webPage(opts: { path: string; title: string; description: string; type?: string; keywords?: readonly string[] }): Json {
+export function webPage(opts: { path: string; title: string; description: string; type?: string; keywords?: readonly string[]; image?: string }): Json {
   const keywords = opts.keywords ?? SITE.keywords;
   return {
     '@type': opts.type ?? 'WebPage',
@@ -59,6 +74,8 @@ export function webPage(opts: { path: string; title: string; description: string
     description: opts.description,
     keywords: keywords.join(', '),
     isPartOf: { '@id': SITE_ID },
+    publisher: { '@id': ORG_ID },
+    primaryImageOfPage: shareImage(opts.image),
     inLanguage: SITE.lang,
   };
 }
@@ -78,10 +95,11 @@ export function blogPosting(post: {
   return {
     '@type': 'BlogPosting',
     '@id': abs(post.path) + '#article',
-    mainEntityOfPage: abs(post.path),
+    mainEntityOfPage: { '@id': abs(post.path) + '#webpage' },
+    url: abs(post.path),
     headline: post.title,
     description: post.description,
-    image: abs(post.image),
+    image: shareImage(post.image),
     datePublished: post.pubDate.toISOString(),
     dateModified: (post.updatedDate ?? post.pubDate).toISOString(),
     author: { '@type': 'Organization', name: post.author, url: abs('/about/') },
@@ -102,7 +120,12 @@ export function gameSchema(game: GameInfo, path: string): Json[] {
       name: `${game.title} for Couples`,
       url: abs(path),
       description: game.description,
-      genre: game.category,
+      image: shareImage(),
+      genre: CATEGORY_LABELS[game.category],
+      keywords: `${game.title} for couples, couple games, two player games`,
+      audience: { '@type': 'Audience', audienceType: 'Couples' },
+      inLanguage: SITE.lang,
+      mainEntityOfPage: { '@id': abs(path) + '#webpage' },
       gamePlatform: 'Web browser',
       applicationCategory: 'GameApplication',
       operatingSystem: 'Any (browser based)',

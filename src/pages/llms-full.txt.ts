@@ -4,7 +4,6 @@ import { SITE } from '../config/site';
 import { GAMES } from '../data/games';
 import { formatDate } from '../lib/format';
 
-/** Full Markdown corpus for retrieval pipelines: game facts plus every guide. */
 export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL(SITE.url);
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());

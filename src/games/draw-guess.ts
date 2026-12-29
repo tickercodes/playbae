@@ -1,6 +1,6 @@
 import { DRAW_WORDS } from '../data/draw-words';
 import type { GameDefinition, PlayerId, Rng } from './types';
-import { isInt, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner, esc } from './ui';
+import { isInt, isRecord, other, playerCards, statusBar, turnBanner, esc } from './ui';
 import { cleanGuess, normalizeGuess } from './shared/text';
 
 const ROUNDS = 4;
@@ -19,8 +19,8 @@ export interface DrawGuessState {
   solved: boolean;
   lastGuess: string | null;
   misses: number;
-  scores: [number, number];
-  winner: PlayerId | 'draw' | null;
+  /** `over` after the last word, which enables the player's rematch button. */
+  phase: 'play' | 'over';
   /** One phone: the drawer has passed the device, so the word stays hidden. */
   passed: boolean;
 }
@@ -42,8 +42,8 @@ function pickWords(rng: Rng): number[] {
   return ids.slice(0, ROUNDS);
 }
 
-function fresh(rng: Rng, drawer: PlayerId, scores: [number, number]): DrawGuessState {
-  return { words: pickWords(rng), round: 0, drawer, strokes: [], solved: false, lastGuess: null, misses: 0, scores, winner: null, passed: false };
+function fresh(rng: Rng, drawer: PlayerId): DrawGuessState {
+  return { words: pickWords(rng), round: 0, drawer, strokes: [], solved: false, lastGuess: null, misses: 0, phase: 'play', passed: false };
 }
 
 function wordOf(state: DrawGuessState): string {
@@ -56,22 +56,19 @@ function validPoints(points: unknown): points is number[] {
 }
 
 export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
-  setup: (rng) => fresh(rng, 0, [0, 0]),
+  setup: (rng) => fresh(rng, 0),
 
   reduce(state, action, player, rng) {
     if (action.type === 'rematch') {
-      if (state.winner === null) return state;
-      return fresh(rng, other(state.drawer), state.scores);
+      if (state.phase !== 'over') return state;
+      return fresh(rng, other(state.drawer));
     }
     if (action.type === 'next') {
-      if (!state.solved) return state;
-      if (state.round + 1 >= ROUNDS) {
-        const winner = state.scores[0] === state.scores[1] ? 'draw' : state.scores[0] > state.scores[1] ? 0 : 1;
-        return { ...state, winner };
-      }
+      if (!state.solved || state.phase === 'over') return state;
+      if (state.round + 1 >= ROUNDS) return { ...state, phase: 'over' };
       return { ...state, round: state.round + 1, drawer: other(state.drawer), strokes: [], solved: false, lastGuess: null, misses: 0, passed: false };
     }
-    if (state.winner !== null || state.solved) return state;
+    if (state.phase === 'over' || state.solved) return state;
     if (action.type === 'stroke') {
       if (player !== state.drawer || state.strokes.length >= MAX_STROKES) return state;
       return { ...state, strokes: [...state.strokes, { points: action.points }] };
@@ -87,16 +84,13 @@ export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
     if (player === state.drawer) return state;
     const word = wordOf(state);
     if (normalizeGuess(action.text) === normalizeGuess(word)) {
-      const scores: [number, number] = [...state.scores];
-      scores[player] += 1;
-      scores[state.drawer] += 1;
-      return { ...state, solved: true, lastGuess: action.text, scores };
+      return { ...state, solved: true, lastGuess: action.text };
     }
     return { ...state, lastGuess: action.text, misses: state.misses + 1 };
   },
 
   redact(state, viewer) {
-    if (viewer === state.drawer || state.solved || state.winner !== null) return state;
+    if (viewer === state.drawer || state.solved || state.phase === 'over') return state;
     return { ...state, words: state.words.map((id, i) => (i === state.round ? -1 : id)) };
   },
 
@@ -108,9 +102,8 @@ export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
   },
 
   view(state, { viewer, names }) {
-    if (state.winner !== null) {
-      const line = state.winner === 'draw' ? 'Tied sketch artists.' : `${seatLabel(names, state.winner, viewer)} takes the sketch off.`;
-      return `${scoreboard(names, state.scores, viewer, undefined, 'points')}${statusBar()}`;
+    if (state.phase === 'over') {
+      return `${playerCards(names, viewer)}${statusBar(`You guessed all ${ROUNDS} drawings together!`, 'win')}`;
     }
     const local = viewer === 'both';
     const drawing = local ? !state.passed : viewer === state.drawer;
@@ -119,10 +112,11 @@ export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
     let status: string;
     if (state.solved) status = statusBar(`Guessed it: ${esc(wordOf(state))}.`, 'win');
     else if (state.lastGuess) status = statusBar(`“${esc(state.lastGuess)}” is not it. Keep going.`, 'info');
-    else if (drawing) status = turnBanner(state.drawer, viewer, names, local ? `Draw this, then pass the phone: ${word}` : `Draw this: ${word}`);
+    else if (drawing) status = turnBanner(state.drawer, viewer, names, local ? 'Draw this, then pass the phone.' : 'Draw this for your partner.');
     else if (local) status = turnBanner(other(state.drawer), viewer, names, 'Guess the drawing. The word stays hidden.');
     else status = turnBanner(state.drawer, viewer, names, 'Drawing…', 'Drawing. Guess the word.');
 
+    const prompt = drawing && !state.solved ? `<p class="draw-prompt">Draw this: <strong>${esc(word)}</strong></p>` : '';
     const tools =
       drawing && !state.solved
         ? `<div class="g-actions"><button type="button" class="btn" data-act='{"type":"clear"}' data-as="${state.drawer}">Clear</button>${
@@ -132,7 +126,7 @@ export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
     const guess =
       !state.solved && (local ? state.passed : viewer !== state.drawer)
         ? `<form class="g-form" data-game-form="guess" data-as="${local ? other(state.drawer) : viewer}">
-            <label>Your guess <input name="text" maxlength="48" autocomplete="off" required /></label>
+            <label>What is this? <input name="text" maxlength="48" autocomplete="off" required /></label>
             <button type="submit" class="btn btn--primary">Guess</button>
           </form>`
         : '';
@@ -140,10 +134,12 @@ export const drawGuess: GameDefinition<DrawGuessState, DrawGuessAction> = {
       ? `<div class="g-actions"><button type="button" class="btn btn--primary" data-act='{"type":"next"}'>Next word</button></div>`
       : '';
 
-    return `${scoreboard(names, state.scores, viewer, state.solved ? undefined : state.drawer, 'points')}
+    return `${playerCards(names, viewer, state.solved ? undefined : state.drawer)}
       ${status}
-      <p class="g-muted">Word ${state.round + 1} of ${ROUNDS}</p>
+      <p class="g-progress">Word ${state.round + 1} of ${ROUNDS}</p>
+      <div class="draw-board">
       <canvas class="draw-pad" data-draw data-key="pad-${state.round}" data-strokes="${strokes}" data-live="${drawing && !state.solved ? '1' : '0'}" data-as="${state.drawer}" width="640" height="420" aria-label="Drawing pad"></canvas>
-      ${tools}${guess}${next}`;
+      </div>
+      ${prompt}${tools}${guess}${next}`;
   },
 };

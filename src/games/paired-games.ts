@@ -20,7 +20,7 @@ function recapTable(history: readonly PairedRound[], ctx: ViewContext, question:
   const rows = history
     .map((r) => `<tr><td>${question(r)}</td><td>${answer(r, 0)}</td><td>${answer(r, 1)}</td></tr>`)
     .join('');
-  return `<div class="table-wrap"><table class="g-table"><thead><tr><th>Question</th><th>${esc(ctx.names[0])}</th><th>${esc(ctx.names[1])}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="table-wrap"><div class="table-wrap__scroll"><table class="g-table"><thead><tr><th>Question</th><th>${esc(ctx.names[0])}</th><th>${esc(ctx.names[1])}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 export const wouldYouRatherGame = createPairedGame({
@@ -84,7 +84,6 @@ export const coupleQuizGame = createPairedGame({
     return labels;
   },
   summary(history, ctx) {
-    // A guesser scores when their pick equals the subject's own answer.
     const score = (guesser: 0 | 1) => history.filter((r) => r.subject !== guesser && r.picks[0] === r.picks[1]).length;
     const asked = (guesser: 0 | 1) => history.filter((r) => r.subject !== guesser).length;
     const total = score(0) + score(1);
@@ -131,7 +130,7 @@ export const loveLanguageGame = createPairedGame({
         'Your love languages',
         `${esc(ctx.names[0])}: <strong>${LANGUAGE_LABELS[top(tallies[0])]}</strong> · ${esc(ctx.names[1])}: <strong>${LANGUAGE_LABELS[top(tallies[1])]}</strong>`,
       ) +
-      `<div class="table-wrap"><table class="g-table"><thead><tr><th>Love language</th><th>${esc(ctx.names[0])}</th><th>${esc(ctx.names[1])}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      `<div class="table-wrap"><div class="table-wrap__scroll"><table class="g-table"><thead><tr><th>Love language</th><th>${esc(ctx.names[0])}</th><th>${esc(ctx.names[1])}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
       <p class="g-muted">Each language appears 8 times, so scores run 0 to 8. Use this as a conversation starter, not a diagnosis.</p>`
     );
   },

@@ -1,7 +1,6 @@
 import type { StatementCard } from './types';
 
 export const neverHaveIEver: StatementCard[] = [
-  // sweet
   { text: "saved a screenshot of one of your messages", level: 'sweet' },
   { text: "smiled at my phone in public because of you", level: 'sweet' },
   { text: "told a friend about you before our first date", level: 'sweet' },
@@ -22,7 +21,6 @@ export const neverHaveIEver: StatementCard[] = [
   { text: "looked at old photos of us when I missed you", level: 'sweet' },
   { text: "practiced cooking a dish to impress you", level: 'sweet' },
   { text: "felt butterflies just from hearing your voice", level: 'sweet' },
-  // fun
   { text: "pretended to know a song I had never heard", level: 'fun' },
   { text: "eaten food that fell on the floor", level: 'fun' },
   { text: "laughed so hard that a drink came out of my nose", level: 'fun' },
@@ -43,7 +41,6 @@ export const neverHaveIEver: StatementCard[] = [
   { text: "cut my own hair and regretted it", level: 'fun' },
   { text: "stalked an ex's playlist", level: 'fun' },
   { text: "tripped while trying to look cool", level: 'fun' },
-  // deep
   { text: "kept a feeling to myself to avoid an argument", level: 'deep' },
   { text: "changed my mind about something important because of you", level: 'deep' },
   { text: "felt jealous and not said anything", level: 'deep' },
@@ -64,7 +61,6 @@ export const neverHaveIEver: StatementCard[] = [
   { text: "felt proud of who I am becoming", level: 'deep' },
   { text: "asked for help when I really needed it", level: 'deep' },
   { text: "lost track of time just talking to you", level: 'deep' },
-  // flirty
   { text: "daydreamed about kissing you during a meeting or class", level: 'flirty' },
   { text: "dressed up just hoping you would notice", level: 'flirty' },
   { text: "sent a flirty text and immediately regretted it", level: 'flirty' },

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../config/site';
 
-/** AI search and assistant crawlers we explicitly welcome, so answers can cite PlayBae. */
+/** Search, link-preview and AI assistant crawlers we explicitly welcome. */
 const AI_CRAWLERS = [
   'GPTBot',
   'OAI-SearchBot',
@@ -13,7 +13,12 @@ const AI_CRAWLERS = [
   'Perplexity-User',
   'Google-Extended',
   'Applebot-Extended',
+  'Googlebot',
+  'Googlebot-Image',
   'Bingbot',
+  'facebookexternalhit',
+  'Twitterbot',
+  'WhatsApp',
   'meta-externalagent',
   'Amazonbot',
   'YouBot',
@@ -23,6 +28,6 @@ const AI_CRAWLERS = [
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL(SITE.url);
   const groups = ['*', ...AI_CRAWLERS].map((agent) => `User-agent: ${agent}\nAllow: /\n`).join('\n');
-  const body = `${groups}\nSitemap: ${new URL('/sitemap.xml', base)}\nSitemap: ${new URL('/sitemap-index.xml', base)}\n# LLM-friendly summary: ${new URL('/llms.txt', base)}\n`;
+  const body = `${groups}\nSitemap: ${new URL('/sitemap.xml', base)}\n# LLM-friendly summary: ${new URL('/llms.txt', base)}\n`;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

@@ -5,6 +5,7 @@
  */
 import type { GameSlug } from '../data/game-slugs';
 import type { Level, PromptCard } from '../data/decks/types';
+import TableWrap from './TableWrap.astro';
 import {
   coupleQuiz,
   dateIdeas,
@@ -42,7 +43,7 @@ const promptDeck = deckFor(slug);
   slug === 'truth-or-dare' && (
     <section class="deck-content">
       <h2>All {truthOrDare.truths.length + truthOrDare.dares.length} truth or dare cards for couples</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th>Level</th><th>Truths</th><th>Dares</th><th>Best for</th></tr></thead>
           <tbody>
@@ -52,7 +53,7 @@ const promptDeck = deckFor(slug);
             <tr><td>Flirty</td><td>{truthOrDare.truths.filter((c) => c.level === 'flirty').length}</td><td>{truthOrDare.dares.filter((c) => c.level === 'flirty').length}</td><td>Date nights (PG 13)</td></tr>
           </tbody>
         </table>
-      </div>
+      </TableWrap>
       {byLevel(truthOrDare.truths).map((g) => (
         <><h3>{g.label} truth questions</h3><ol>{g.items.map((c) => <li>{c.text}</li>)}</ol></>
       ))}
@@ -89,12 +90,12 @@ const promptDeck = deckFor(slug);
   slug === 'couple-quiz' && (
     <section class="deck-content">
       <h2>{coupleQuiz.length} “how well do you know me” questions</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th>#</th><th>Question</th><th>Answer options</th></tr></thead>
           <tbody>{coupleQuiz.map((q, i) => <tr><td>{i + 1}</td><td>{q.prompt}</td><td>{q.options.join(', ')}</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
     </section>
   )
 }
@@ -115,12 +116,12 @@ const promptDeck = deckFor(slug);
   slug === 'love-language-quiz' && (
     <section class="deck-content">
       <h2>The five love languages at a glance</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th>Love language</th><th>Example from the quiz</th></tr></thead>
           <tbody>{languageExamples.map((l) => <tr><td>{l.label}</td><td>{l.example}</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
       <p>The five love languages were popularized by Gary Chapman’s 1992 book <cite>The 5 Love Languages</cite>. Evidence that people have a single fixed love language is mixed, so use your results to start a conversation about what makes each of you feel appreciated.</p>
     </section>
   )
@@ -141,12 +142,12 @@ const promptDeck = deckFor(slug);
   slug === 'date-night-ideas' && (
     <section class="deck-content">
       <h2>{dateIdeas.length} date night ideas</h2>
-      <div class="table-wrap">
+      <TableWrap>
         <table>
           <thead><tr><th>Idea</th><th>Type</th><th>Cost</th><th>Details</th></tr></thead>
           <tbody>{dateIdeas.map((d) => <tr><td>{d.title}</td><td>{d.category.replace('-', ' ')}</td><td>{d.cost}</td><td>{d.detail}</td></tr>)}</tbody>
         </table>
-      </div>
+      </TableWrap>
     </section>
   )
 }

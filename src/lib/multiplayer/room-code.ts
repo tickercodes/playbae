@@ -25,7 +25,6 @@ export function createRoomCode(game: GameSlug, randomInt: (max: number) => numbe
   return code;
 }
 
-/** Returns the game a code belongs to, or null if the code is malformed. */
 export function parseRoomCode(input: string): { code: string; game: GameSlug } | null {
   const code = input.toUpperCase().replace(/[\s-]/g, '');
   if (code.length !== CODE_LENGTH) return null;

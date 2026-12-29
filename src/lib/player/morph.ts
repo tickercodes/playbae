@@ -1,6 +1,4 @@
 /**
- * Minimal DOM morph: updates `root` in place to match `html`.
- *
  * Game views return a full HTML string on every state change. Replacing
  * innerHTML would recreate every node, replaying entrance animations and
  * dropping focus. Morphing keeps nodes whose tag matches at the same position,
@@ -56,7 +54,6 @@ function morphNode(from: Node, to: Node): void {
   const b = to as Element;
   for (const { name } of Array.from(a.attributes)) if (!b.hasAttribute(name)) a.removeAttribute(name);
   for (const { name, value } of Array.from(b.attributes)) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
-  // `disabled` is reflected as a property; keep it in sync for buttons.
   if (a instanceof HTMLButtonElement) a.disabled = (b as HTMLButtonElement).hasAttribute('disabled');
   morphChildren(a, b);
 }

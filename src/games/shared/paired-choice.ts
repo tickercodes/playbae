@@ -1,6 +1,6 @@
 import type { GameDefinition, PlayerId, Rng, ViewContext } from '../types';
 import { shuffledIndices } from '../../lib/random';
-import { act, canAct, esc, isInt, isRecord, other, scoreboard, statusBar } from '../ui';
+import { act, canAct, esc, isInt, isRecord, other, playerCards, scoreboard, statusBar } from '../ui';
 
 /** A pick the viewer may not see yet (partner has answered, not revealed). */
 export const HIDDEN = -1;
@@ -108,12 +108,18 @@ export function createPairedGame(config: PairedConfig): GameDefinition<PairedSta
 
     view(state, ctx) {
       const { viewer, names } = ctx;
-      const progressScores: [number, number] = [state.history.length, state.history.length];
-      const players = (active?: PlayerId) => scoreboard(names, progressScores, viewer, active, 'questions');
+      // Only `roles` mode is scored: the guesser earns a point for each correct guess.
+      const players = (active?: PlayerId) => {
+        if (config.mode !== 'roles') return playerCards(names, viewer, active);
+        const played: PairedRound[] = state.revealed
+          ? [...state.history, { item: state.order[state.round]!, picks: state.picks as [number, number], subject: subjectFor(state.round) }]
+          : state.history;
+        const score = (guesser: PlayerId) => countMatches(played, (r) => r.subject !== guesser && isMatch(r.item, r.picks));
+        return scoreboard(names, [score(0), score(1)], viewer, active, 'points');
+      };
 
       if (state.finished) {
-        const done: [number, number] = [rounds, rounds];
-        return `${scoreboard(names, done, viewer, undefined, 'questions')}${config.summary(state.history, ctx)}<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'again' })}>Play another round</button></div>`;
+        return `${players()}${config.summary(state.history, ctx)}<div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'again' })}>Play another round</button></div>`;
       }
 
       const item = state.order[state.round]!;
@@ -129,11 +135,10 @@ export function createPairedGame(config: PairedConfig): GameDefinition<PairedSta
           <div class="pc-reveal">
             ${([0, 1] as const).map((p) => `<div class="pc-answer pc-answer--p${p}"><span>${labels[p]}</span><strong>${esc(options[picks[p]] ?? '')}</strong></div>`).join('')}
           </div>
-          <p class="pc-badge ${matched ? 'is-match' : 'is-miss'}">${matched ? (config.mode === 'roles' ? 'Nailed it!' : "It's a match!") : config.mode === 'roles' ? 'Not quite' : 'Different picks. Talk it out!'}</p>
+          <p class="pc-badge ${matched ? 'is-match' : 'is-miss'}">${matched ? (config.mode === 'roles' ? 'Nailed it!' : "It's a match!") : config.mode === 'roles' ? 'Not quite' : 'Talk it out!'}</p>
           <div class="g-actions"><button type="button" class="btn btn--primary" ${act({ type: 'next' })}>${state.round + 1 >= rounds ? 'See results' : 'Next question'}</button></div>`;
       }
 
-      // Pass-and-play asks seat 0 first, then seat 1, without showing the earlier answer.
       const seat: PlayerId | null = viewer === 'both' ? (state.picks[0] === null ? 0 : 1) : viewer;
       const waitingOnMe = seat !== null && canAct(viewer, seat) && state.picks[seat] === null;
       const promptCtx = { ...ctx, viewer: viewer === 'both' ? seat : viewer, subject };
@@ -146,7 +151,6 @@ export function createPairedGame(config: PairedConfig): GameDefinition<PairedSta
         status = statusBar(`Locked in. Waiting for ${esc(names[other(seat ?? 0)])}…`, 'wait');
       }
 
-      // Online, your own pick stays visible to you as "locked in" while you wait.
       const mine = viewer === 'both' ? null : state.picks[viewer];
       const buttons = options
         .map((label, i) => {
@@ -162,7 +166,6 @@ export function createPairedGame(config: PairedConfig): GameDefinition<PairedSta
   };
 }
 
-/** Number of rounds where `isMatch` held. */
 export function countMatches(history: readonly PairedRound[], isMatch: (r: PairedRound) => boolean = (r) => r.picks[0] === r.picks[1]): number {
   return history.filter(isMatch).length;
 }

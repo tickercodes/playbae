@@ -1,13 +1,13 @@
 import type { GameSlug } from './game-slugs';
 import { AFTER_DARK_GAMES } from './after-dark/catalog';
+import { KEEPSAKE_GAMES } from './keepsake/catalog';
 
-export type GameCategory = 'board' | 'cards' | 'questions' | 'quiz' | 'party' | 'afterdark';
+export type GameCategory = 'keepsake' | 'board' | 'cards' | 'questions' | 'quiz' | 'party' | 'afterdark';
 
 export interface GameInfo {
   slug: GameSlug;
   title: string;
   category: GameCategory;
-  /** One line for cards and listings. */
   tagline: string;
   seoTitle: string;
   description: string;
@@ -21,6 +21,7 @@ export interface GameInfo {
 }
 
 export const CATEGORY_LABELS: Record<GameCategory, string> = {
+  keepsake: 'Keepsake games',
   board: 'Board games',
   cards: 'Card & party games',
   questions: 'Conversation decks',
@@ -36,12 +37,13 @@ const REMOTE_FAQ = {
 };
 
 export const GAMES: GameInfo[] = [
+  ...KEEPSAKE_GAMES.map((game) => ({ ...game, faq: [...game.faq, REMOTE_FAQ] })),
   {
     slug: 'tic-tac-toe',
     title: 'Tic Tac Toe',
     category: 'board',
     tagline: 'Thirty seconds of pure rivalry.',
-    seoTitle: 'Tic Tac Toe for Two Players Online: Free, No Signup',
+    seoTitle: 'Tic Tac Toe for Couples: Free Two Player Game Online',
     description:
       'Play Tic Tac Toe online with your partner on one phone or two. Live sync with a private code, running score, alternating starts. Free and nothing stored.',
     intro:
@@ -91,11 +93,11 @@ export const GAMES: GameInfo[] = [
     title: 'Memory Match',
     category: 'board',
     tagline: 'Flip two cards, find the pairs, prove your memory.',
-    seoTitle: 'Memory Match Game for Two Players: Free Online Pairs Game',
+    seoTitle: 'Memory Match for Couples: Free Online Pairs Game',
     description:
       'A two player memory card game for couples. Flip cards, find matching pairs and keep your turn. Play on one phone or two with a private code.',
     intro:
-      'Memory Match (also called Concentration or Pairs) lays out 16 face down cards. On your turn flip two: a matching pair scores a point and you go again; a miss passes the turn. Most pairs wins.',
+      'Memory Match (also called Concentration or Pairs) lays out 36 face down cards. On your turn flip two: a matching pair scores a point and you go again; a miss passes the turn. Most pairs wins.',
     minutes: '4 to 6 min',
     bestFor: 'Light competition, all ages',
     howTo: [
@@ -106,7 +108,7 @@ export const GAMES: GameInfo[] = [
     ],
     faq: [
       { question: 'Can my partner see the hidden cards on their phone?', answer: 'No. In two phone mode only revealed card faces are ever sent to your partner, so nobody can peek.' },
-      { question: 'How many cards are there?', answer: 'Sixteen cards: eight pairs drawn at random from a larger set of symbols, so every game is different.' },
+      { question: 'How many cards are there?', answer: 'Thirty six cards: eighteen pairs of pictures, shuffled into a new layout every game.' },
       REMOTE_FAQ,
     ],
     related: ['dots-and-boxes', 'tic-tac-toe', 'memory-match'],
@@ -127,7 +129,7 @@ export const GAMES: GameInfo[] = [
       'Choose a level (sweet, funny, deep or flirty) or mix them all.',
       'The active player taps Truth or Dare to draw a card.',
       'Answer honestly or complete the dare, then tap Done (or Pass if it is a no).',
-      'Turns alternate automatically and completed cards are tallied for each of you.',
+      'Turns alternate automatically. Keep going as long as you like.',
     ],
     faq: [
       { question: 'Is this version safe for long distance?', answer: 'Yes. Every dare can be done at home or on camera, so it works just as well over FaceTime or a video call.' },
@@ -338,7 +340,7 @@ export const GAMES: GameInfo[] = [
     title: 'Battleship',
     category: 'board',
     tagline: 'Hide a fleet, then hunt theirs.',
-    seoTitle: 'Battleship for Two Online: Place Your Fleet, Free',
+    seoTitle: 'Battleship for Couples: Free Two Player Game Online',
     description:
       'Play Battleship online with your partner. Place your fleet in secret, then take turns firing. One phone or two, private code, nothing stored.',
     intro:
@@ -362,7 +364,7 @@ export const GAMES: GameInfo[] = [
     title: 'Checkers',
     category: 'board',
     tagline: 'Jump, crown a king, clear the board.',
-    seoTitle: 'Checkers for Two Players Online: Free Draughts for Couples',
+    seoTitle: 'Checkers for Couples Online: Free Draughts for Two',
     description:
       'Play checkers online with your partner. Forced captures, kings and rematches, on one phone or two. Free, no signup, nothing stored.',
     intro:
@@ -386,7 +388,7 @@ export const GAMES: GameInfo[] = [
     title: 'Guess the Number',
     category: 'party',
     tagline: 'Both pick a secret number. First to find the other wins.',
-    seoTitle: 'Guess the Number for Two: Secret Pick, Higher or Lower',
+    seoTitle: 'Guess the Number for Couples: Higher or Lower Game',
     description:
       'Both of you secretly pick a number from 1 to 100, then take turns guessing. Higher or lower after every miss. One phone or two.',
     intro:
@@ -409,22 +411,22 @@ export const GAMES: GameInfo[] = [
     slug: 'guess-the-movie',
     title: 'Guess the Movie',
     category: 'party',
-    tagline: 'A new hint every time the guess is wrong.',
-    seoTitle: 'Guess the Movie with Hints: Two Player Film Game',
+    tagline: 'Fill in the missing letters of the movie title.',
+    seoTitle: 'Guess the Movie for Couples: Two Player Film Game',
     description:
-      'Guess the movie from hints. Every wrong answer unlocks a kinder clue. Six films a match, on one phone or two.',
+      'Guess the movie letter by letter. Some letters are shown, misses unlock kinder clues, and each match has six films.',
     intro:
-      'Guess the Movie gives you a vague clue and asks for the title. Miss, and the next hint is more generous. You get four misses before the title is revealed. Fewer misses score more, and you swap who guesses after each film.',
+      'Guess the Movie shows a title with some letters filled in and a clue to get you started. Pick the missing letters one at a time. Misses unlock kinder hints, and six misses reveal the title. Fewer misses score more, and you swap who guesses after each film.',
     minutes: '8 to 12 min',
     bestFor: 'Film fans, sofa nights',
     howTo: [
-      'Read the first hint and type the movie title.',
-      'A wrong guess unlocks the next hint.',
-      'Solve it early for more points. After four misses the title is shown.',
+      'Read the hint and the letters already shown.',
+      'Tap letters to fill in the blanks. A wrong letter costs a miss and brings a kinder hint.',
+      'Solve it early for more points. After six misses the title is shown.',
       'Play six movies, swapping who guesses each round.',
     ],
     faq: [
-      { question: 'Does spelling have to be perfect?', answer: 'Capitals and punctuation are ignored, and a leading “The” is optional. The rest of the title needs to match.' },
+      { question: 'Do I have to type the title?', answer: 'No. You pick letters one at a time, and a correct letter fills every place it appears.' },
       REMOTE_FAQ,
     ],
     related: ['guess-the-number', 'draw-and-guess', 'couple-quiz'],
@@ -434,7 +436,7 @@ export const GAMES: GameInfo[] = [
     title: 'Tap Battle',
     category: 'party',
     tagline: 'Ten seconds. Whoever taps more wins.',
-    seoTitle: 'Tap Battle for Two: Who Can Tap Faster?',
+    seoTitle: 'Tap Battle for Couples: Who Can Tap Faster?',
     description:
       'A ten second tap battle for two. Tap as fast as you can. Most taps wins. Play on one phone in turns, or both tap live on two phones.',
     intro:
@@ -462,14 +464,14 @@ export const GAMES: GameInfo[] = [
     description:
       'A Skribbl style drawing game for two. One partner draws a secret word, the other guesses. Four rounds, roles swap, free in the browser.',
     intro:
-      'Draw and Guess is the couple version of a sketch party. One player sees a word and draws it. The other watches the lines appear and types guesses. A correct guess scores for both of you, then you swap roles.',
+      'Draw and Guess is the couple version of a sketch party. One player sees a word and draws it. The other watches the lines appear and types guesses. Once the word is guessed, you swap roles.',
     minutes: '8 to 15 min',
     bestFor: 'Laughs, long distance date nights',
     howTo: [
       'The drawer sees the secret word. The guesser does not.',
       'Draw on the pad. Your partner sees each line as you finish it.',
       'The guesser types the word. Wrong guesses stay on screen.',
-      'A correct guess scores a point for both. Play four words, swapping who draws.',
+      'Guess the word, then swap who draws. Play four words together.',
     ],
     faq: [
       { question: 'Does the guesser see the word?', answer: 'Not until it is guessed. On two phones the word never leaves the drawer’s device until the round ends.' },
@@ -481,14 +483,14 @@ export const GAMES: GameInfo[] = [
     slug: 'dot-count',
     title: 'Dot Count',
     category: 'party',
-    tagline: 'Dots flash. Guess how many. Closer count wins.',
-    seoTitle: 'Dot Count for Two: Flash Count Perception Game',
-    description: 'A two player dot counting game. Dots flash on screen, both of you guess the count, and the closer answer wins the round.',
-    intro: 'Dot Count is a quick eye test for two. A field of dots appears for a moment, then vanishes. You each lock a count. The closer guess takes the round.',
+    tagline: 'Balls flash. Guess how many. Closer count wins.',
+    seoTitle: 'Dot Count for Couples: Flash Count Perception Game',
+    description: 'A two player counting game. Balls flash on screen, both of you guess the count, and the closer answer wins the round.',
+    intro: 'Dot Count is a quick eye test for two. A field of balls appears for a moment, then vanishes. You each lock a count. The closer guess takes the round.',
     minutes: '3 to 5 min',
     bestFor: 'Quick challenges, warming up',
-    howTo: ['Watch the dots while they are on screen.', 'When they vanish, type how many you saw.', 'Your partner does the same.', 'The closer count wins the round. Play five rounds.'],
-    faq: [{ question: 'Can we count out loud?', answer: 'You can, but the dots leave quickly. Most people estimate instead of counting one by one.' }, REMOTE_FAQ],
+    howTo: ['Watch the balls while they are on screen.', 'When they vanish, type how many you saw.', 'Your partner does the same.', 'The closer count wins the round. Play five rounds.'],
+    faq: [{ question: 'Can we count out loud?', answer: 'You can, but the balls leave quickly. Most people estimate instead of counting one by one.' }, REMOTE_FAQ],
     related: ['ball-landing', 'set-the-angle', 'split-the-line'],
   },
   {
@@ -496,13 +498,13 @@ export const GAMES: GameInfo[] = [
     title: 'Ball Landing',
     category: 'party',
     tagline: 'The ball vanishes. Slide to mark where it lands.',
-    seoTitle: 'Ball Landing for Two: Predict Where the Ball Drops',
+    seoTitle: 'Ball Landing for Couples: Predict Where It Drops',
     description: 'A two player prediction game. A ball flies and disappears, then you slide to mark where it will land. Closer mark wins the round.',
-    intro: 'Ball Landing tests whether you can follow a path you can no longer see. The ball flies, slips out of sight, and you slide along the ground where it should come down.',
+    intro: 'Ball Landing tests whether you can follow a path you can no longer see. The ball flies, slips out of sight, and you slide a marker to where it should come down.',
     minutes: '3 to 5 min',
     bestFor: 'Competitive couples, short rounds',
-    howTo: ['Watch the ball cross the sky.', 'It disappears before it lands.', 'Slide along the ground and release where you think it will hit.', 'The closer mark wins the round. Play five rounds.'],
-    faq: [{ question: 'When can you mark the ground?', answer: 'After the ball disappears. Dragging early is ignored until the flight finishes.' }, REMOTE_FAQ],
+    howTo: ['Watch the ball cross the sky.', 'It disappears before it lands.', 'Slide the marker to where you think it will hit, then lock it in.', 'The closer mark wins the round. Play five rounds.'],
+    faq: [{ question: 'When can you mark the ground?', answer: 'You can move the marker at any time. Locking in opens once the flight finishes.' }, REMOTE_FAQ],
     related: ['dot-count', 'tap-battle', 'set-the-angle'],
   },
   {
@@ -510,7 +512,7 @@ export const GAMES: GameInfo[] = [
     title: 'Set the Angle',
     category: 'party',
     tagline: 'Turn the arm to the angle. Closer wins.',
-    seoTitle: 'Set the Angle for Two: Guess and Turn the Angle',
+    seoTitle: 'Set the Angle for Couples: Guess and Turn the Angle',
     description: 'A two player angle game. You get a target angle, turn the arm by eye, and the closer angle wins the round.',
     intro: 'Set the Angle gives you a number of degrees and a blank dial. Turn the arm until it matches, then lock it. No protractor, just your eye.',
     minutes: '3 to 5 min',
@@ -524,12 +526,12 @@ export const GAMES: GameInfo[] = [
     title: 'Split the Line',
     category: 'party',
     tagline: 'Mark the fraction on the line. Closer mark wins.',
-    seoTitle: 'Split the Line for Two: Mark the Fraction by Eye',
+    seoTitle: 'Split the Line for Couples: Mark the Fraction by Eye',
     description: 'A two player proportion game. A fraction is named, you slide along the line to that spot, and the closer mark wins the round.',
-    intro: 'Split the Line asks you to place a fraction by eye. You might need 3/7 of the way across. Slide along the line, release, and the closer mark takes the round.',
+    intro: 'Split the Line asks you to place a fraction by eye. You might need 3/7 of the way across. Slide the marker into place, lock it in, and the closer mark takes the round.',
     minutes: '3 to 5 min',
     bestFor: 'Quick rounds, sharp eyes',
-    howTo: ['Read the fraction.', 'Slide along the line and release where that fraction sits.', 'Your partner marks the same line.', 'The closer mark wins the round. Play five rounds.'],
+    howTo: ['Read the fraction.', 'Slide the marker to where that fraction sits, then lock it in.', 'Your partner marks the same line.', 'The closer mark wins the round. Play five rounds.'],
     faq: [{ question: 'Is the fraction always from the left?', answer: 'Yes. 1/4 is a quarter of the way from the left end.' }, REMOTE_FAQ],
     related: ['set-the-angle', 'dot-count', 'guess-the-number'],
   },

@@ -60,7 +60,7 @@ export function soundKind(target: EventTarget | null): SoundKind | null {
   if (!(target instanceof Element)) return null;
   const el = target.closest('button, .btn, [role="button"], input[type="submit"], input[type="button"]');
   if (!el || disabled(el)) return null;
-  if (el.closest('[data-beat]')) return null;
+  if (el.closest('[data-beat], [data-note], [data-tune-play]')) return null;
   if (el.classList.contains('btn--primary') || el.closest('.btn--primary')) return 'confirm';
   if (
     el.classList.contains('btn--ghost') ||

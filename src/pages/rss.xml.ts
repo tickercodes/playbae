@@ -10,6 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
     title: `${SITE.name} Blog`,
     description: 'Couple games, questions, long distance tips and date ideas.',
     site: site ?? SITE.url,
+    customData: '<language>en</language>',
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,

@@ -23,6 +23,7 @@ const items = [`${GAMES.length} free games`, 'No signup', 'Play on two phones', 
 
 <script>
   import { connectionLabel, getVisit, restoreVisit, subscribeVisit } from '../lib/multiplayer/visit';
+  import { getLocalPlayLabel, subscribeLocalPlay } from '../lib/player/local-play-label';
 
   let marketing = '';
   let painted = '';
@@ -52,14 +53,15 @@ const items = [`${GAMES.length} free games`, 'No signup', 'Play on two phones', 
     if (!marketing) marketing = track.innerHTML;
     const visit = getVisit();
     const home = location.pathname === '/' || location.pathname === '';
-    const linked = visit.connected && !home;
-    const dropped = visit.dropped && !visit.connected && !home;
-    const key = linked ? connectionLabel(visit.partner) : dropped ? 'Disconnected' : 'marketing';
+    const local = getLocalPlayLabel();
+    const linked = !local && visit.connected && !home;
+    const dropped = !local && visit.dropped && !visit.connected && !home;
+    const key = local ?? (linked ? connectionLabel(visit.partner) : dropped ? 'Disconnected' : 'marketing');
     bar.classList.toggle('is-dropped', dropped);
     if (key === painted && track.dataset.painted === key) return;
     painted = key;
     track.dataset.painted = key;
-    if (linked || dropped) fill(track, [key, key, key, key]);
+    if (local || linked || dropped) fill(track, [key, key, key, key]);
     else track.innerHTML = marketing;
   };
 
@@ -73,4 +75,5 @@ const items = [`${GAMES.length} free games`, 'No signup', 'Play on two phones', 
   boot();
   document.addEventListener('astro:page-load', boot);
   subscribeVisit(paint);
+  subscribeLocalPlay(paint);
 </script>

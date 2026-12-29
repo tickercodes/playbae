@@ -2,7 +2,7 @@ import type { GameDefinition, PlayerId, Rng } from './types';
 import type { Level, PromptCard } from '../data/decks/types';
 import { truthOrDare as deck } from '../data/decks/truth-or-dare';
 import { shuffledIndices } from '../lib/random';
-import { act, canAct, esc, isRecord, other, scoreboard, seatLabel, statusBar, turnBanner } from './ui';
+import { act, canAct, esc, isRecord, other, playerCards, seatLabel, statusBar, turnBanner } from './ui';
 
 export type LevelFilter = Level | 'all';
 type Kind = 'truth' | 'dare';
@@ -19,8 +19,7 @@ export interface TruthOrDareState {
   level: LevelFilter;
   turn: PlayerId;
   card: { kind: Kind; text: string } | null;
-  completed: [number, number];
-  /** Shuffled deck order and read positions; stripped before sending to the guest. */
+  /** Shuffled deck order; stripped before sending to the guest. */
   order: Record<Kind, number[]>;
   cursor: Record<Kind, number>;
 }
@@ -33,7 +32,6 @@ export type TruthOrDareAction =
 
 const cardsOf = (kind: Kind): PromptCard[] => (kind === 'truth' ? deck.truths : deck.dares);
 
-/** Next card at or after `cursor` matching the level, wrapping around the shuffled order. */
 export function drawCard(order: number[], cursor: number, cards: PromptCard[], level: LevelFilter): { text: string; cursor: number } | null {
   for (let step = 0; step < order.length; step++) {
     const pos = (cursor + step) % order.length;
@@ -48,7 +46,6 @@ function setup(rng: Rng): TruthOrDareState {
     level: 'all',
     turn: 0,
     card: null,
-    completed: [0, 0],
     order: { truth: shuffledIndices(deck.truths.length, rng), dare: shuffledIndices(deck.dares.length, rng) },
     cursor: { truth: 0, dare: 0 },
   };
@@ -70,9 +67,7 @@ export const truthOrDareGame: GameDefinition<TruthOrDareState, TruthOrDareAction
       case 'done':
       case 'pass': {
         if (!state.card) return state;
-        const completed: [number, number] = [...state.completed];
-        if (action.type === 'done') completed[state.turn] += 1;
-        return { ...state, card: null, completed, turn: other(state.turn) };
+        return { ...state, card: null, turn: other(state.turn) };
       }
     }
   },
@@ -114,7 +109,7 @@ export const truthOrDareGame: GameDefinition<TruthOrDareState, TruthOrDareAction
         </div>`;
     }
 
-    return `${scoreboard(names, state.completed, viewer, state.turn, 'cards completed')}
+    return `${playerCards(names, viewer, state.turn)}
       <div class="chips" role="group" aria-label="Question level">${levels}</div>${body}`;
   },
 };

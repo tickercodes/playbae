@@ -36,8 +36,8 @@ export const MOODS: readonly Mood[] = [
   {
     id: 'together',
     label: '1 + 1',
-    blurb: 'Draw, guess and solve it as a pair.',
-    games: ['draw-and-guess', 'date-night-ideas'],
+    blurb: 'Make, draw and solve it as a pair.',
+    games: ['another-us', 'hatch-day', 'music-box', 'gift-market', 'draw-and-guess', 'date-night-ideas'],
   },
   {
     id: 'know',

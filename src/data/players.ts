@@ -3,7 +3,6 @@ import type { PlayerId } from '../games/types';
 import muffinArt from '../assets/3d/char-card.png?url';
 import strawberryArt from '../assets/3d/char-heart.png?url';
 
-/** Default pass-and-play names when the inputs are left blank. */
 export const DEFAULT_PLAYER_NAMES = ['Muffin', 'Strawberry'] as const;
 
 const SEAT_AVATARS = [muffinArt, strawberryArt] as const;

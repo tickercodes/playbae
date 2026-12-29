@@ -1,9 +1,4 @@
 ---
-/**
- * Heading that reveals letter by letter when scrolled into view
- * (see src/lib/motion.ts). Screen readers get the whole text from
- * aria-label; the per-letter spans are hidden from them.
- */
 interface Props {
   text: string;
   as?: 'h1' | 'h2' | 'h3' | 'p';
@@ -13,8 +8,10 @@ interface Props {
   id?: string;
   /** Optional phrases the heading scrambles through after the first reveal. */
   cycle?: string[];
+  /** Hidden lead-in read by crawlers and screen readers before the visible words. */
+  prefix?: string;
 }
-const { text, as: Tag = 'h2', class: className, accent = [], id, cycle } = Astro.props;
+const { text, as: Tag = 'h2', class: className, accent = [], id, cycle, prefix } = Astro.props;
 const accentSet = new Set(accent.map((w) => w.toLowerCase()));
 let index = 0;
 const lines = text.split('\n').map((line) =>
@@ -23,22 +20,27 @@ const lines = text.split('\n').map((line) =>
     chars: [...word].map((ch) => ({ ch, i: index++ })),
   })),
 );
-const label = text.replaceAll('\n', ' ');
+const phrase = text.replaceAll('\n', ' ');
+const label = prefix ? `${prefix} ${phrase}` : phrase;
 ---
 
 <Tag class:list={['split', className]} aria-label={label} data-phrase={text} data-split data-cycle={cycle ? JSON.stringify(cycle) : undefined} id={id}>
+  {prefix && <span class="visually-hidden" data-split-prefix>{prefix} </span>}
   {
     lines.map((words, lineIndex) => (
       <>
-        {lineIndex > 0 && <br />}
-        {words.map((w) => (
-          <span class:list={['split__word', { 'is-accent': w.accent }]} aria-hidden="true">
-            {w.chars.map((c) => (
-              <span class="split__char" style={`--i:${c.i}`}>
-                {c.ch}
-              </span>
-            ))}
-          </span>
+        {lineIndex > 0 && <><span class="split__gap"> </span><br /></>}
+        {words.map((w, wordIndex) => (
+          <>
+            {wordIndex > 0 && <span class="split__gap"> </span>}
+            <span class:list={['split__word', { 'is-accent': w.accent }]} aria-hidden="true">
+              {w.chars.map((c) => (
+                <span class="split__char" style={`--i:${c.i}`}>
+                  {c.ch}
+                </span>
+              ))}
+            </span>
+          </>
         ))}
       </>
     ))

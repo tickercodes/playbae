@@ -80,7 +80,8 @@ export const guessNumber: GameDefinition<GuessNumberState, GuessNumberAction> = 
             <label>Secret number <input name="value" type="number" min="${NUMBER_MIN}" max="${NUMBER_MAX}" inputmode="numeric" required /></label>
             <button type="submit" class="btn btn--primary">Lock it in</button>
           </form>`;
-      return `${scores}${status}${form}`;
+      const board = `<div class="num-board" data-key="pick-${seat}"><strong class="num-board__range">${NUMBER_MIN}–${NUMBER_MAX}</strong><p>${picked ? 'Your number is locked.' : 'Choose a number for your partner to find.'}</p></div>`;
+      return `${scores}${status}${board}${form}`;
     }
 
     const rows = state.history
@@ -101,7 +102,18 @@ export const guessNumber: GameDefinition<GuessNumberState, GuessNumberAction> = 
         </form>`
       : '';
     const secret = state.secrets[seat];
-    const own = secret !== null && state.phase !== 'over' ? `<p class="g-muted">Your secret number is ${secret}.</p>` : '';
-    return `${scores}${status}${own}<ol class="g-list">${rows}</ol>${form}`;
+    const own = secret !== null && state.phase !== 'over' ? `<p>Your secret number is ${secret}.</p>` : '';
+    let low = NUMBER_MIN;
+    let high = NUMBER_MAX;
+    for (const g of state.history) {
+      if (g.by !== seat) continue;
+      if (g.hint === 'low') low = Math.max(low, g.value + 1);
+      if (g.hint === 'high') high = Math.min(high, g.value - 1);
+    }
+    const head =
+      state.winner !== null
+        ? `<strong class="num-board__range">${state.secrets[other(state.winner)]}</strong>`
+        : `<strong class="num-board__range">${low}–${high}</strong><p>${myTurn ? `Find ${seatLabel(names, other(seat), viewer)}'s number in this range.` : `${seatLabel(names, state.turn, viewer)} is guessing.`}</p>`;
+    return `${scores}${status}<div class="num-board">${head}${own}${rows ? `<ol class="g-list">${rows}</ol>` : ''}</div>${form}`;
   },
 };

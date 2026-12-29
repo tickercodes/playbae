@@ -4,7 +4,6 @@ export const formatDate = (date: Date) => dateFormat.format(date);
 
 const WORDS_PER_MINUTE = 230;
 
-/** Word count of Markdown source, ignoring code, link targets and table/markup syntax. */
 export function countWords(markdown: string): number {
   return markdown
     .replace(/```[\s\S]*?```/g, ' ')
