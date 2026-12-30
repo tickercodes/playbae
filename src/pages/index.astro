@@ -4,14 +4,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SplitText from '../components/SplitText.astro';
 import FaqTabs from '../components/FaqTabs.astro';
 import { SITE } from '../config/site';
-import { GAMES } from '../data/games';
+import { GAME_BY_SLUG, GAMES } from '../data/games';
 import { CHARACTERS } from '../data/characters';
-import { faqPage, itemList } from '../lib/seo/schema';
+import GameCarousel from '../components/GameCarousel.astro';
+import type { GameSlug } from '../data/game-slugs';
+import { faqPage, itemList, webApplication } from '../lib/seo/schema';
 import gamebox from '../assets/3d/scene-gamebox.png';
 import phones from '../assets/3d/scene-phones.png';
-import featurePrivate from '../assets/3d/feature-private-pair.png';
 import featureDistance from '../assets/3d/feature-distance.png';
-import featureStored from '../assets/3d/feature-stored.png';
 import featureSync from '../assets/3d/feature-sync.png';
 import featureFree from '../assets/3d/feature-free.png';
 const gradients = [
@@ -36,6 +36,22 @@ const tiles = Array.from({ length: 12 }, (_, i) => ({
   gradient: gradients[i % gradients.length]!,
 }));
 
+const FEATURED: GameSlug[] = [
+  '36-questions',
+  'battleship',
+  'tic-tac-toe',
+  'would-you-rather',
+  'truth-or-dare',
+  'couple-quiz',
+  'dots-and-boxes',
+  'never-have-i-ever',
+  'deep-questions-for-couples',
+  'date-night-ideas',
+  'draw-and-guess',
+  'love-language-quiz',
+];
+const featuredGames = FEATURED.map((slug) => GAME_BY_SLUG[slug]);
+
 const faqGroups = [
   {
     label: 'Getting started',
@@ -45,7 +61,7 @@ const faqGroups = [
       { question: 'Which game should we start with?', answer: 'For a quick laugh, Battleship or Tic Tac Toe. To get talking, Would You Rather or the couple quiz. For a slow night in, the 36 Questions.' },
       {
         question: 'What are the best free couple games online?',
-        answer: `PlayBae has ${GAMES.length} free couple games in one place: board games like Battleship and Dots and Boxes, love games like the 36 Questions and Would You Rather, and party games for two. Browse them all on the Games page or in the couple games guide.`,
+        answer: `PlayBae has ${GAMES.length} fun couple games in one place: board games like Battleship and Dots and Boxes, love games like the 36 Questions and Would You Rather, and party games for two. Browse them all on the Games page or in the couple games guide.`,
       },
       {
         question: 'What love games can couples play together?',
@@ -73,11 +89,15 @@ const allFaq = faqGroups.flatMap((g) => g.items);
 ---
 
 <BaseLayout
-  title={`Free Couple Games Online: Love Games for Two | ${SITE.name}`}
+  title={`Free Couple Games Online: ${GAMES.length} Free 2 Player Games | ${SITE.name}`}
   description={SITE.description}
   pageType="WebPage"
   transitions={false}
-  schema={[itemList('Free couple games and love games online', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))), faqPage(allFaq)]}
+  schema={[
+    webApplication(),
+    itemList('Free couple games and love games online', GAMES.map((g) => ({ name: g.title, path: `/games/${g.slug}/` }))),
+    faqPage(allFaq),
+  ]}
 >
   <section class="hero" data-particles>
     <div class="hero__glow" aria-hidden="true"></div>
@@ -100,10 +120,16 @@ const allFaq = faqGroups.flatMap((g) => g.items);
     <div class="hero__fade" aria-hidden="true"></div>
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__content">
-      <p class="badge" data-motion="settle">Built for two</p>
-      <SplitText as="h1" class="display display--hero" prefix="Free couple games and love games online:" text={'Play together.\nAnywhere.'} cycle={['Play together.\nAnywhere.', 'One phone.\nOr two.']} />
+      <p class="badge" data-motion="settle">Fun couple games</p>
+      <SplitText
+        as="h1"
+        class="display display--hero"
+        prefix="Free couple games online:"
+        text={'Play together.\nAnywhere.'}
+        cycle={['Play together.\nAnywhere.', 'One phone.\nOr two.']}
+      />
       <p class="hero__sub" data-motion="settle">
-        {GAMES.length} free couple games and love games online. Pass one phone across the sofa, or send a code and play live across the country.
+        {GAMES.length} free games for couples. Challenge, quiz, or open cards on one phone, or connect two.
       </p>
       <div class="hero__cta" data-motion="settle">
         <a class="pill pill--lime pill--large" href="/games/">Start a game <span class="pill__tag">Get code</span></a>
@@ -112,11 +138,20 @@ const allFaq = faqGroups.flatMap((g) => g.items);
     </div>
   </section>
 
+  <section class="section container" id="featured-games" data-scene="featured">
+    <div class="section-intro">
+      <p class="kicker" data-motion="rise">Fun games for couples</p>
+      <h2 class="display">Find a fun couple game to play</h2>
+      <p class="muted" data-motion="rise">Board games, quizzes and conversation cards. No signup required.</p>
+    </div>
+    <GameCarousel games={featuredGames} />
+  </section>
+
   <section class="section container" id="how-to-play" data-scene="steps">
     <div class="section-intro">
       <p class="kicker" data-motion="rise">How to play</p>
-      <SplitText text="From sofa to screen." class="display" />
-      <p class="muted" data-motion="rise">Three steps between you and game night.</p>
+      <SplitText text="How to play two player games." class="display" />
+      <p class="muted" data-motion="rise">Three steps between you and a fun game night.</p>
     </div>
 
     <div class="bento">
@@ -138,35 +173,6 @@ const allFaq = faqGroups.flatMap((g) => g.items);
         <SplitText text="Game on." class="display display--xl" />
         <p class="panel__sub">Moves and chat sync instantly, directly between your browsers. Close the tab and it’s gone.</p>
         <a class="pill pill--lime pill--large" href="/games/">Pick a game <span class="pill__tag">{GAMES.length}</span></a>
-      </article>
-    </div>
-  </section>
-
-  <section class="section container" data-scene="features">
-    <div class="section-intro">
-      <p class="kicker" data-motion="rise">Yours to keep</p>
-      <SplitText text="Play what you love." class="display" />
-      <p class="muted" data-motion="rise">The games stay free, and the night stays yours.</p>
-    </div>
-    <div class="trio trio--devices">
-      <article class="panel panel--feature device device--ipad" data-motion="lift">
-        <span class="device__island" aria-hidden="true"></span>
-        <Image src={featurePrivate} alt="A red monster and a blue monster holding hands" width={420} class="panel__thumb" />
-        <SplitText as="h3" text="Your rooms stay private." accent={['private']} class="panel__title" />
-        <p>Codes connect exactly two phones. Nobody else gets in.</p>
-      </article>
-      <article class="panel panel--feature device device--macbook" data-motion="lift">
-        <span class="device__island device__island--mac" aria-hidden="true"></span>
-        <Image src={featureDistance} alt="A pink heart monster and a cream monster waving to each other" width={420} class="panel__thumb" />
-        <SplitText as="h3" text="Made for long distance." accent={['distance']} class="panel__title" />
-        <p>Play live during a video call, from any city or time zone.</p>
-        <span class="device__base" aria-hidden="true"></span>
-      </article>
-      <article class="panel panel--feature device device--iphone" data-motion="lift">
-        <span class="device__island" aria-hidden="true"></span>
-        <Image src={featureStored} alt="Two fluffy cream monsters sharing a red heart" width={420} class="panel__thumb" />
-        <SplitText as="h3" text="Nothing is stored." accent={['stored']} class="panel__title" />
-        <p>No accounts, no history, no tracking. Close the tab and it’s gone.</p>
       </article>
     </div>
   </section>
@@ -209,7 +215,7 @@ const allFaq = faqGroups.flatMap((g) => g.items);
     <article class="panel panel--space panel--banner" data-motion="scale" data-particles>
       <p class="kicker">For long distance couples</p>
       <SplitText text="Distance is just a number." accent={['number']} class="display display--xl" />
-      <p class="panel__sub">Secret picks, live boards and ephemeral chat, built to feel like you’re on the same sofa.</p>
+      <p class="panel__sub">Secret picks, live boards and ephemeral chat, built to feel like you’re on the same sofa. See our <a href="/games/long-distance-games/">long distance games</a> and <a href="/features/long-distance-mode/">long distance mode</a>.</p>
       <ul class="perks">
         <li><span class="perk__icon" aria-hidden="true">♥</span><strong>Secret picks stay secret</strong><span>Answers are revealed only when you have both chosen.</span></li>
         <li><span class="perk__icon" aria-hidden="true">★</span><strong>Works with any call</strong><span>FaceTime, WhatsApp, Meet: keep it open alongside.</span></li>

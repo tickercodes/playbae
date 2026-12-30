@@ -29,7 +29,7 @@ const STATIC_PATHS = new Set([
 
 describe('blog content', () => {
   it('has a healthy number of posts', () => {
-    expect(posts.length).toBeGreaterThanOrEqual(25);
+    expect(posts.length).toBeGreaterThanOrEqual(27);
   });
 
   it.each(posts)('%s does not link removed games or deleted guides', (file) => {

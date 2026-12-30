@@ -1,9 +1,12 @@
 ---
 import { SITE } from '../config/site';
+import { GAME_SLUGS } from '../data/game-slugs';
 import LogoMark from './LogoMark.astro';
 import PluckString from './PluckString.astro';
 
 const path = Astro.url.pathname;
+const gameMatch = path.match(/^\/games\/([^/]+)\/?$/);
+const aboutSlug = gameMatch && (GAME_SLUGS as readonly string[]).includes(gameMatch[1]!) ? gameMatch[1] : null;
 const links = [
   { href: '/games/', label: 'Couple games' },
   { href: '/#how-to-play', label: 'How to play' },
@@ -41,6 +44,19 @@ const links = [
     </nav>
     <div class="site-header__actions">
       <a class="pill pill--lime pill--small site-header__cta" href="/games/">Play free</a>
+      {
+        aboutSlug && (
+          <button
+            class="pill pill--lime pill--small site-header__about"
+            type="button"
+            data-game-about-open
+            aria-expanded="false"
+            aria-controls={`about-${aboutSlug}`}
+          >
+            About game
+          </button>
+        )
+      }
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" data-nav-toggle>
         <span class="visually-hidden">Open menu</span>
         <span class="nav-toggle__bars" aria-hidden="true"></span>

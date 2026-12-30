@@ -2,23 +2,33 @@
 import { Image } from 'astro:assets';
 import type { GameInfo } from '../data/games';
 import { GAME_CHARACTER } from '../data/characters';
+import { GAME_KEYWORDS } from '../data/game-keywords';
 
 interface Props {
   game: GameInfo;
   headingLevel?: 'h2' | 'h3';
   size?: 'default' | 'feature';
+  motion?: boolean;
+  tabindex?: number;
 }
-const { game, headingLevel: Heading = 'h3', size = 'default' } = Astro.props;
+const { game, headingLevel: Heading = 'h3', size = 'default', motion = true, tabindex } = Astro.props;
 const character = GAME_CHARACTER[game.slug];
+const funKeyword = GAME_KEYWORDS[game.slug][0];
 ---
 
-<a class:list={['game-card', { 'game-card--feature': size === 'feature' }]} href={`/games/${game.slug}/`} data-motion="lift">
+<a
+  class:list={['game-card', { 'game-card--feature': size === 'feature' }]}
+  href={`/games/${game.slug}/`}
+  data-motion={motion ? 'lift' : undefined}
+  tabindex={tabindex}
+>
   <div class="game-card__art">
     <Image src={character.image} alt="" widths={[320, 520]} sizes="(min-width: 900px) 30vw, 45vw" loading="lazy" />
   </div>
   <div class="game-card__body">
     <Heading class="game-card__title">{game.title}</Heading>
     <p>{game.tagline}</p>
+    <p class="game-card__fun">{funKeyword}</p>
     <p class="game-card__facts"><span>2 players</span><span>{game.minutes}</span></p>
   </div>
 </a>

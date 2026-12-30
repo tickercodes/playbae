@@ -20,7 +20,11 @@
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/anton": "^6.0.1",
+    "@fontsource/archivo-black": "^6.0.0",
+    "@fontsource/barlow-condensed": "^6.0.1",
     "astro": "^7.5.2",
+    "embla-carousel": "^8.6.0",
     "peerjs": "^1.5.5"
   },
   "devDependencies": {

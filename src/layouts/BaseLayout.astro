@@ -1,8 +1,13 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/figtree/wght.css';
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/archivo-black/latin-400.css';
+import '@fontsource/barlow-condensed/latin-700.css';
 import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
 import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import antonLatin from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import barlowLatin from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/scroll-motion.css';
 import { ClientRouter } from 'astro:transitions';
@@ -96,6 +101,8 @@ const jsonLd = graph([
 
     <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={antonLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={barlowLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />

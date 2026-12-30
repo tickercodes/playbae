@@ -48,26 +48,34 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
 
     <GamePlayer game={game} />
 
-    <section class="prose">
-      <h2>{game.title} at a glance</h2>
-      <TableWrap>
-        <table>
-          <tbody>
-            <tr><th scope="row">Players</th><td>2</td></tr>
-            <tr><th scope="row">Type</th><td><a href={`/games/#category-${game.category}`}>{CATEGORY_LABELS[game.category]}</a></td></tr>
-            <tr><th scope="row">Time per game</th><td>{game.minutes}</td></tr>
-            <tr><th scope="row">Best for</th><td>{game.bestFor}</td></tr>
-            <tr><th scope="row">Ways to play</th><td>One phone (pass &amp; play) or two phones with a private code</td></tr>
-            <tr><th scope="row">Signup or download</th><td>None: plays in your browser</td></tr>
-            <tr><th scope="row">Data stored</th><td>None</td></tr>
-          </tbody>
-        </table>
-      </TableWrap>
+    <section class="prose game-about" id={`about-${game.slug}`} data-game-about>
+      <div class="game-about__backdrop" data-game-about-backdrop></div>
+      <div class="game-about__sheet" data-game-about-sheet aria-labelledby={`about-title-${game.slug}`}>
+        <div class="game-about__handle" aria-hidden="true"></div>
+        <div class="game-about__bar">
+          <h2 id={`about-title-${game.slug}`}>About game</h2>
+          <button type="button" class="btn btn--small" data-game-about-close>Close</button>
+        </div>
+        <div class="game-about__body">
+          <h2>How to play {game.title} as a couple</h2>
+          <ol class="steps">{game.howTo.map((step) => <li>{step}</li>)}</ol>
 
-      <h2>How to play {game.title} as a couple</h2>
-      <ol class="steps">{game.howTo.map((step) => <li>{step}</li>)}</ol>
+          <TableWrap>
+            <table>
+              <tbody>
+                <tr><th scope="row">Type</th><td><a href={`/games/#category-${game.category}`}>{CATEGORY_LABELS[game.category]}</a></td></tr>
+                <tr><th scope="row">Time per game</th><td>{game.minutes}</td></tr>
+                <tr><th scope="row">Best for</th><td>{game.bestFor}</td></tr>
+                <tr><th scope="row">Ways to play</th><td>One phone (pass &amp; play) or two phones with a private code</td></tr>
+                <tr><th scope="row">Signup or download</th><td>None: plays in your browser</td></tr>
+                <tr><th scope="row">Data stored</th><td>None</td></tr>
+              </tbody>
+            </table>
+          </TableWrap>
 
-      <DeckContent slug={game.slug} title={game.title} />
+          <DeckContent slug={game.slug} title={game.title} />
+        </div>
+      </div>
     </section>
 
     {
@@ -87,3 +95,10 @@ const related = game.related.map((s) => GAME_BY_SLUG[s]);
     </section>
   </article>
 </BaseLayout>
+
+<script>
+  import { bindGameAbout } from '../../lib/game-about';
+  const boot = () => bindGameAbout();
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>

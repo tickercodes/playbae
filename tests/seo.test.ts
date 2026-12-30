@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { SITE } from '../src/config/site';
 import { GAMES } from '../src/data/games';
 import { canonicalPath, DESCRIPTION_LIMIT, metaDescription, pageKeywords, pageTitle, TITLE_LIMIT } from '../src/lib/seo/meta';
-import { gameSchema, graph, webPage } from '../src/lib/seo/schema';
+import { gameSchema, graph, webApplication, webPage } from '../src/lib/seo/schema';
+import { GAME_KEYWORDS } from '../src/data/game-keywords';
+import { GAME_SLUGS } from '../src/data/game-slugs';
 
 const publicFile = (path: string) => readFileSync(new URL(`../public${path}`, import.meta.url));
 const pngSize = (path: string) => {
@@ -34,6 +36,8 @@ describe('page metadata', () => {
   it('keeps the homepage description within the snippet and on keyword', () => {
     expect(SITE.description.length).toBeLessThanOrEqual(DESCRIPTION_LIMIT);
     expect(SITE.description).toContain('couple games');
+    expect(SITE.description).toContain(String(GAMES.length));
+    expect(SITE.keywords).toEqual(expect.arrayContaining(['fun couple games', 'fun two player games']));
   });
 
   it('dedupes keywords with page phrases first', () => {
@@ -55,6 +59,23 @@ describe('structured data', () => {
     expect(org.logo.url).toMatch(/\/icon-512\.png$/);
     const page = data['@graph'].find((n: Record<string, unknown>) => n['@type'] === 'WebPage');
     expect(page.primaryImageOfPage.url).toContain(SITE.ogImage);
+  });
+
+  it('describes the free web app with the live game count', () => {
+    const app = webApplication();
+    expect(app.offers).toMatchObject({ price: 0, priceCurrency: 'USD' });
+    expect(app.featureList).toEqual(expect.arrayContaining([`${GAMES.length} free games`]));
+  });
+});
+
+describe('game discovery data', () => {
+  it('gives every game fun search phrases and related games that are not itself', () => {
+    expect(Object.keys(GAME_KEYWORDS).sort()).toEqual([...GAME_SLUGS].sort());
+    for (const game of GAMES) {
+      expect(GAME_KEYWORDS[game.slug].length).toBeGreaterThanOrEqual(2);
+      expect(game.related).not.toContain(game.slug);
+      expect(game.related.every((slug) => GAME_SLUGS.includes(slug))).toBe(true);
+    }
   });
 });
 

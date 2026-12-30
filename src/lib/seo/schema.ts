@@ -1,5 +1,6 @@
 import { SITE } from '../../config/site';
-import { CATEGORY_LABELS, type GameInfo } from '../../data/games';
+import { CATEGORY_LABELS, GAMES, type GameInfo } from '../../data/games';
+import { GAME_KEYWORDS } from '../../data/game-keywords';
 
 type Json = Record<string, unknown>;
 
@@ -112,7 +113,30 @@ export function blogPosting(post: {
   };
 }
 
+export function webApplication(): Json {
+  return {
+    '@type': 'WebApplication',
+    '@id': abs('/#app'),
+    name: SITE.name,
+    url: abs('/'),
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Modern web browser with JavaScript',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    description: SITE.description,
+    isAccessibleForFree: true,
+    featureList: [
+      `${GAMES.length} free games`,
+      'One-phone pass and play',
+      'Two-phone multiplayer with a private code',
+      'No signup required',
+      'Browser-based gameplay',
+    ],
+  };
+}
+
 export function gameSchema(game: GameInfo, path: string): Json[] {
+  const fun = GAME_KEYWORDS[game.slug] ?? [];
   return [
     {
       '@type': ['VideoGame', 'WebApplication'],
@@ -122,7 +146,7 @@ export function gameSchema(game: GameInfo, path: string): Json[] {
       description: game.description,
       image: shareImage(),
       genre: CATEGORY_LABELS[game.category],
-      keywords: `${game.title} for couples, couple games, two player games`,
+      keywords: [`${game.title} for couples`, 'couple games', 'two player games', ...fun].join(', '),
       audience: { '@type': 'Audience', audienceType: 'Couples' },
       inLanguage: SITE.lang,
       mainEntityOfPage: { '@id': abs(path) + '#webpage' },

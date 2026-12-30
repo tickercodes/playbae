@@ -3,13 +3,13 @@
 Free games for couples: play on one phone, or on two phones connected with a
 private code. No accounts, no backend, nothing stored.
 
-- **37 games**: Four in a Row, Tic Tac Toe, Dots and Boxes, Memory Match,
-  Battleship, Checkers, Darts, Guess the Number, Guess the Movie, Tap Battle,
-  Draw and Guess, Dot Count, Ball Landing, Set the Angle, Keep the Beat,
-  Split the Line, Truth or Dare, Would You Rather, Never Have I Ever,
-  How Well Do You Know Me?, 36 Questions, Love Language Quiz, Deep Questions,
-  Flirty Questions and Date Night Match.
-- **30 long-form guides** (`src/content/blog`) across 15 topic hubs, written for
+- **35 games**: Tic Tac Toe, Dots and Boxes, Memory Match, Battleship, Checkers,
+  Guess the Number, Guess the Movie, Tap Battle, Draw and Guess, Dot Count,
+  Ball Landing, Set the Angle, Split the Line, Truth or Dare, Would You Rather,
+  Never Have I Ever, How Well Do You Know Me?, 36 Questions, Love Language Quiz,
+  Deep Questions, Flirty Questions, Date Night Match, four keepsake games and
+  nine after-dark games.
+- **Long-form guides** (`src/content/blog`) across topic hubs, written for
   search (SEO) and AI answer engines (GEO).
 
 ```sh

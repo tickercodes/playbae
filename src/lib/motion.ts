@@ -25,26 +25,34 @@ function countUp(el: HTMLElement): void {
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%<>*+-';
 
-function fillSplit(el: HTMLElement, text: string): void {
+const headingSplits = () => document.querySelectorAll<HTMLElement>('.split[data-split]');
+
+function accentWords(el: HTMLElement): Set<string> {
   const accent = new Set<string>();
+  (el.dataset.accent ?? '')
+    .split('|')
+    .map((word) => word.trim().toLowerCase())
+    .filter(Boolean)
+    .forEach((word) => accent.add(word));
   el.querySelectorAll('.split__word.is-accent').forEach((word) => {
     accent.add((word.textContent ?? '').toLowerCase());
   });
+  return accent;
+}
+
+function fillSplit(el: HTMLElement, text: string): void {
+  const accent = accentWords(el);
   let index = 0;
   const prefix = el.querySelector('[data-split-prefix]');
   const nodes: Node[] = prefix ? [prefix] : [];
   text.split('\n').forEach((line, lineIndex) => {
     if (lineIndex > 0) {
-      const gap = document.createElement('span');
-      gap.className = 'split__gap';
-      gap.textContent = ' ';
-      nodes.push(gap, document.createElement('br'));
+      nodes.push(document.createTextNode(' '), document.createElement('br'));
     }
     line.split(' ').forEach((word, wordIndex) => {
       if (wordIndex > 0) nodes.push(document.createTextNode(' '));
       const wrap = document.createElement('span');
       wrap.className = 'split__word';
-      wrap.setAttribute('aria-hidden', 'true');
       if ([...accent].some((item) => item.replace(/[^\p{L}\p{N}]/gu, '') === word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''))) {
         wrap.classList.add('is-accent');
       }
@@ -59,6 +67,14 @@ function fillSplit(el: HTMLElement, text: string): void {
     });
   });
   el.replaceChildren(...nodes);
+}
+
+function prepareHeadingSplits(): void {
+  headingSplits().forEach((el) => {
+    const phrase = el.dataset.phrase;
+    if (!phrase || el.querySelector('.split__word')) return;
+    fillSplit(el, phrase);
+  });
 }
 
 function scramble(el: HTMLElement, text: string): void {
@@ -327,6 +343,7 @@ export function initMotion(): void {
   });
   motionTimers.clear();
   document.documentElement.classList.add('motion-ready');
+  if (!reduced) prepareHeadingSplits();
   bindExpand();
   const scrollDriven = CSS.supports('animation-timeline: view()');
   const targets = document.querySelectorAll<HTMLElement>(

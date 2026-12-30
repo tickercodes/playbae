@@ -58,9 +58,8 @@ const description = `Play ${GAMES.length} free couple games online: Truth or Dar
     <header class="page-hero" data-motion="settle">
       <h1>Free Couple Games Online</h1>
       <p class="lead">
-        PlayBae has {GAMES.length} free couple games built for two: board games, love games, couple quizzes and conversation decks. Play on one phone, or connect
-        two phones with a private code. See also <a href="/games/couple-games/">couple games by type</a> and <a href="/games/love-games/">love games</a>. No
-        signup, nothing stored.
+        PlayBae has {GAMES.length} free couple games built for two: {keepsakes.length} keepsake games plus {GAMES.length - keepsakes.length} games across board games,
+        cards, quizzes, conversation decks, party games and after dark. Play on one phone, or connect two phones with a private code. See also <a href="/games/couple-games/">couple games by type</a> and <a href="/games/love-games/">love games</a>. No signup, nothing stored.
       </p>
     </header>
 
@@ -98,7 +97,7 @@ const description = `Play ${GAMES.length} free couple games online: Truth or Dar
     </section>
 
     <section class="section" id="category-keepsake" aria-labelledby="keepsake-title">
-      <h2 id="keepsake-title" data-motion="rise">New: {CATEGORY_LABELS.keepsake.toLowerCase()}</h2>
+      <h2 id="keepsake-title" data-motion="rise">{CATEGORY_LABELS.keepsake}</h2>
       <div class="grid grid--4 keepsake-grid">{keepsakes.map((g) => <GameCard game={g} />)}</div>
     </section>
 

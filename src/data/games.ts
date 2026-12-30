@@ -86,7 +86,7 @@ export const GAMES: GameInfo[] = [
       { question: 'Do you get another turn after making a box?', answer: 'Yes. Completing a box always earns an extra move, which can chain into several boxes at once.' },
       REMOTE_FAQ,
     ],
-    related: ['tic-tac-toe', 'memory-match', 'dots-and-boxes'],
+    related: ['tic-tac-toe', 'memory-match', 'checkers'],
   },
   {
     slug: 'memory-match',
@@ -111,7 +111,7 @@ export const GAMES: GameInfo[] = [
       { question: 'How many cards are there?', answer: 'Thirty six cards: eighteen pairs of pictures, shuffled into a new layout every game.' },
       REMOTE_FAQ,
     ],
-    related: ['dots-and-boxes', 'tic-tac-toe', 'memory-match'],
+    related: ['dots-and-boxes', 'tic-tac-toe', 'checkers'],
   },
   {
     slug: 'truth-or-dare',
@@ -381,7 +381,7 @@ export const GAMES: GameInfo[] = [
       { question: 'Do you use forced captures?', answer: 'Yes. If any of your pieces can jump, that turn must be a jump. Crowning a king ends the turn.' },
       REMOTE_FAQ,
     ],
-    related: ['battleship', 'checkers', 'dots-and-boxes'],
+    related: ['battleship', 'memory-match', 'dots-and-boxes'],
   },
   {
     slug: 'guess-the-number',
@@ -453,7 +453,7 @@ export const GAMES: GameInfo[] = [
       { question: 'Can we tap at the same time?', answer: 'Yes, when you play on two phones. On one phone the turns are separate so the count stays fair.' },
       REMOTE_FAQ,
     ],
-    related: ['tap-battle', 'draw-and-guess', 'tic-tac-toe'],
+    related: ['guess-the-number', 'draw-and-guess', 'tic-tac-toe'],
   },
   {
     slug: 'draw-and-guess',

@@ -1,3 +1,4 @@
+import { GAMES } from './games';
 import type { GameSlug } from './game-slugs';
 
 export interface Feature {
@@ -138,7 +139,7 @@ export const COMPARISONS: Comparison[] = [
       { feature: 'Setup time', playbae: 'Seconds', other: 'A few minutes, plus tidying' },
       { feature: 'Long distance', playbae: 'Yes', other: 'No' },
       { feature: 'Screen free', playbae: 'No', other: 'Yes' },
-      { feature: 'Variety', playbae: '37 games, growing', other: 'One game per box' },
+      { feature: 'Variety', playbae: `${GAMES.length} games, growing`, other: 'One game per box' },
     ],
     faq: [{ question: 'What are good physical games for two?', answer: 'Classics like chess, backgammon, Connect Four and card games such as rummy all work well with two players.' }],
   },

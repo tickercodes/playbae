@@ -1,16 +1,19 @@
 export const SITE = {
   name: 'PlayBae',
-  tagline: 'Free couple games and love games online: one phone or two',
+  tagline: 'Free couple games online: one phone or two',
   description:
-    'Play free couple games online: board games, Truth or Dare, Would You Rather, couple quizzes and love games. One phone or two, no signup, nothing stored.',
+    'Play 35 free couple games online: board games, quizzes and conversation cards on one phone or two with a private code. No signup, no downloads.',
   keywords: [
     'couple games',
     'love games',
     'games for couples',
     'free couple games online',
     'love games for couples',
+    'fun couple games',
+    'fun two player games',
     'relationship games',
     'two player games for couples',
+    '2 player games online',
     'online games for couples',
     'date night games',
     'long distance couple games',

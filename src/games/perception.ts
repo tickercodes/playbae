@@ -111,10 +111,12 @@ function prompt(kind: SenseKind, round: SenseRound): string {
   return `Slide the marker ${round.label} of the way along the line.`;
 }
 
-function slider(label: string, lock: string, live: boolean, value: number): string {
+function slider(label: string, lock: string, live: boolean, value: number, visible = true): string {
   const off = live ? '' : 'disabled';
+  const input = `<input class="sense-slider${visible ? '' : ' visually-hidden'}" type="range" min="0" max="1000" step="1" value="${value}" data-sense-slider aria-label="${label}" ${off} />`;
+  if (!visible && !live) return '';
   return `<div class="sense-controls">
-    <input class="sense-slider" type="range" min="0" max="1000" step="1" value="${value}" data-sense-slider aria-label="${label}" ${off} />
+    ${input}
     ${live ? `<button type="button" class="btn btn--primary sense-lock" data-sense-lock>${lock}</button>` : ''}
   </div>`;
 }
@@ -177,7 +179,7 @@ function board(state: SenseState, live: boolean, seat: PlayerId): string {
       <span class="sense-hint">of the way along the line</span>
       <span class="sense-track" style="--at:${shown / 10}%"><span class="sense-mark" data-sense-marker style="left:${shown / 10}%"></span></span>
     </div>
-    ${slider('Marker position', 'Lock split', live, shown)}
+    ${slider('Marker position', 'Lock split', live, shown, false)}
   </div>`;
 }
 

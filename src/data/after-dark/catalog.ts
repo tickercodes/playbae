@@ -33,7 +33,7 @@ export const AFTER_DARK_GAMES: GameInfo[] = [
     bestFor: 'Card sharks, cocky partners',
     howTo: ['You each start with five layers. Agree what counts.', 'Guess if the next card is higher or lower. A tie counts as right.', 'A miss costs you a layer. Three right in a row costs your partner one.', 'Not in the mood to lose it? Take a dare instead. The first with no layers left loses.'],
     faq: [{ question: 'Do we have to undress?', answer: 'No. Every loss can be paid with a dare, and any dare can be skipped.' }, CONSENT_FAQ],
-    related: ['ribbon-pull', 'strip-high-low', 'love-dice'],
+    related: ['ribbon-pull', 'love-dice', 'scratch-and-tease'],
   },
   {
     slug: 'fantasy-match',
